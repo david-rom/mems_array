@@ -1,0 +1,19 @@
+# Generated simulation outputs
+results/
+
+# Local instruction backups
+AGENTS_backup.md
+AGENTS_premerge.md
+
+# MATLAB generated files
+*.asv
+*.m~
+*.autosave
+slprj/
+codegen/
+*.mex*
+
+# Operating-system and editor files
+.DS_Store
+Thumbs.db
+.vscode/
