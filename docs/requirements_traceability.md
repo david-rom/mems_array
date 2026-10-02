@@ -19,6 +19,7 @@ mean customer acceptance.
 | Waterproof tank testing | Allow air or water propagation parameters and explicit reference pressure | Configuration fields and documentation | Configuration inspection | Partially implemented: no enclosure, coupling, microphone response, or tank-boundary model |
 | Beamforming or modal decomposition | Apply conventional frequency-domain delay-and-sum steering | `estimateAzimuthDelayAndSum` | Known-angle tests | Implemented as an ideal plane-wave benchmark; not embedded hardware validation |
 | Passive external source | Generate a point source at configurable range, azimuth, and elevation | `sourcePositionFromAngles`, existing propagation function | Deterministic simulation tests | Implemented in ideal free field |
+| Statistical detection operating curve | Use independent calibration H0, evaluation H0, and evaluation H1 observations; report Pd, Pfa, confidence intervals, ROC points, conditional localization, and joint success | `detectionStudyConfig`, `runDetectionStudy`, detector-statistic utilities | `TestDetectionStudy` plus generated MAT/CSV outputs | Implemented as an idealized research method; operating targets remain provisional and require customer approval |
 
 ## Pending customer clarification
 
@@ -40,3 +41,8 @@ The separate bounded research study in `simulations/runDesignComparison.m`
 uses the report only as motivation. Its frequency, SNR, geometry, detection,
 and localization comparisons are not customer compliance verdicts; the
 15-degree value appears only as a reference threshold in analysis and figures.
+
+The statistical detection study likewise uses configurable provisional target
+Pd, Pfa, localization tolerance, observation duration, and trial counts. Its
+independent H0/H1 design makes the software comparison meaningful, but it does
+not resolve the customer choices above or validate hardware performance.

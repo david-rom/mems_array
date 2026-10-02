@@ -1,119 +1,88 @@
 # MATLAB MEMS microphone-array simulation
 
-This repository develops physically interpretable simulations for dense MEMS
-microphone arrays used in passive acoustic sensing. It contains an analytically
-tested ideal free-field baseline and a requirements-oriented benchmark for
-weak-signal detection, reconfigurable array geometry, and azimuth estimation.
+This project compares ideal microphone arrays for acoustic detection and horizontal
+direction estimation. It uses synthetic narrowband sources, spherical free-field
+propagation and independent Gaussian noise. It does not use k-Wave or validate
+physical leak, microphone, electronics, enclosure, tank or well performance.
 
-## Target environment
+## Start here
 
-The code targets MATLAB R2022b or newer; release compatibility has not yet been
-executed across multiple releases. The base benchmark uses base MATLAB;
-the bounded design study additionally requires DSP System Toolbox and
-Statistics and Machine Learning Toolbox. Compatibility with older releases is
-not claimed. Run metadata records the MATLAB release, platform, installed
-products, UTC timestamp, random-seed convention, and Git state when available.
+- [Documentation index](docs/README.md): methods, assumptions and configuration.
+- [Results index](results/README.md): current studies, reference data and archives.
+- [Code navigation](docs/README.md#entry-points): entry points and shared functions.
+- [Verification](docs/validation.md): executed checks and remaining limits.
+- [Roadmap](docs/roadmap.md): elevation processing, helix and realistic recordings.
 
-## Current capabilities
+## Run studies
 
-- centered uniform linear, circular, and deterministic two-ring geometries;
-- explicit 42.926 mm maximum-diameter enforcement;
-- ideal point-source propagation with continuous delays and `1/r` spreading;
-- configurable air or water sound speed and SPL reference pressure;
-- conversion from dB SPL to RMS pressure;
-- reproducible independent Gaussian sensor noise;
-- normalized frequency-domain delay-and-sum azimuth scanning;
-- independently calibrated multichannel energy detection;
-- sweeps over 4, 8, 16, 32, and 64 sensors;
-- physical sampling checks at 100 Hz, 1 kHz, 10 kHz, and 60 kHz;
-- interquartile and 95th-percentile azimuth error, detection rate with Wilson
-  95% confidence bounds, runtime, and a provisional diminishing-returns
-  indicator.
-
-The model remains idealized. It does not validate a physical MEMS microphone,
-ADC, PCB, microcontroller, waterproof enclosure, tank response, casing,
-high-pressure or high-temperature operation, sensor self-noise, or a complete
-133 dB hardware dynamic range.
-
-## Run the bounded design study
+Run from the repository root in MATLAB:
 
 ```matlab
-run("simulations/runDesignComparison.m")
+run("simulations/runBaseline.m")                 % noiseless propagation reference
+run("simulations/runDetectionPerformanceStudy.m") % detection smoke study
+run("simulations/runDesignComparison.m")         % bounded planar design matrix
 ```
 
-The study compares linear, circular, and two-ring arrays with 4, 8, 16, 32,
-and 64 sensors at fixed 42.926 mm diameter. It evaluates 100 Hz, 1 kHz,
-10 kHz, and 60 kHz; -10, 0, and +10 dB input SNR; 12 offset full-circle
-azimuths; and five deterministic independent-noise realizations. Per-design
-checkpoints allow an interrupted run to resume. Outputs are written to
-`results/design_study/`, and the generated interpretation is in
-`docs/design_study.md`.
+Detection compares multichannel energy, unsteered target-frequency energy and
+beamformed target-frequency power, using separate calibration H0, evaluation H0
+and evaluation H1 records. New runs also measure clean/noise powers, finite-record
+cross terms, output SNR and gain against explicit references. See
+[detection](docs/detection_study.md) and [power accounting](docs/power_accounting.md).
 
-The design study requires DSP System Toolbox for the Farrow fractional-delay
-implementation and Statistics and Machine Learning Toolbox for the exact
-Gaussian energy-detector threshold. The original baseline and customer
-benchmark retain their base-MATLAB-compatible default paths. Parallel
-Computing Toolbox is authorized by the configuration but serial execution is
-the reproducible default and no parallel scheduling is required.
+The design study compares linear, circular and two-ring planar layouts with
+4/8/16/32/64 sensors at 100 Hz/1 kHz/10 kHz/60 kHz and -10/0/+10 dB input SNR.
+It supports versioned per-design checkpoints. See [design study](docs/design_study.md).
 
-## Run the original baseline
+Stacked circular arrays are opt-in for detection studies. Ring allocation, radial
+diameter and axial height are explicit. Propagation uses 3D distances, but the
+processor scans horizontal azimuth only. See [stacked arrays](docs/stacked_circular_arrays.md).
 
-From the repository root in MATLAB:
+Scientific reports include Pd/Pfa confidence intervals, all-trial and
+detection-conditioned localization distributions, timing, baseline differences,
+adjacent-count changes and traceable extrema. Designs receive no acceptance
+labels. See [reporting definitions](docs/descriptive_reporting.md).
+
+## Reproduce verification and export
 
 ```matlab
-run("simulations/runBaseline.m")
+checks = runtests("tests", IncludeSubfolders=true);
+assertSuccess(checks);
+addpath("simulations");
+runStackedGeometryVerification
 ```
 
-The baseline creates an eight-sensor linear array and plots relative arrival
-times for a noiseless 1 kHz point source.
+Other supported audits are `runDescriptiveVerification`,
+`runPowerAccountingVerification` and `runRefactorVerification("compare")`.
+The latter audits require retained saved references listed in the results index.
+`regenerateDescriptiveFigures.m` and `exportSavedStudyResults` regenerate saved
+descriptive outputs without simulation. `runCustomerAcceptanceBaseline.m` remains
+a historical requirements-oriented benchmark with its public name/schema intact.
 
-## Run the customer benchmark
+## Environment and structure
 
-```matlab
-run("simulations/runCustomerAcceptanceBaseline.m")
-```
+Targets MATLAB R2022b or newer; execution has been verified on R2026a, not across
+releases. Detection and baseline paths use base MATLAB. The design study requires
+DSP System Toolbox for Farrow fractional delay. Execution is serial.
 
-The default benchmark uses a circular array, a 192 kHz sample rate, a 40 dB
-SPL source, a 10 dB input-SNR engineering assumption, four azimuth/noise
-trials, and all required sensor counts and validation frequencies. Parameters
-are centralized in `config/customerBenchmarkConfig.m`.
+`config/` stores settings, `src/` reusable functions, `simulations/` entry points,
+`tests/` correctness safeguards, `docs/` methods, and `results/` generated outputs.
+Configurations, seeds, MATLAB/platform metadata and Git state accompany studies.
+Keep saved results distinct from new runs; full current research matrices remain
+unexecuted. Older studies and duplicate audit exports were archived during cleanup;
+see the [cleanup record](docs/validation.md#archives-and-restoration).
 
-Outputs are written to `results/customer_acceptance/`:
+## Shared snapshot and saved data
 
-- `customer_acceptance_results.mat` contains the complete configuration,
-  provenance metadata, representative case, and numerical results;
-- `sensor_count_summary.csv` contains detection and localization summaries;
-- `physical_sampling_checks.csv` contains wavelength, spacing, aperture, and
-  spatial-sampling flags;
-- PNG figures show geometry, a representative azimuth scan, localization
-  error, and observed detection rate.
+This private repository contains code, documentation and representative figures.
+Download the [snapshot release](https://github.com/david-rom/mems_array/releases/tag/snapshot-2026-10-02) for the complete current results,
+required regression references and historical cleanup archives. Extract
+`mems_array_results_2026-10-02.zip` into the repository root: its `results/`
+directory restores the saved tables, MAT files, figures and compact verification
+records. SHA-256 inventories and a publication manifest accompany the release.
+The snapshot was generated before publication; its original metadata is retained.
 
-Completion of the script is not proof that all customer requirements pass.
-The output distinguishes implemented behavior from requirements whose SPL,
-noise, dynamic-range, or statistical interpretation is unresolved. See
-`docs/requirements_traceability.md`.
+![Stacked circular array](results/stacked_geometry/staggered/geometry_stacked-circular_16.png)
 
-## Run tests
+![Detection probability](results/stacked_geometry/azimuth_only_smoke/descriptive_detection_stacked-circular_10000Hz.png)
 
-```matlab
-results = runtests("tests", IncludeSubfolders=true);
-assertSuccess(results);
-```
-
-The original baseline uses base MATLAB. The research study dependencies are
-listed above.
-
-See `docs/validation.md` for the verification matrix and current execution
-status. Generated outputs are evidence only for the configuration and software
-metadata stored with that run.
-
-## Structure
-
-```text
-config/         Baseline and customer-benchmark configurations
-src/            Reusable geometry, propagation, noise, detection, and DOA code
-simulations/    Experiment entry points
-tests/          matlab.unittest analytical and regression checks
-docs/           Assumptions and requirements traceability
-results/        Generated numerical results and figures
-```
+![Azimuth localization](results/stacked_geometry/azimuth_only_smoke/descriptive_localization_stacked-circular_10000Hz.png)

@@ -130,16 +130,14 @@ diminishingReturnFlag = false(numCounts, 1);
 for countIdx = 1:numCounts
     countDetected = reshape(detected(countIdx, :, :), [], 1);
     countError_deg = reshape(azimuthError_deg(countIdx, :, :), [], 1);
-    detectionRate(countIdx) = mean(countDetected);
-    [detectionRateLower95(countIdx), detectionRateUpper95(countIdx)] = ...
-        calculateWilsonInterval(sum(countDetected), numel(countDetected));
+    [detectionRate(countIdx), detectionRateLower95(countIdx), detectionRateUpper95(countIdx)] = ...
+        calculateBinomialRate(countDetected);
     fractionWithin15_deg(countIdx) = mean(countError_deg <= 15);
-    medianAzimuthError_deg(countIdx) = median(countError_deg);
-    p25AzimuthError_deg(countIdx) = calculateEmpiricalPercentile( ...
-        countError_deg, 0.25);
-    p75AzimuthError_deg(countIdx) = calculateEmpiricalPercentile( ...
-        countError_deg, 0.75);
-    p95AzimuthError_deg(countIdx) = calculateEmpiricalPercentile(countError_deg, 0.95);
+    distribution = summarizeErrorDistribution(countError_deg);
+    medianAzimuthError_deg(countIdx) = distribution.median;
+    p25AzimuthError_deg(countIdx) = distribution.p25;
+    p75AzimuthError_deg(countIdx) = distribution.p75;
+    p95AzimuthError_deg(countIdx) = distribution.p95;
     if countIdx > 1
         improvementFromPrevious_deg(countIdx) = ...
             medianAzimuthError_deg(countIdx - 1) - ...

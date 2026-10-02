@@ -9,6 +9,7 @@ arguments
 end
 
 metadata.createdUtc = datetime("now", TimeZone="UTC");
+metadata.processingVersion = "shared-processing-v1";
 metadata.matlabVersion = string(version);
 metadata.matlabRelease = string(version('-release'));
 metadata.computerArchitecture = string(computer('arch'));

@@ -19,8 +19,10 @@ Engineering assumptions are not customer-approved acceptance criteria.
 
 ## Coordinates and azimuth
 
-Positions are Cartesian `[x, y, z]` coordinates in meters. Arrays are centered
-at the origin in the x-y plane unless a function documents otherwise. Azimuth
+Positions are Cartesian `[x, y, z]` coordinates in meters. Planar arrays lie
+in the x-y plane; stacked arrays use explicit ring z coordinates. All layouts
+are centered by the sensor centroid. Uneven ring populations need not have
+a zero envelope midpoint; see [stacked circular arrays](stacked_circular_arrays.md). Azimuth
 is measured counterclockwise from +x toward +y: 0 degrees is +x and 90 degrees
 is +y. Elevation is positive from the x-y plane toward +z.
 
@@ -36,6 +38,10 @@ diameter. Circular geometry places all sensors on the maximum-radius ring. The
 multiple-ring geometry places approximately one third on a half-radius inner
 ring and the remainder on the outer ring; each ring is independently centered
 and the outer ring is angularly staggered.
+
+Stacked layouts instead declare radial diameter and axial height separately,
+with an optional 3D pairwise bound. The legacy pairwise-diameter definition
+is unchanged for planar studies. Horizontal steering does not estimate elevation.
 
 ## SPL and medium conventions
 
@@ -127,3 +133,27 @@ provisional engineering rule.
 
 Ideal simulated pressure cannot demonstrate that physical MEMS sensors or an
 ADC satisfy sensitivity, bandwidth, waterproofing, or dynamic-range targets.
+
+## Decision 0001: fixed aperture and explicit model boundary
+
+This original fixed-aperture decision applies to the planar comparison matrix.
+Stacked layouts use the separately declared cylinder bounds described above.
+The original rationale is retained below.
+
+### Decision
+
+The comparative study holds maximum array diameter at 42.926 mm while sensor
+count and geometry change. Results therefore measure sampling-density effects
+inside a fixed aperture; they do not show what a larger aperture would achieve.
+
+The propagation model remains an ideal homogeneous free field. Casing,
+waterproof packaging, tank boundaries, fluid-structure coupling, microphone
+response, electronics, pressure, and temperature are excluded until separately
+implemented and validated.
+
+### Consequences
+
+Low-frequency angular performance cannot be repaired by adding sensors when the
+fixed aperture is much smaller than a wavelength. High-frequency layouts must
+still be checked for spatial aliasing. Simulation outputs may guide prototype
+selection but are not customer-acceptance or hardware-compliance evidence.

@@ -94,6 +94,29 @@ classdef TestDesignStudy < matlab.unittest.TestCase
                 "runtimeCostIncrease_s"));
         end
 
+        function checkpointsRequireCurrentAlgorithmVersion(testCase)
+            cfg = smallStudyConfig();
+            cfg.execution.resumeFromCheckpoints = true;
+            first = runDesignStudy(cfg);
+            second = runDesignStudy(cfg);
+            testCase.verifyEqual(first.metadata.numLoadedCheckpoints, 0);
+            testCase.verifyEqual(second.metadata.numLoadedCheckpoints, 15);
+            testCase.verifyEqual(first.trials, second.trials);
+            checkpointPath = fullfile(cfg.output.directory, "checkpoints", ...
+                "checkpoint_circular_4_shared_processing_v1.mat");
+            checkpointAlgorithmVersion = "obsolete-verification";
+            save(checkpointPath, "checkpointAlgorithmVersion", "-append");
+            legacyMarker = 42;
+            legacyPath = fullfile(cfg.output.directory, "checkpoints", "checkpoint_circular_4.mat");
+            save(legacyPath, "legacyMarker");
+            third = runDesignStudy(cfg);
+            testCase.verifyEqual(third.metadata.numLoadedCheckpoints, 14);
+            testCase.verifyEqual(removevars(first.trials, "runtime_s"), ...
+                removevars(third.trials, "runtime_s"));
+            legacy = load(legacyPath, "legacyMarker");
+            testCase.verifyEqual(legacy.legacyMarker, 42);
+        end
+
         function differentSeedChangesStochasticResults(testCase)
             firstCfg = smallStudyConfig();
             secondCfg = firstCfg;

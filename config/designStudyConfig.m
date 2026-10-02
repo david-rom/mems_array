@@ -32,10 +32,8 @@ cfg.algorithm.distinctPeakSeparation_deg = 5;
 
 cfg.sensorMismatch.enabled = false;
 cfg.sensorMismatch.gainStd_dB = 0;
-cfg.sensorMismatch.phaseStd_deg = 0;
-cfg.execution.useParallel = false;
 cfg.execution.resumeFromCheckpoints = true;
-cfg.output.directory = fullfile("results", "design_study");
+cfg.output.directory = fullfile("results", "descriptive_design");
 
 cfg.provenance.environment = "nominal engineering assumption";
 cfg.provenance.arrayDiameter = "customer size constraint";

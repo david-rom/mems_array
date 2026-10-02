@@ -18,8 +18,12 @@ end
 
 if method == "analytical"
     degreesOfFreedom = numSamples * numSensors;
-    threshold_Pa2 = noiseRms_Pa^2 * chi2inv( ...
-        1 - falseAlarmProbability, degreesOfFreedom) / degreesOfFreedom;
+    % For X~chi-square(nu), X/2 is gamma(nu/2, 1). GAMMAINCINV is
+    % available in base MATLAB and avoids an otherwise unnecessary
+    % Statistics and Machine Learning Toolbox dependency.
+    chiSquareQuantile = 2 * gammaincinv( ...
+        1 - falseAlarmProbability, degreesOfFreedom / 2, "lower");
+    threshold_Pa2 = noiseRms_Pa^2 * chiSquareQuantile / degreesOfFreedom;
 else
     if numTrials < 2
         error("memsArray:InsufficientNoiseCalibrationTrials", ...

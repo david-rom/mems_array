@@ -23,8 +23,11 @@ if isfile(priorResultsPath)
     prior = load(priorResultsPath, "results");
     if isfield(prior, "results") && isfield(prior.results, "metadata") && ...
             isfield(prior.results.metadata, "fullMatrixWallClockRuntime_s")
-        priorFullMatrixRuntime_s = ...
-            prior.results.metadata.fullMatrixWallClockRuntime_s;
+        if isfield(prior.results, "configuration") && isequaln(prior.results.configuration, cfg) && ...
+                isfield(prior.results.metadata, "reportingVersion") && ...
+                prior.results.metadata.reportingVersion == "descriptive-v1"
+            priorFullMatrixRuntime_s = prior.results.metadata.fullMatrixWallClockRuntime_s;
+        end
     end
 end
 
@@ -36,12 +39,16 @@ for shapeIdx = 1:numel(cfg.array.shapes)
         shape = cfg.array.shapes(shapeIdx);
         numSensors = cfg.array.sensorCounts(countIdx);
         checkpointPath = fullfile(checkpointDirectory, sprintf( ...
-            "checkpoint_%s_%d.mat", replace(shape, "-", "_"), numSensors));
+            "checkpoint_%s_%d_shared_processing_v1.mat", replace(shape, "-", "_"), numSensors));
         useCheckpoint = false;
         if cfg.execution.resumeFromCheckpoints && isfile(checkpointPath)
-            checkpoint = load(checkpointPath, "designTrials", "checkpointCfg");
+            checkpoint = load(checkpointPath, "designTrials", "checkpointCfg", "checkpointAlgorithmVersion");
             useCheckpoint = isfield(checkpoint, "checkpointCfg") && ...
-                isequaln(checkpoint.checkpointCfg, cfg);
+                isequaln(checkpoint.checkpointCfg, cfg) && ...
+                isfield(checkpoint, "designTrials") && ...
+                ismember("noiseOnlyDetected", string(checkpoint.designTrials.Properties.VariableNames)) && ...
+                isfield(checkpoint, "checkpointAlgorithmVersion") && ...
+                checkpoint.checkpointAlgorithmVersion == "shared-processing-v1";
         end
         if useCheckpoint
             designTrials = checkpoint.designTrials;
@@ -49,7 +56,8 @@ for shapeIdx = 1:numel(cfg.array.shapes)
         else
             designTrials = runOneDesign(cfg, shapeIdx, countIdx);
             checkpointCfg = cfg;
-            save(checkpointPath, "designTrials", "checkpointCfg", "-v7.3");
+            checkpointAlgorithmVersion = "shared-processing-v1";
+            save(checkpointPath, "designTrials", "checkpointCfg", "checkpointAlgorithmVersion", "-v7.3");
         end
         % The study has only 15 bounded design blocks; incremental table
         % concatenation keeps checkpoint loading simple and readable.
@@ -85,6 +93,37 @@ else
 end
 results.metadata.totalStudyRuntime_s = ...
     results.metadata.fullMatrixWallClockRuntime_s;
+keys = ["arrayShape", "sensorCount", "frequency_Hz", "inputSNR_dB"];
+h1 = trials(:, keys);
+h1.detectorType = repmat("multichannel-energy", height(trials), 1);
+h1.hypothesis = repmat("H1", height(trials), 1);
+h1.detected = trials.detected;
+h1.localizationError_deg = trials.circularAngularError_deg;
+h1.trueAzimuth_deg = trials.trueAzimuth_deg;
+h1.randomSeed = trials.randomSeed;
+h1.trialIndex = trials.trialIdentifier;
+h1.actualSNR_dB = trials.actualSNR_dB;
+h1.threshold_Pa2 = trials.detectionThreshold_Pa2;
+h0 = h1;
+h0.hypothesis(:) = "H0";
+h0.detected = trials.noiseOnlyDetected;
+h0.localizationError_deg(:) = NaN;
+h0.trueAzimuth_deg(:) = NaN;
+h0.randomSeed = trials.noiseOnlySeed;
+h0.actualSNR_dB(:) = NaN;
+timing = summary(:, keys);
+timing.detectorType = repmat("multichannel-energy", height(summary), 1);
+timing.runtimePerObservation_s = summary.runtimePerTrial_s / 2;
+timing.conditionRuntime_s = summary.totalRuntime_s;
+timing.nominalFalseAlarmProbability = repmat(cfg.algorithm.falseAlarmProbability, height(timing), 1);
+results.performance = summarizeDescriptivePerformance([h0; h1], 0.95, timing);
+results.performance.conditions.nominalFalseAlarmProbability = repmat(cfg.algorithm.falseAlarmProbability, height(summary), 1);
+results.metadata.reportingVersion = "descriptive-v1";
+results.metadata.reportingTotalRuntime_s = toc(studyTimer);
+results.metadata.reportingTimingDefinition = ...
+    "combined H1/H0 generation and processing time divided by two observations; source propagation, representative scans and export excluded; reused checkpoint times belong to their original invocation";
+results.metadata.noiseEvaluationSeedRule = "H1 seed + 3000000; independent H0 evaluation";
+
 end
 
 function designTrials = runOneDesign(cfg, shapeIdx, countIdx)
@@ -122,6 +161,9 @@ randomSeed = zeros(numRows, 1);
 trialIdentifier = zeros(numRows, 1);
 noiseRealization = zeros(numRows, 1);
 actualSNR_dB = zeros(numRows, 1);
+noiseOnlyDetected = false(numRows, 1);
+noiseOnlyStatistic_Pa2 = zeros(numRows, 1);
+noiseOnlySeed = zeros(numRows, 1);
 
 row = 0;
 for frequencyIdx = 1:numel(cfg.signal.frequencies_Hz)
@@ -155,6 +197,14 @@ for frequencyIdx = 1:numel(cfg.signal.frequencies_Hz)
                     currentSeed + 1000000, "analytical");
                 detectionResult = detectSignalEnergy( ...
                     observedPressure_Pa, threshold_Pa2);
+                h0Seed = currentSeed + 3000000;
+                h0Pressure_Pa = generateDetectionObservation(zeros(size(cleanPressure_Pa)), ...
+                    noiseRms_Pa, "H0", h0Seed);
+                h0Pressure_Pa = applySensorMismatch(h0Pressure_Pa, cfg, currentSeed + 2000000);
+                h0Result = detectSignalEnergy(h0Pressure_Pa, threshold_Pa2);
+                noiseOnlyDetected(row) = h0Result.detected;
+                noiseOnlyStatistic_Pa2(row) = h0Result.statistic_Pa2;
+                noiseOnlySeed(row) = h0Seed;
                 [estimated_deg, scanResponse] = estimateAzimuthDelayAndSum( ...
                     sensorPositions_m, observedPressure_Pa, ...
                     cfg.sampling.sampleRate_Hz, ...
@@ -205,7 +255,8 @@ designTrials = table(arrayShape, sensorCount, frequency_Hz, inputSNR_dB, ...
     peakToSidelobeRatio_dB, beamwidth3dB_deg, spatialAliasingFlag, ...
     insufficientApertureFlag, wavelength_m, nearestNeighborSpacing_m, ...
     spacingOverWavelength, aperture_m, apertureOverWavelength, runtime_s, ...
-    randomSeed, trialIdentifier, noiseRealization, actualSNR_dB);
+    randomSeed, trialIdentifier, noiseRealization, actualSNR_dB, ...
+    noiseOnlyDetected, noiseOnlyStatistic_Pa2, noiseOnlySeed);
 end
 
 function cleanPressure_Pa = simulateCleanObservation(cfg, sensorPositions_m, ...
@@ -237,7 +288,6 @@ randomStream = RandStream("mt19937ar", Seed=randomSeed);
 gain_dB = cfg.sensorMismatch.gainStd_dB * ...
     randn(randomStream, 1, size(observedPressure_Pa, 2));
 observedPressure_Pa = observedPressure_Pa .* 10.^(gain_dB / 20);
-% Phase mismatch is reserved for a future broadband sensor-response model.
 end
 
 function summary = summarizeTrials(trials, cfg)
@@ -280,19 +330,14 @@ for shape = cfg.array.shapes
                 sensorCount(row) = count;
                 frequency_Hz(row) = frequency;
                 inputSNR_dB(row) = snr;
-                detectionProbability(row) = mean(selected.detected);
-                [detectionProbabilityLower95(row), ...
-                    detectionProbabilityUpper95(row)] = ...
-                    calculateWilsonInterval(sum(selected.detected), ...
-                    height(selected));
-                medianAngularError_deg(row) = median(errors_deg);
-                p25AngularError_deg(row) = calculateEmpiricalPercentile( ...
-                    errors_deg, 0.25);
-                p75AngularError_deg(row) = calculateEmpiricalPercentile( ...
-                    errors_deg, 0.75);
-                p95AngularError_deg(row) = calculateEmpiricalPercentile( ...
-                    errors_deg, 0.95);
-                worstCaseAngularError_deg(row) = max(errors_deg);
+                [detectionProbability(row), detectionProbabilityLower95(row), ...
+                    detectionProbabilityUpper95(row)] = calculateBinomialRate(selected.detected);
+                distribution = summarizeErrorDistribution(errors_deg);
+                medianAngularError_deg(row) = distribution.median;
+                p25AngularError_deg(row) = distribution.p25;
+                p75AngularError_deg(row) = distribution.p75;
+                p95AngularError_deg(row) = distribution.p95;
+                worstCaseAngularError_deg(row) = distribution.maximum;
                 fractionErrorGreaterThan15(row) = mean(errors_deg > 15);
                 catastrophicErrorRate(row) = mean(errors_deg > 30);
                 medianPeakToSidelobeRatio_dB(row) = median( ...
@@ -458,9 +503,9 @@ end
 end
 
 function representativeScans = createRepresentativeScans(cfg)
-cases = {"Well resolved", "multiple-ring", 32, 10000, 10; ...
-    "Insufficient aperture", "circular", 32, 100, 10; ...
-    "Spatially aliased", "circular", 4, 60000, 10};
+cases = {"Multiple-ring example", "multiple-ring", 32, 10000, 10; ...
+    "Low-frequency circular example", "circular", 32, 100, 10; ...
+    "Sparse high-frequency circular example", "circular", 4, 60000, 10};
 representativeScans = repmat(struct(), size(cases, 1), 1);
 for caseIdx = 1:size(cases, 1)
     label = string(cases{caseIdx, 1});

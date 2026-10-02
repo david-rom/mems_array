@@ -1,47 +1,203 @@
-# Validation plan and status
+# Verification status
 
-## Scope
+These records concern software arithmetic, geometry and reproducibility under the
+ideal model. They do not establish physical microphone, leak, enclosure, casing,
+pressure, temperature or electronics performance.
 
-Validation separates numerical implementation checks from evidence that would
-require physical hardware. Passing software tests does not validate microphone,
-ADC, waterproof enclosure, casing, tank, pressure, temperature, or dynamic-range
-performance.
+## Latest completed verification
 
-## Automated verification
+Under MATLAB R2026a on October 2, 2026, all 77 repository correctness checks and
+11 focused stacked-geometry checks completed with no failures or incomplete checks.
+Final Code Analyzer review of source/configuration/tests/simulations had zero
+findings. Planar detector statistics, operating results and component-power tables
+exactly reproduced the saved power-accounting reference, excluding timing.
 
-Run from the repository root in a clean MATLAB session:
+Geometry checks covered centering, count, uniqueness, allocation, ordering,
+independent cylinder constraints, height/separation equivalence, spacing,
+collisions, planar/axial limiting cases, legacy coordinates and tall-array cropping.
+Aligned, staggered and uneven stacks have 42.926 mm radial diameter and 30 mm
+height. Their maximum 3D pair distances are respectively 52.370234638,
+51.696325892 and 52.370234638 mm. The uneven example allocates 4/3/3 microphones.
+Coordinate/spacing tables and dimensioned equal-scale figures are retained.
+
+The restricted stacked study uses 16 sensors, 10 kHz, source range 1 m, four
+azimuths, SNR -35/-20 dB, and per condition 20 calibration H0, 20 evaluation H0
+and eight H1 records. It is not a matched planar/stacked performance comparison.
+At -35 dB, beamformed detection was 8/8 but median azimuth error was 85 degrees;
+at -20 dB it was 8/8 with median error 1 degree. All conditions remain published.
+Sixteen H1 records reconstructed from saved seeds exactly reproduced their powers
+and noisy-selected weights; sample CSVs and component MAT data are retained.
+
+## Earlier verification milestones
+
+| Stage | Software checks | Numerical evidence |
+|---|---:|---|
+| Detection, September 30 | 41 | Independent H0/H1 smoke workflow; modified-file Analyzer review |
+| Descriptive reporting, October 1 | 49 | Repeatable detection tables; 180 H1 + 180 H0 design reporting smoke |
+| Shared processing, October 1 | 59 | Bounded detection/design/customer scientific fields exactly matched pre-refactor references |
+| Power accounting, October 2 | 66 | Analytical component checks, same-weight processing and repeatable powers/gains/extrema |
+| Stacked geometry, October 2 | 77 | Exact planar regression, new geometry cases and restricted stacked workflow |
+
+The power-accounting smoke has 480 independent H1 observations, represented by
+6,720 channel/method rows (not 6,720 independent trials). It uses circular N=4/8,
+10 kHz and SNR -35:5:-10 dB. Each condition has 100 calibration H0, 100 evaluation
+H0 and 40 H1 records. Maximum absolute mixture-power reconciliation residual was
+5.60240742686346e-12 Pa^2 (N=4, channel 4, -35 dB, direction 307 degrees,
+observation 16, seed 75743). Cross terms remain explicit. At -35 dB, mean beam
+gain relative to the target-frequency reference was 0.164 dB for N=4 and 0.814 dB
+for N=8; both mean confidence intervals included zero. Unfavorable trials remain.
+
+Historical full-matrix interpretations and duplicate audit exports are archived.
+Core reference MAT files and all current study data remain as listed in
+[the results index](../results/README.md). Older software evidence is archived;
+compact final cleanup records remain in `results/cleanup_validation`.
+The original detailed verification documents are preserved in the cleanup archive.
+
+## Reproduce checks and limits
 
 ```matlab
-results = runtests("tests", IncludeSubfolders=true);
-assertSuccess(results);
+checks = runtests("tests", IncludeSubfolders=true);
+assertSuccess(checks);
+addpath("simulations");
+runStackedGeometryVerification
 ```
 
-The automated suite covers:
+Standalone unit tests do not require old exports. Full audit entry points require
+the retained references listed in the results index. Full current research matrices
+and other MATLAB releases remain unexecuted. Probability intervals describe
+Monte Carlo uncertainty within the assumed model. Small H0/H1 samples, horizontal
+steering and ideal sources/noise limit performance conclusions. Hardware/recording
+validation, elevation estimation and realistic environments remain roadmap work.
 
-| Area | Evidence |
-|---|---|
-| Units and propagation | Wavelength, Euclidean distance, delay, and coincident-sensor invariants |
-| Geometry | Dimensions, centering, uniqueness, selectable shapes, and diameter enforcement |
-| Signal processing | SPL conversion, known-angle recovery, scan metrics, and Farrow-delay accuracy |
-| Detection | Strong-signal response, calibrated threshold behavior, and Wilson interval bounds |
-| Reproducibility | Repeated-study equality, seed sensitivity, private random-stream behavior, and run metadata |
-| Configuration | Nyquist, required matrix, diameter, provenance, and false-alarm validation |
+Cleanup-specific checks and restoration instructions are recorded below and in
+`results/cleanup_validation/`; they do not constitute a new performance experiment.
+The post-cleanup suite repeated all 77 checks with zero failures/incomplete checks;
+Analyzer review of 85 MATLAB files found zero issues. Hash verification confirmed
+software and retained pre-existing numerical outputs were unchanged.
 
-Code Analyzer should also be run on modified `.m` files. Warnings must be fixed
-or locally justified.
+## Archives and restoration
 
-## Current status
+The second cleanup merged code navigation into `docs/README.md`, cleanup records
+into this page, and Decision 0001 into `assumptions.md`. Original rationale and
+backup/restoration details were retained. External links to the three removed
+document paths must use these merged pages instead.
 
-The compliance refactor was statically reviewed in the Codex workspace. MATLAB
-was not discoverable on the command path, so tests, Code Analyzer, figure
-rendering, and numerical regeneration remain pending. Existing result files
-must not be presented as outputs of the refactored code until the simulations
-are rerun.
+Archive: [mems_array_before_simplification.zip](<https://github.com/david-rom/mems_array/releases/download/snapshot-2026-10-02/mems_array_before_simplification.zip>).
+This verified archive contains the complete pre-simplification docs, source,
+configurations, tests, entry points and saved results, including existing user
+changes. File hashes are in `results/cleanup_validation/backup_sha256.csv`.
 
-## Physical validation still required
+Older `descriptive_verification`, `power_accounting_validation`,
+`stacked_geometry_validation` and `customer_acceptance` outputs are archived.
+`refactor_validation` retains only `reference.mat` and `after.mat`, required by
+the refactor/power-accounting verification entry points. All current study data
+remain. The reconstruction script moved byte-for-byte to
+[`results/stacked_geometry/reconstruct_components.m`](../results/stacked_geometry/reconstruct_components.m);
+its project-root calculation still works because the directory depth is unchanged.
 
-Customer acceptance requires calibrated testing with the selected microphone,
-electronics, enclosure, medium, and mounting. The test plan must define SPL
-reference, noise environment, detection probability, false-alarm probability,
-the statistical interpretation of the azimuth limit, continuous versus sampled
-frequency verification, and endpoints of the 133 dB dynamic-range requirement.
+Verification entry points still create their original audit/output directories
+when run. Their defaults, algorithms and settings were not changed. Archived
+customer benchmark results may be regenerated by its retained public entry point.
+
+Extract either archive to a separate directory, inspect it, then restore selected
+project-relative paths without overwriting newer work. This second archive contains
+the first cleanup's audit records; the first archive below contains the older
+historical studies and original source snapshots. Do not rewrite saved metadata
+or configuration paths to make historical runs appear current.
+
+`cleanup_validation` retains essential inventories, final correctness/Analyzer CSVs,
+the final verification log and hash-integrity evidence. Its removal manifest has
+an archive column so first- and second-cleanup files can be located independently.
+
+### Second cleanup verification
+
+The simplification archived 59 original files (38.19 MiB uncompressed) before
+removing or merging them. Four old result folders were removed; the two required
+refactor MAT files and every current study file remain. The required reconstruction
+script was relocated without changing its bytes or effective project root.
+
+All 77 software correctness checks completed with zero failures or incomplete
+checks. Code Analyzer reviewed 85 MATLAB files with zero findings. SHA-256 checks
+confirmed all 85 software files and 223 retained pre-existing result files were
+unchanged, plus the relocated reconstruction script. All 45 local documentation
+links and eight section anchors resolved; five required saved references remained.
+No performance experiments were regenerated by this cleanup.
+
+`results/cleanup_validation` now contains seven essential files: removal/archive
+inventory, backup hashes, unchanged-software hashes, integrity JSON, software-check
+CSV, Analyzer CSV and final verification log. The previous larger audit folder is
+preserved in the second archive. Existing user changes remain in place and archived.
+
+### Earlier cleanup record retained verbatim in substance
+
+The following record describes the first cleanup, before the second consolidation.
+Its detailed audit files and launch diagnostic are preserved in the second archive;
+file paths mentioned in that historical record refer to their original locations.
+
+## First cleanup record — October 2, 2026
+
+The working docs/results tree was cleaned after a complete verified backup.
+Existing user changes, model assumptions, configurations and source functions
+were preserved. Historical evidence remains recoverable; no unfavorable data
+was selectively removed. The earlier all-data review package also remains intact.
+
+### Archive and restoration
+
+Archive: [mems_array_before_cleanup.zip](<https://github.com/david-rom/mems_array/releases/download/snapshot-2026-10-02/mems_array_before_cleanup.zip>).
+
+It contains the pre-cleanup README, AGENTS, ignore file, docs, source,
+configurations, entry points, tests and all saved results. Every archived file
+was checked against its pre-cleanup SHA-256 value before removal. The full
+inventory is [backup_sha256.csv](<https://github.com/david-rom/mems_array/releases/download/snapshot-2026-10-02/first_cleanup_backup_sha256.csv>).
+
+Extract the ZIP into a separate review directory first. Restore selected paths
+to their original project-relative locations without overwriting newer work.
+Old scripts referring to removed exports can be used with that extracted tree.
+
+### Removed from the working tree
+
+- Historical `results/design_study` and `results/detection_study` datasets and
+  old checkpoints; all conditions preserved in the archive.
+- Duplicate refactor design/export directories and before/after source snapshots.
+- Superseded batch logs, intermediate Analyzer MAT files and one-off export scripts.
+- Three task-specific verification documents consolidated into `validation.md`.
+
+Total: **583 files, 19.14 MiB uncompressed**. The per-file removal
+inventory is `results/cleanup_validation/archived_files.csv`.
+
+Current studies, useful customer/baseline results, reconstructed component data,
+final checks/logs/provenance and all required regression references remain.
+Public source functions and scientific interfaces are unchanged: reference
+searches found no top-level source function safe to remove. Evidence is in
+`results/cleanup_validation/source_references.csv`.
+
+### Documentation and compatibility
+
+README and method pages now describe current capabilities. Historical numerical
+design recommendations and target-based minimum-SNR framing were removed from
+active docs. Method/report definitions, units, assumptions and roadmap remain.
+Documentation and results indexes identify canonical files and retained references.
+Historical configuration paths and hashes are not rewritten. Source snapshots
+referenced by retained hashes are now inside the external archive.
+
+The removed verification-document filenames are replaced by `docs/validation.md`;
+external links to those old pages require updating. No source API, default output
+directory, detector setting, seed, physical assumption or numerical tolerance changed.
+Cleanup correctness and Analyzer results are recorded under
+`results/cleanup_validation`; software checks are not design acceptance labels.
+
+### Completed cleanup verification
+
+- All 77 correctness checks completed with zero failures or incomplete checks.
+- Code Analyzer inspected 85 MATLAB files with zero findings.
+- SHA-256 checks confirmed all 85 source/configuration/test/entry-point files
+  and all 264 retained pre-existing result files were byte-for-byte unchanged.
+- All 44 local documentation links resolved; all five required saved references
+  remained available.
+- The first MATLAB batch launch encountered an argument-quoting error before
+  tests began. The corrected launch completed; `matlab_batch_final.log` is the
+  final execution record. `matlab_batch.log` retains the launch diagnostic.
+
+See `results/cleanup_validation/file_integrity_report.json`,
+`software_correctness_checks.csv`, `code_analyzer_files.csv`,
+`unchanged_software_sha256.csv` and `verification.log` for exact evidence.
