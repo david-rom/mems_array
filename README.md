@@ -1,7 +1,7 @@
 # MATLAB MEMS microphone-array simulation
 
-This project compares ideal microphone arrays for acoustic detection and horizontal
-direction estimation. It uses synthetic narrowband sources, spherical free-field
+This project compares ideal microphone arrays for acoustic detection and direction
+estimation, with horizontal legacy studies and an opt-in 3D comparison. It uses synthetic narrowband sources, spherical free-field
 propagation and independent Gaussian noise. It does not use k-Wave or validate
 physical leak, microphone, electronics, enclosure, tank or well performance.
 
@@ -21,7 +21,15 @@ Run from the repository root in MATLAB:
 run("simulations/runBaseline.m")                 % noiseless propagation reference
 run("simulations/runDetectionPerformanceStudy.m") % detection smoke study
 run("simulations/runDesignComparison.m")         % bounded planar design matrix
+run("simulations/runArrayComparison.m")          % resumable joint 3D comparison smoke
+run("simulations/openArrayComparisonApp.m")      % configure/run/view; no automatic study
 ```
+
+The [MATLAB study app](docs/array_comparison_app.md) provides small/medium/custom
+settings, workload preview, Run/Resume/Stop, configuration JSON save/load, a
+sortable/filterable master direction table, separate pooled summaries and matched
+comparison charts. New comparison runs also export `master_comparison.csv`,
+`pooled_comparison.csv` and a self-contained offline `dashboard.html`.
 
 Detection compares multichannel energy, unsteered target-frequency energy and
 beamformed target-frequency power, using separate calibration H0, evaluation H0
@@ -36,6 +44,13 @@ It supports versioned per-design checkpoints. See [design study](docs/design_stu
 Stacked circular arrays are opt-in for detection studies. Ring allocation, radial
 diameter and axial height are explicit. Propagation uses 3D distances, but the
 processor scans horizontal azimuth only. See [stacked arrays](docs/stacked_circular_arrays.md).
+
+The separate [3D comparison study](docs/array_comparison_3d.md) estimates azimuth
+and elevation jointly, exports zenith and total angular error, and compares planar
+circular/multiple-ring and aligned/staggered stacks with matched count and radial
+diameter. It retains both hemispheres, planar sign ambiguity, independent H0
+calibration/evaluation and per-condition resumable checkpoints. Existing studies
+retain their horizontal behavior. Start with the smoke matrix before expanding.
 
 Scientific reports include Pd/Pfa confidence intervals, all-trial and
 detection-conditioned localization distributions, timing, baseline differences,

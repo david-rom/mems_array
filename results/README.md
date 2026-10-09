@@ -5,6 +5,11 @@ before interpreting figures. Retained studies keep their original dates/settings
 
 | Folder | Evidence |
 |---|---|
+| `display_validation` | Benchtop/Detection/All columns UI update: 94 passing tests, 117-file Analyzer review, saved small-study native/HTML previews and zero/missing/tiny-value/export QA; no larger study |
+| `array_comparison_3d/smoke` | Joint azimuth/elevation comparison: four layouts, N=8, 1/10 kHz, two SNR points, both hemispheres; resumable MAT blocks, consolidated CSV/report and two vector PDFs |
+| `array_comparison_3d/clean_reproduction` | Fresh-process exact scientific reproduction of the small 3D matrix, excluding timing; no additional independent research observations |
+| `array_comparison_3d/validation` | 86 passing checks, Analyzer/reproduction evidence and maximum component-power residual |
+| `array_comparison_3d/app_validation` | 93 passing checks, 115-file Analyzer review, native app/configuration/Stop tests, browser/CSV checks; `study_complete` is the 16-block app validation with 192 direction rows and 48 separate pooled rows |
 | `stacked_geometry/aligned`, `staggered`, `uneven` | Geometry reports, coordinates, allocation, spacings and PNG/PDF figures |
 | `stacked_geometry/azimuth_only_smoke` | N=16 horizontal detection/localization, ROC and power reports at two SNR points |
 | `stacked_geometry/azimuth_only_smoke/reconstructed_components` | Sixteen exact seed reconstructions, samples, phasors/weights and waveform figures |

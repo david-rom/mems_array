@@ -66,3 +66,8 @@ Zero signal with positive noise gives -Inf SNR; positive signal with zero noise 
 ## Scope
 
 This remains an ideal narrowband spherical free-field source with independent Gaussian pressure noise, horizontal practical plane-wave steering and no microphone/electronics/enclosure/casing effects. It does not validate measured array performance. All configured directions and SNR values, favorable or unfavorable, are saved. Conditions, thresholds, tolerances and physical models are not adjusted to obtain favorable results.
+
+The separate [3D comparison study](array_comparison_3d.md) supplies its practical
+joint azimuth/elevation detector selection to the same component-power function.
+Its identical selected weights and normalization process clean, noise and mixture
+phasors. Historical detection studies retain the horizontal scan described here.

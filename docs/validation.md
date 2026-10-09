@@ -4,7 +4,92 @@ These records concern software arithmetic, geometry and reproducibility under th
 ideal model. They do not establish physical microphone, leak, enclosure, casing,
 pressure, temperature or electronics performance.
 
-## Latest completed verification
+## Benchtop display verification
+
+The display-only update is validated on R2026a against saved small-study
+results, with no larger study launched. The full 94-test suite includes
+Benchtop/Detection/All columns, default beamformed filtering, exact numeric
+exports, zero/NaN/tiny chart labels and empty versus unavailable selections.
+Code Analyzer reviewed 117 MATLAB files with zero findings. Native and offline
+viewer previews and test evidence are retained in `results/display_validation`.
+Browser QA covers all-column CSV from Benchtop mode, zero/missing/tiny values,
+decimal keys, pooled N/A, 360px layout, and no external requests or JS errors.
+Scientific runners, saved results and checkpoint validation are unchanged.
+Source-fingerprint changes still prevent older checkpoints from resuming;
+load their MAT results for inspection and export. Existing exported HTML
+snapshots require re-export to receive the new display.
+
+## Previous app implementation verification
+
+On October 8, 2026, the MATLAB study app implementation passed the full 93-check
+repository suite on R2026a, with no failures or incomplete checks, including a
+final full-suite rerun after the decimal filter precision correction.
+Final Code Analyzer review covered 115 MATLAB files with zero findings.
+Tests covered safe numeric/range parsing, exact configuration JSON round-trips,
+workload previews without execution, native app Run/Resume, GUI filtering,
+scientific table fidelity, CSV/HTML payload integrity, duplicate-row rejection,
+progress/cancellation, exact decimal GUI filter/chart keys, and a real MATLAB
+timer callback to the app Stop control.
+
+The final app-driven small comparison completed 16 blocks in
+`results/array_comparison_3d/app_validation/study_complete`: 192 master direction rows
+and 48 separate pooled rows. All 16 checkpoints reused on Resume with identical
+trial tables. Scientific trial fields (excluding detector timing), calibration
+statistics and component-power tables exactly matched the retained pre-app smoke
+reference. UI progress callbacks therefore did not change the verified scientific
+results. Existing saved smoke data and legacy azimuth-only functions were not
+modified. Earlier layout-validation runs are retained under `study` and
+`study_final`, `study_ui` and `study_release`; they repeat the same deterministic
+observations, not additional
+independent research evidence.
+
+Native app layout, workload preview and dark-theme charts were visually inspected
+with fixed Run/Resume/Stop controls.
+The self-contained HTML viewer was tested in a headless Edge browser at desktop
+and 360px widths, in light/dark appearance: 192/48 payload rows, exact-condition
+filters, header sorting, metric changes and filtered CSV download passed, with
+no JavaScript errors or external requests. All 316 finite numeric values in the
+four-row downloaded CSV matched the embedded result values exactly. Display
+rounding does not alter exports. Browser checks are development QA, not a
+runtime dependency of the viewer or MATLAB app.
+
+Evidence: `results/array_comparison_3d/app_validation/tests.csv`,
+`software_checks.mat`, `final_focused_checks.mat`, `verification.mat`,
+`settings.json`, `browser_checks.md`, native/browser preview images and the final
+`study_complete` exports.
+MATLAB releases other than R2026a remain unverified. Stop operates between
+observations; long individual operations or export phases can delay response.
+The full research matrix remains unexecuted. See [app instructions](array_comparison_app.md).
+
+## Previous 3D processing verification
+
+On October 8, 2026, MATLAB R2026a passed all 86 repository correctness checks
+(77 existing and nine new 3D comparison checks), with zero failures or incomplete
+checks. Final Code Analyzer review covered 100 MATLAB files with zero findings.
+The 16-block comparison smoke completed at N=8, 1/10 kHz, SNR -30/-15 dB and
+azimuth 37/127 degrees at elevation -30/+30 degrees. It generated consolidated
+MAT/CSV/report outputs and two vector PDF comparisons; final export contrast
+was visually checked. It used 640 calibration H0, 640 evaluation H0 and 256 H1
+observations. Smoke false-alarm resolution is coarse and is not a research-grade
+performance claim.
+
+A fresh MATLAB process exactly reproduced scientific trial fields, calibration
+statistics, summary fields and component-power tables, excluding timing. A
+subsequent current-source run reused all 16 checkpoints and retained identical
+trial tables. Maximum component-power reconciliation residual was
+1.6704415628510105e-12 Pa^2. The final smoke's original block runtimes summed to
+9.700 s on this machine, excluding metadata capture and export; this is not a
+full-matrix runtime prediction. Unit tests also covered partial resume, changed
+scientific settings, changed source snapshots, incomplete checkpoints and disjoint
+dataset/block seed ranges. The previous azimuth-only functions and reference
+data were not modified. The full 576-block matrix remains unexecuted.
+
+Evidence: `results/array_comparison_3d/validation/tests.csv`, `verification.mat`
+and `reproduction.mat`; primary smoke in `results/array_comparison_3d/smoke`,
+fresh-process reproduction in `results/array_comparison_3d/clean_reproduction`.
+See [3D methods and reproduction commands](array_comparison_3d.md).
+
+## Previous completed verification
 
 Under MATLAB R2026a on October 2, 2026, all 77 repository correctness checks and
 11 focused stacked-geometry checks completed with no failures or incomplete checks.
@@ -67,7 +152,8 @@ the retained references listed in the results index. Full current research matri
 and other MATLAB releases remain unexecuted. Probability intervals describe
 Monte Carlo uncertainty within the assumed model. Small H0/H1 samples, horizontal
 steering and ideal sources/noise limit performance conclusions. Hardware/recording
-validation, elevation estimation and realistic environments remain roadmap work.
+validation and realistic environments remain roadmap work. Joint elevation
+estimation is now available in the separate opt-in 3D comparison path.
 
 Cleanup-specific checks and restoration instructions are recorded below and in
 `results/cleanup_validation/`; they do not constitute a new performance experiment.

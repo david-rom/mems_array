@@ -5,6 +5,8 @@
 | [assumptions.md](assumptions.md) | Physical model, units, coordinate conventions and omitted effects |
 | [detection_study.md](detection_study.md) | Detectors, independent datasets and execution |
 | [design_study.md](design_study.md) | Planar comparisons and checkpoint behavior |
+| [array_comparison_3d.md](array_comparison_3d.md) | Joint azimuth/elevation, matched comparisons and resumable batches |
+| [array_comparison_app.md](array_comparison_app.md) | MATLAB configuration app, master table, progress/Stop and offline HTML viewer |
 | [descriptive_reporting.md](descriptive_reporting.md) | Probabilities, distributions, baselines, timing and extrema |
 | [power_accounting.md](power_accounting.md) | Component powers, normalization, same-weight processing and SNR |
 | [stacked_circular_arrays.md](stacked_circular_arrays.md) | Ring configuration, ordering, bounds and geometry reports |
@@ -24,6 +26,9 @@ method documents. See [results/README.md](../results/README.md) for current data
 | `runBaseline.m` | Noiseless arrival-delay reference |
 | `runDetectionPerformanceStudy.m` | Three detectors, independent calibration/evaluation, ROC and power accounting |
 | `runDesignComparison.m` | Planar geometry/count comparison with checkpoints |
+| `runArrayComparison.m` | Opt-in joint 3D comparison smoke with per-condition checkpoints |
+| `openArrayComparisonApp.m` | Launch configuration/results app without running a study |
+| `runArrayComparisonAppVerification` | Bounded native app execution, resume, exports and scientific-reference audit |
 | `runCustomerAcceptanceBaseline.m` | Historical requirements benchmark; public name/schema retained |
 | `runDescriptiveVerification.m` | Reporting correctness and reproducible bounded studies |
 | `runRefactorVerification.m` | Capture/compare numerical references |
@@ -60,8 +65,9 @@ The optional third argument changes only the export location. MAT files lacking
 the descriptive schema require explicit migration; they are not silently rewritten.
 Public signatures, legacy geometry semantics and compatibility result fields are
 retained. `minimumSnr` remains an in-memory legacy field, not a main scientific report.
-Power accounting applies to the detection path. Stacked processing remains
-azimuth-only. Only the design study has resumable checkpoints.
+Power accounting applies to detection and the new 3D comparison path. Existing
+stacked detection studies remain azimuth-only; `runArrayComparisonStudy` uses
+joint azimuth/elevation processing and includes resumable checkpoints.
 
 The cleanup reference audit found every top-level `src/*.m` function referenced by
 code, tests or documented entry points. No public source function was deleted based

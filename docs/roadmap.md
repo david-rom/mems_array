@@ -6,12 +6,12 @@ The refactor preserves the physical model and operating settings. Signal/noise a
 |---|---|---|
 | 1 (implemented) | Signal/noise powers, cross terms, SNR and gain in dB; see power_accounting.md | createPressureObservation; extractFrequencyComponent; selected weights returned by evaluateDetectionStatistic; applySteeringWeights |
 | 2 (implemented) | Stacked rings, explicit cylinder bounds and geometry/spacing reports; see stacked_circular_arrays.md | generateConfiguredArrayGeometry; validateCylindricalConstraints; calculateGeometryMetrics; validateArrayDiameter remains unchanged |
-| 3 | Azimuth/elevation scans and total angular error | createPlaneWaveSteering accepts 3-by-D unit directions; extend caller grids and independent calibration together |
+| 3 (implemented, opt-in) | Azimuth/elevation scans and total angular error | runArrayComparisonStudy; separate joint scan/calibration, existing callers remain horizontal |
 | 4 | Helix radius, height, turns and handedness | Add a generator behind the same geometry interface; use Stage 2 constraints |
-| 5 | Matched comparisons and resumable large studies | Existing deterministic seeds and descriptive summaries; design checkpoints now check configuration and processing version |
+| 5 (bounded runner implemented) | Matched comparisons and resumable large studies | 3D comparison checkpoints check scientific configuration, source snapshot and processing version; full matrix remains unexecuted |
 | 6 | Recordings, correlated noise, microphone effects | Separate component generation from processing; provenance must distinguish known synthetic components from unknown measured mixtures |
 
-Stages 1 and 2 are implemented. Fair 3D evaluation requires Stage 3. Add the helix after stacks and 3D steering are understood. Stage 5
+Stages 1-3 are implemented, with Stage 3 opt-in through the [3D comparison](array_comparison_3d.md). Add the helix after stacks and 3D steering are understood. Stage 5
 must retain calibration/evaluation independence and unfavorable conditions. Stage 6
 needs specified data sources and physical assumptions before implementation.
 
@@ -29,12 +29,13 @@ needs specified data sources and physical assumptions before implementation.
 
 ## Current limitations
 
-Stages 3-6 remain planned. Processing callers
-still use horizontal azimuth grids. Only the design study has checkpoints.
+Stages 4 and 6 remain planned. Historical processing callers still use horizontal
+azimuth grids. The new comparison path uses a joint 3D grid, matched radial
+envelopes and resumable per-condition blocks. Full-matrix execution remains pending.
 Phase mismatch and parallel scheduling are not implemented. The default source
 and noise remain an ideal tone and independent Gaussian pressure noise.
 
-The next processing task is Stage 3: explicit azimuth/elevation steering and
-3D localization metrics for fair stacked-array evaluation.
+The next research task is interpreting the bounded 3D comparison, then selecting
+a larger matrix based on its runtime and angular/aliasing limitations.
 Power accounting currently uses known synthetic components; unknown measured
 mixtures require a separate representation rather than invented clean/noise data.
