@@ -9,10 +9,10 @@ arguments
 end
 directions = validateArrayComparisonConfig(cfg);
 projectRoot = string(fileparts(fileparts(mfilename("fullpath"))));
-algorithmVersion = "array-comparison-3d-v1";
+algorithmVersion = "array-comparison-3d-v2-ring-sweep";
 sourceSnapshot = readSourceSnapshot(projectRoot);
 scientificCfg = rmfield(cfg,["output","execution"]);
-blockIdentities = createBlockIdentities(cfg);
+blockIdentities = createArrayComparisonBlockIdentities(cfg);
 numBlocks = height(blockIdentities);
 numH1 = numel(directions.azimuths_deg)*cfg.monteCarlo.numH1TrialsPerDirection;
 stride = max([cfg.monteCarlo.numCalibrationH0Trials,cfg.monteCarlo.numEvaluationH0Trials,numH1])+1;
@@ -20,10 +20,9 @@ if cfg.random.seed+3*stride*numBlocks>double(intmax("uint32"))
     error("memsArray:ComparisonSeedRangeExceeded","Matrix exceeds the uint32 private-stream seed range.");
 end
 % Check all geometries before creating result directories.
-for id=cfg.comparison.configurations
-    for count=cfg.array.sensorCounts
-        createComparisonGeometry(cfg,id,count);
-    end
+geometries=unique(blockIdentities(:,["configurationId","sensorCount","ringCount"]),"rows","stable");
+for k=1:height(geometries)
+    createComparisonGeometry(cfg,geometries.configurationId(k),geometries.sensorCount(k),geometries.ringCount(k));
 end
 outputDirectory = fullfile(projectRoot,cfg.output.directory);
 % fullfile does not reliably replace the root with an absolute Windows path.
@@ -73,8 +72,8 @@ for blockIdx=1:numBlocks
     end
     eta_s = NaN;
     if completedNew>0, eta_s = newRuntime_s/completedNew*(numBlocks-blockIdx); end
-    fprintf("Block %d/%d: %s N=%d %.0f Hz %+.0f dB; reused=%d; estimated remaining %.1f s\n",...
-        blockIdx,numBlocks,identity.configurationId,identity.sensorCount,identity.frequency_Hz,identity.inputSNR_dB,reused(blockIdx),eta_s);
+    fprintf("Block %d/%d: %s N=%d K=%d %.0f Hz %+.0f dB; reused=%d; estimated remaining %.1f s\n",...
+        blockIdx,numBlocks,identity.configurationId,identity.sensorCount,identity.ringCount,identity.frequency_Hz,identity.inputSNR_dB,reused(blockIdx),eta_s);
     event.withinBlockFraction=1; event.fractionComplete=blockIdx/numBlocks;
     event.message="Completed block "+blockIdx+" of "+numBlocks+"; checkpoint reused="+reused(blockIdx);
     notifyArrayComparisonProgress(callbacks,event);
@@ -97,29 +96,18 @@ results.metadata.invocationRuntime_s = toc(invocationTimer);
 results.metadata.seedRule = "base+(blockIndex-1)*3*stride+datasetIndex*stride+trialIndex; dataset 0 calibration, 1 H0 evaluation, 2 H1";
 results.metadata.seedStride = stride;
 results.metadata.processingModel = "Spherical free-field synthetic propagation; plane-wave 3D detection scan at known tone; separate localization at strongest non-DC FFT bin.";
+results.metadata.localizationFrequencySelection = "dominant";
+if isfield(cfg,"localization") && cfg.localization.frequencySelection=="target"
+    results.metadata.localizationFrequencySelection = "target";
+    results.metadata.processingModel = "Spherical free-field synthetic propagation; plane-wave 3D detection and localization at explicitly known target frequency. Known-frequency benchmark, not blind source localization.";
+end
 results.metadata.timingDefinition = "Block runtime includes generation, independent calibration/evaluation, localization and power accounting; excludes metadata/export. Reused runtimes belong to original runs. ETA assumes remaining blocks have comparable cost.";
 results.metadata.h0Definition = "H0 calibration and evaluation each once per block; repeated direction summary rates are the same H0 observations. Do not sum repeated counts.";
-results.metadata.comparisonDefinition = "Matched sensor count and radial envelope; axial height/aperture vary; no fixed power/cost claim. Seeds are disjoint across configurations; comparisons are unpaired.";
+results.metadata.comparisonDefinition = "Total microphone count and stacked ring count swept independently. Fixed radial envelope and fixed overall height for all stacked cases; planar references have zero height. Axial ring spacing and 3D aperture vary; no fixed power/cost claim. Seeds are disjoint across configurations; comparisons are unpaired.";
 results.outputDirectory = outputDirectory;
 notifyArrayComparisonProgress(callbacks,struct(phase="exporting",blockIndex=numBlocks,numBlocks=numBlocks,...
     withinBlockFraction=1,fractionComplete=1,message="Exporting results and offline dashboard"));
 writeArrayComparisonOutputs(results);
-end
-
-function identities = createBlockIdentities(cfg)
-count = numel(cfg.comparison.configurations)*numel(cfg.array.sensorCounts)*numel(cfg.signal.frequencies_Hz)*numel(cfg.noise.inputSNR_dB);
-identities = table((1:count).',repmat("",count,1),zeros(count,1),zeros(count,1),zeros(count,1),...
-    VariableNames=["blockIndex","configurationId","sensorCount","frequency_Hz","inputSNR_dB"]);
-k=0;
-for id=cfg.comparison.configurations
-    for n=cfg.array.sensorCounts
-        for f=cfg.signal.frequencies_Hz
-            for snr=cfg.noise.inputSNR_dB
-                k=k+1; identities(k,:)={k,id,n,f,snr};
-            end
-        end
-    end
-end
 end
 
 function snapshot = readSourceSnapshot(root)

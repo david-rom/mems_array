@@ -46,7 +46,7 @@ Both use rectangular windows and existing extraction/normalization conventions.
 Observation duration is max(20 ms, five cycles/frequency), rounded to samples.
 The inherited nominal input SNR refers to source pressure at 1 m.
 
-Each geometry/count/frequency/SNR block independently calibrates its detectors.
+Each geometry/total-count/ring-count/frequency/SNR block independently calibrates its detectors.
 Calibration includes the full joint scan maximum, and evaluation observations
 never set their own thresholds. Separate private mt19937ar streams use disjoint
 seed ranges across datasets, directions and blocks. Each H1 observation uses
@@ -148,3 +148,25 @@ waves in both hemispheres, planar mirror ambiguity, exact horizontal legacy
 agreement, matched geometry, disjoint calibration/H0/H1 seeds, component-power
 reconciliation, checkpoint reuse, partial resume and incompatible settings.
 Execution evidence and limitations are recorded in [validation.md](validation.md).
+
+## Ring-count sweeps
+
+`cfg.comparison.numRings` accepts one ring count or a unique row vector of
+integers >=2. `cfg.array.sensorCounts` always counts total microphones, not
+microphones per ring. `createArrayComparisonBlockIdentities` builds the exact
+manifest used by both preview and execution; planar reference layouts run once
+per count while stacks span the Cartesian product of total count and ring count.
+For a vector, pass a scalar ring count as the fourth argument to
+`createComparisonGeometry`. Each geometry and result block carries `ringCount`.
+
+Within stacked layouts the radial envelope and configured total height are fixed;
+ring spacing is height/(K-1), and circumferential sensor populations change.
+Planar references have zero height. This does not hold 3D pairwise aperture,
+minimum spacing, power or cost fixed, and does not model physical microphone
+package clearances. It introduces no propagation-model or beamforming change.
+Use independent trials and sufficiently dense directions before interpreting
+any optimum or diminishing-return threshold.
+
+The version `array-comparison-3d-v2-ring-sweep` adds ring count to checkpoint and
+export identities. Use a new output directory; historical scalar-ring result
+files remain readable through the table builder's explicit legacy fallback.

@@ -15,13 +15,13 @@ The project targets R2022b or newer; execution is verified on R2026a only.
 
 ## Configure and run
 
-Choose a small or medium preset, or select custom and edit settings. Layouts
+Choose a small, medium, or ring-sweep preset, or select custom and edit settings. Layouts
 support multiple selection. Number lists accept whitespace/commas and safe
 `start:step:stop` ranges, e.g. `8 16` or `-30:5:-15`; they do not evaluate MATLAB
 expressions. Each axis is limited to 10000 parsed values. Geometry lengths in
 the controls are explicitly millimetres, converted to metres internally.
 
-Controls cover layouts, microphone counts, radial diameter, stack ring count and
+Controls cover layouts, microphone counts, radial diameter, stack ring counts and
 height, frequencies, input SNR, source azimuth/elevation, joint scan axes,
 calibration/evaluation H0 counts, H1 trials per direction, seed, output folder
 and optional vector PDF output. Existing hidden configuration fields (sound
@@ -173,3 +173,41 @@ native app in a dedicated current-source folder, validates settings round-trip,
 all checkpoint reuse and 192 master/48 pooled rows, checks the existing saved
 smoke science when available, and exports a UI preview. It never launches full.
 See [validation.md](validation.md) for executed evidence and remaining limits.
+
+## Total microphones versus stacked ring count
+
+Select the **ring-sweep** preset to compare total microphone counts `16 32 64`
+with stack ring counts `2 4 8`, at 10 kHz and the small preset's two SNRs.
+The preset has 48 blocks and 4608 independent observations; it is a workflow
+baseline, not enough evidence to select an optimal hardware design.
+Use **custom** for different axes. Both count fields accept lists and ranges.
+The single circular ring and planar concentric rings run once per count; they
+are not repeated for each stack ring count.
+
+Microphone count means total channels across the entire array. For example,
+N=32 produces 16 microphones/ring for K=2, eight/ring for K=4 and four/ring for
+K=8. Radial diameter and total stack height are held fixed. Axial ring spacing
+is height/(K-1), so it decreases as rings are added. Uneven divisions use the
+existing floor(N/K) allocation, with extras on the lowest rings. Every requested
+combination must satisfy N >= 2K; invalid combinations are rejected before output.
+Aligned stacks have exact angular alignment only when ring populations are equal.
+
+Tables and CSVs retain `ringCount`; the Rings filter selects it explicitly.
+Chart bars label each layout and K separately. Exported ring-sweep PNG/PDF maps
+show N against K for each stacked layout, frequency and SNR, with detection,
+azimuth p95, total median error and same-bandwidth SNR gain. No cells are averaged
+across different layouts, frequencies, SNRs or ring counts.
+
+Start a new output directory after this update. Old scalar-ring settings and saved
+results can still be loaded, but v1 checkpoints cannot resume under the new
+v2-ring-sweep identity. Historical results are not overwritten or relabeled.
+
+For a scripted run from the repository root:
+
+```matlab
+run("simulations/runArrayRingSweep.m")
+```
+
+The scripted entry point creates a fresh UTC-timestamped output folder on each
+run. To resume, load its saved configuration into the app and use **Resume**
+without changing the scientific configuration or source.

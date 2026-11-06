@@ -1,0 +1,4 @@
+# Preserve PDF bytes and display them as binary artifacts.
+*.pdf binary
+# Keep original MATLAB verification table formatting in saved logs.
+docs/verification/**/*.log whitespace=-blank-at-eol

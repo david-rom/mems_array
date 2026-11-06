@@ -12,10 +12,13 @@ keys=["sensorCount","frequency_Hz","inputSNR_dB","detectorType","scope"];
 if ~all(rows.scope=="fixed-direction-mixture")
     keys=[keys,"trueAzimuth_deg","trueElevation_deg"];
 end
-if height(unique(rows(:,keys),"rows"))~=1 || numel(unique(rows.configurationId))~=height(rows)
+if height(unique(rows(:,keys),"rows"))~=1 || height(unique(rows(:,intersect(["configurationId","ringCount"],string(rows.Properties.VariableNames),"stable")),"rows"))~=height(rows)
     error("memsArray:AmbiguousChartSlice","Choose one count, frequency, SNR, direction and detector for a fair chart.");
 end
 names=replace(rows.configurationId,"-"," ");
+if ismember("ringCount",string(rows.Properties.VariableNames))
+    names=names+compose(" (K=%d)",rows.ringCount);
+end
 x=1:height(rows);
 if metric=="detection" || metric=="false-alarm"
     prefix="detection"; label="Signals detected (%)";

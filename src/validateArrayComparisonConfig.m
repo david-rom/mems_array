@@ -11,23 +11,31 @@ base.monteCarlo.numH1TrialsPerCondition = cfg.monteCarlo.numH1TrialsPerDirection
 validateDetectionStudyConfig(base);
 validateattributes(cfg.array.sensorCounts,"double",{"row","finite","integer",">=",4});
 validateattributes(cfg.comparison.stackHeight_m,"double",{"scalar","finite","positive"});
-validateattributes(cfg.comparison.numRings,"double",{"scalar","finite","integer",">=",2});
+validateattributes(cfg.comparison.numRings,"double",{"row","nonempty","finite","integer",">=",2});
 validateattributes(cfg.signal.minimumCycles,"double",{"scalar","finite","positive"});
 names = cfg.comparison.configurations;
 if ~isstring(names) || ~isrow(names) || isempty(names) || numel(unique(names))~=numel(names) || ...
         ~all(ismember(names,["circular","multiple-ring","stacked-aligned","stacked-staggered"]))
     error("memsArray:InvalidComparisonConfigurations","Use unique supported comparison configurations.");
 end
-for values = {cfg.array.sensorCounts,cfg.signal.frequencies_Hz,cfg.noise.inputSNR_dB}
+for values = {cfg.array.sensorCounts,cfg.comparison.numRings,cfg.signal.frequencies_Hz,cfg.noise.inputSNR_dB}
     if numel(unique(values{1}))~=numel(values{1})
         error("memsArray:DuplicateComparisonConditions","Condition axes must be unique.");
     end
 end
-if any(startsWith(names,"stacked")) && any(cfg.array.sensorCounts<2*cfg.comparison.numRings)
-    error("memsArray:InsufficientStackSensors","Each ring needs at least two sensors.");
+if any(startsWith(names,"stacked")) && any(cfg.array.sensorCounts<2*max(cfg.comparison.numRings))
+    error("memsArray:InsufficientStackSensors","Every total-count/ring-count combination needs at least two sensors per ring (N >= 2K).");
 end
 validateDirectionGrid(cfg.detectors.directionGrid);
 directions = createDirectionGrid(cfg.source.azimuths_deg,cfg.source.elevations_deg);
+if isfield(cfg,"localization")
+    if ~isstruct(cfg.localization) || ~isscalar(cfg.localization) || ...
+            ~isfield(cfg.localization,"frequencySelection") || ...
+            ~isstring(cfg.localization.frequencySelection) || ~isscalar(cfg.localization.frequencySelection) || ...
+            ~ismember(cfg.localization.frequencySelection,["dominant","target"])
+        error("memsArray:InvalidLocalizationFrequencySelection","Use localization.frequencySelection = dominant or target.");
+    end
+end
 if ~any(directions.elevations_deg<0) || ~any(directions.elevations_deg>0) || ...
         ~any(cfg.detectors.directionGrid.elevations_deg<0) || ~any(cfg.detectors.directionGrid.elevations_deg>0)
     error("memsArray:ComparisonHemisphereCoverage","Sources and scan must cover both hemispheres.");

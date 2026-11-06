@@ -1,0 +1,1913 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=.78in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,booktabs,array,amsmath,xcolor,enumitem,tikz,pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
+\usepackage{fancyhdr}\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small MEMS water-array comparison}\fancyhead[R]{\small Stationary simulated signals}
+\fancyfoot[C]{\thepage}\setlength{\headheight}{14pt}
+\setlength{\parindent}{0pt}\setlength{\parskip}{6pt}\setlist[itemize]{nosep,leftmargin=*}
+\definecolor{c0}{RGB}{0,90,170}\definecolor{c1}{RGB}{205,75,15}
+\definecolor{c2}{RGB}{0,125,80}\definecolor{c3}{RGB}{140,50,160}
+\begin{document}
+\hypersetup{pageanchor=false}
+\begin{titlepage}\vspace*{1cm}
+{\Large Dense MEMS acoustic array\par}\vspace{.6cm}
+{\Huge\bfseries Sensor allocation and observation time in water\par}
+\vspace{.6cm}{\Large An illustrated guide for the hardware team\par}
+\vspace{.8cm}
+Aligned and staggered stacks; single and double helices. Packing of 4, 8, 16 and 32 where compatible with the total sensor count. Active heights of 60, 100 and 150 mm.
+
+\textbf{New duration experiment:} stationary 1 kHz signals observed for 50, 100, 250, 500, 1000 and 2000 ms.
+
+\textbf{Prepared November 3, 2026.} All performance results are simulated. They are not measurements of the proposed underwater MEMS hardware.
+
+\vfill
+The editable source embeds chart coordinates and tables. Full numerical results and uncertainty are supplied as separate main and stress CSV files. The 100 mm case is primary; the other heights explore sensitivity. Stress conditions of $-30$ and $-35$ dB are kept separate throughout.
+\end{titlepage}\hypersetup{pageanchor=true}
+\tableofcontents\clearpage
+\section{What the study can tell the team}
+The central question is whether a small-diameter array can estimate both azimuth and zenith accurately at 1 kHz, and whether redistributing sensors or listening longer makes that task easier. Detection means deciding that a sound is present. Localization means estimating its direction. Success at detection alone does not establish accurate direction finding.
+
+The new duration experiment includes all 108 previously defined geometries. There are 3888 main and 1296 stress conditions across six durations. Of these, 864 existing 50 ms conditions were reused unchanged; 4320 conditions were newly simulated. Each condition includes 2800 source-present trials, 1000 evaluation noise-only trials and 1000 separate threshold-calibration trials.
+
+\textbf{How to read success:} ``both-axis success'' requires azimuth error at most $15^\circ$ \emph{and} zenith error at most $15^\circ$ in the same trial. ``Joint success'' additionally requires detection. Percentiles of the two errors are separate summaries and cannot be multiplied or treated as a joint success probability.
+For a concrete example, the following is the staggered stack with 64 total sensors, 8 per ring, 100 mm height, 1 kHz and $-25$ dB input SNR. It includes the complete prescribed direction mixture, including steep elevations.
+\begin{center}
+\small
+\begin{tabular}{rrrr}
+\toprule
+Window (ms) & Azimuth p95 & Zenith p95 & Both axes: \% [95\% CI] \\
+\midrule
+50 & 118.0$^\circ$ & 25.0$^\circ$ & 30.2 [28.5, 31.9] \\
+100 & 88.0$^\circ$ & 20.0$^\circ$ & 45.3 [43.4, 47.1] \\
+250 & 53.0$^\circ$ & 10.0$^\circ$ & 63.8 [62.0, 65.5] \\
+500 & 37.0$^\circ$ & 10.0$^\circ$ & 74.9 [73.3, 76.5] \\
+1000 & 23.0$^\circ$ & 5.0$^\circ$ & 85.4 [84.1, 86.7] \\
+2000 & 18.0$^\circ$ & 5.0$^\circ$ & 93.3 [92.3, 94.2] \\
+\bottomrule
+\end{tabular}
+\end{center}
+In this example, extending 50 ms to 2000 ms changes both-axis success by +63.1 percentage points. This is an independently simulated comparison, not a paired confidence interval on the difference. It does not establish the same improvement in a tank or field recording.
+Even the 2000 ms result in this example (93.3\%) is below a 95\% observed-success target. A 500--1000 ms starting window must therefore not be presented as a guarantee of reliable weak-signal localization.
+Observed detection probability across all duration conditions ranges from 99.96\% to 100.00\%. The nominal false-alarm target is 5\%; observed noise-only rates across the conditions range from 2.3\% to 9.2\%. The known-tone detector is therefore not establishing a practical hardware detection boundary. Its assumptions are favorable: the target frequency is known, the signal is continuous, and the noise is independent Gaussian noise. Even an observed 100\% rate has finite-sample uncertainty.
+
+\clearpage\section{Why the wavelength matters}
+The nominal water sound speed is $c=1480$ m/s. Wavelength is $\lambda=c/f$. The sensor-position diameter is $D=0.042926$ m; the radius is 0.021463 m. The largest possible path difference across that horizontal diameter is approximately $D$, giving
+\[
+\Delta t_{\max}=D/c\simeq29.0\ \mu\mathrm{s},\qquad
+\Delta\phi_{\max}=360^\circ\frac{fD}{c}.
+\]
+Phase describes position within a repeating wave cycle: $360^\circ$ is one complete cycle. A small phase difference means the sensors see nearly the same part of the wave. The phase angle is \emph{not} the direction-estimation error.
+\begin{center}
+\small
+\begin{tabular}{lrr}
+\toprule
+Frequency & Wavelength in water & Maximum phase across $D$ \\
+\midrule
+100 Hz & 14.8 m & 1.04$^\circ$ \\
+1000 Hz & 1.48 m & 10.44$^\circ$ \\
+5000 Hz & 0.296 m & 52.21$^\circ$ \\
+10000 Hz & 0.148 m & 104.41$^\circ$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+At 1 kHz the available horizontal phase variation is about $10.4^\circ$. That can be sufficient in clear, well-calibrated data, as the stronger-SNR simulation results demonstrate. It is not an accuracy guarantee. At 100 Hz the corresponding variation is only about $1.04^\circ$, so noise and small channel errors are much more consequential.
+
+The quoted phase variation is a maximum across the diameter, not a value delivered by every pair or arrival direction. For a source at elevation $e$, horizontal sensitivity decreases approximately with $\cos e$. At $75^\circ$, that factor is only 0.259. Azimuth becomes undefined at a true pole, which the prescribed sources avoid; estimates at poles are counted as failures in the both-axis rate.
+
+There is no universal required phase difference such as $10^\circ$, $90^\circ$ or $180^\circ$. Reliability depends on noise, calibration, geometry, duration, source direction and processing. Greater horizontal aperture improves horizontal directional sensitivity. Additional height primarily supplies vertical information.
+
+\subsection{What can be said about 100 Hz}
+The new window-duration sweep is at \textbf{1 kHz only}. The earlier density study includes 100 Hz at 50 ms. Those low-frequency results, together with the small horizontal phase variation, support treating accurate weak-signal 100 Hz localization as a serious limitation of this compact pressure-sensor array. They do not prove physical impossibility, and they do not mean that a 100 Hz sound cannot be detected. No longer-window 100 Hz experiment is claimed here.
+
+\clearpage\section{Geometry and mechanical interpretation}
+The sensor-position diameter is fixed at 42.926 mm. The milestone report proposes a housing outside diameter up to 50.8 mm and approximately 203.2 mm total length. The difference leaves 3.937 mm radially from sensor centers to the outer housing surface, before accounting for component extents, walls, ports, membranes and clearances. It is not verified packaging space. Active heights of 60/100/150 mm are hypothetical sensor spans; electronics and seals also need space.
+
+``Packing'' has two distinct physical meanings. For stacks it is the number of sensors on a ring. For helices it is the number of angular samples per full revolution \emph{on each strand}; the sensors are distributed along height. The double helix divides the total count equally between two strands offset by $180^\circ$. Helix pitch and turn count change under this sampling rule, so these are complete geometry comparisons rather than a study of strand count at fixed pitch.
+\begin{center}
+\small
+\begin{tabular}{rllll}
+\toprule
+Total sensors & 4/ring & 8/ring & 16/ring & 32/ring \\
+\midrule
+16 & 4 rings & 2 rings & Excluded & Excluded \\
+32 & 8 rings & 4 rings & 2 rings & Excluded \\
+64 & 16 rings & 8 rings & 4 rings & 2 rings \\
+\bottomrule
+\end{tabular}
+\end{center}
+Single-ring candidates cannot span a nonzero matched stack height. The exclusions also avoid double helices with fewer than one complete prescribed angular sample set per strand. No missing result is invented. At total $N=32$, compare packing 4/8/16; at $N=64$, compare 4/8/16/32. The earlier $N=16$, packing 4/8 cases remain a valid two-way comparison.
+
+At this diameter, circular nearest-neighbor center spacing is about 16.43, 8.37 and 4.21 mm for 8, 16 and 32 evenly spaced sensors, respectively. Point coordinates do not include MEMS bodies, PCB routing or membrane supports. In particular, 32 per ring needs a hardware layout review.
+
+Increasing packing at fixed total count reduces the number of stacked rings and changes their spacing. It can concentrate sensors at the ends of the height span, which can help low-frequency zenith sensitivity. It does not enlarge horizontal aperture, and it can introduce larger axial gaps. At higher frequencies, geometry ambiguities and the point-source/plane-wave processing mismatch can make height or packing changes nonmonotonic.
+
+128 total sensors were not added. The current design comparison remains aligned with the milestone's 64-channel prototype. A future 128-sensor sensitivity study would be exploratory and would need its own acquisition and packaging justification.
+\clearpage\subsection{New packing findings at the original 50 ms window}
+The following table fixes total count, height, frequency and SNR: $N=64$, $H=100$ mm, 1 kHz, $-25$ dB. These are the original density-study results, reused without changing their values.
+\begin{center}
+\small
+\begin{tabular}{lrrrr}
+\toprule
+Design & Packing & Azimuth p95 & Zenith p95 & Both axes (\%) \\
+\midrule
+Aligned stack & 4 & 113.0 & 25.0 & 30.2 \\
+Aligned stack & 8 & 117.0 & 25.0 & 30.9 \\
+Aligned stack & 16 & 118.0 & 25.0 & 31.6 \\
+Aligned stack & 32 & 122.0 & 20.0 & 31.8 \\
+Staggered stack & 4 & 107.3 & 25.0 & 29.8 \\
+Staggered stack & 8 & 118.0 & 25.0 & 30.2 \\
+Staggered stack & 16 & 122.5 & 20.0 & 30.6 \\
+Staggered stack & 32 & 112.3 & 20.0 & 34.1 \\
+Single helix & 4 & 118.0 & 25.0 & 28.7 \\
+Single helix & 8 & 118.0 & 25.0 & 29.5 \\
+Single helix & 16 & 122.0 & 25.0 & 30.6 \\
+Single helix & 32 & 118.0 & 25.0 & 26.7 \\
+Double helix & 4 & 118.0 & 25.0 & 29.1 \\
+Double helix & 8 & 122.0 & 25.0 & 29.2 \\
+Double helix & 16 & 118.0 & 25.0 & 29.9 \\
+Double helix & 32 & 113.0 & 25.0 & 29.5 \\
+\bottomrule
+\end{tabular}
+\end{center}
+The table does not establish that 16 sensors per ring are necessary for 1 kHz. Earlier comparisons that changed both total count and sensors per ring could not isolate that question. These matched-count results show that denser horizontal packing is not a consistent cure for weak-signal azimuth error.
+\clearpage\subsection{Full-frequency context: main only, -25 dB}
+Original 50 ms density study: $N=64$, $H=100$ mm. Entries are both-axis success percentages; these are not new duration results at other frequencies.
+\begin{center}
+\scriptsize
+\begin{tabular}{lrrrrrrrr}
+\toprule
+Design & P & 100 Hz & 1 kHz & 5 kHz & 10 kHz & 20 kHz & 40 kHz & 60 kHz \\
+\midrule
+Aligned stack & 4 & 2.9 & 30.2 & 88.6 & 98.6 & 100.0 & 100.0 & 94.9 \\
+Aligned stack & 8 & 2.9 & 30.9 & 88.6 & 98.4 & 99.9 & 100.0 & 92.5 \\
+Aligned stack & 16 & 3.4 & 31.6 & 87.5 & 98.1 & 100.0 & 100.0 & 100.0 \\
+Aligned stack & 32 & 3.4 & 31.8 & 89.2 & 98.1 & 100.0 & 100.0 & 92.5 \\
+Staggered stack & 4 & 2.7 & 29.8 & 88.3 & 98.4 & 100.0 & 100.0 & 100.0 \\
+Staggered stack & 8 & 2.9 & 30.2 & 88.9 & 98.1 & 100.0 & 100.0 & 88.6 \\
+Staggered stack & 16 & 2.7 & 30.6 & 89.5 & 98.3 & 100.0 & 100.0 & 100.0 \\
+Staggered stack & 32 & 3.7 & 34.1 & 88.8 & 98.5 & 100.0 & 100.0 & 92.4 \\
+Single helix & 4 & 2.6 & 28.7 & 87.9 & 98.2 & 100.0 & 100.0 & 94.3 \\
+Single helix & 8 & 2.8 & 29.5 & 88.4 & 98.5 & 100.0 & 100.0 & 100.0 \\
+Single helix & 16 & 2.5 & 30.6 & 87.8 & 98.1 & 100.0 & 100.0 & 100.0 \\
+Single helix & 32 & 2.6 & 26.7 & 88.5 & 98.5 & 100.0 & 100.0 & 100.0 \\
+Double helix & 4 & 2.5 & 29.1 & 88.4 & 98.0 & 100.0 & 100.0 & 94.1 \\
+Double helix & 8 & 2.9 & 29.2 & 88.8 & 98.5 & 100.0 & 100.0 & 100.0 \\
+Double helix & 16 & 2.8 & 29.9 & 87.9 & 98.4 & 100.0 & 100.0 & 100.0 \\
+Double helix & 32 & 2.9 & 29.5 & 88.4 & 98.1 & 100.0 & 100.0 & 100.0 \\
+\bottomrule
+\end{tabular}
+\end{center}
+These results explain why one design or packing cannot be declared best from the 1 kHz result alone. High-frequency failures can persist even when detection is successful. Axial spacing, geometry ambiguities and propagation/steering mismatch remain relevant. The accompanying full density CSV files retain every tested height, count, frequency and SNR.
+\clearpage\subsection{Full-frequency context: main only, 0 dB}
+Original 50 ms density study: $N=64$, $H=100$ mm. Entries are both-axis success percentages; these are not new duration results at other frequencies.
+\begin{center}
+\scriptsize
+\begin{tabular}{lrrrrrrrr}
+\toprule
+Design & P & 100 Hz & 1 kHz & 5 kHz & 10 kHz & 20 kHz & 40 kHz & 60 kHz \\
+\midrule
+Aligned stack & 4 & 52.3 & 100.0 & 100.0 & 100.0 & 100.0 & 100.0 & 100.0 \\
+Aligned stack & 8 & 52.9 & 100.0 & 100.0 & 100.0 & 100.0 & 100.0 & 100.0 \\
+Aligned stack & 16 & 55.0 & 99.9 & 100.0 & 100.0 & 100.0 & 100.0 & 100.0 \\
+Aligned stack & 32 & 54.4 & 100.0 & 100.0 & 100.0 & 100.0 & 100.0 & 100.0 \\
+Staggered stack & 4 & 54.3 & 100.0 & 100.0 & 100.0 & 100.0 & 100.0 & 100.0 \\
+Staggered stack & 8 & 53.5 & 100.0 & 100.0 & 100.0 & 100.0 & 100.0 & 85.7 \\
+Staggered stack & 16 & 53.5 & 100.0 & 100.0 & 100.0 & 100.0 & 100.0 & 100.0 \\
+Staggered stack & 32 & 54.6 & 99.9 & 100.0 & 100.0 & 100.0 & 100.0 & 100.0 \\
+Single helix & 4 & 53.0 & 100.0 & 100.0 & 100.0 & 100.0 & 100.0 & 100.0 \\
+Single helix & 8 & 53.8 & 100.0 & 100.0 & 100.0 & 100.0 & 100.0 & 100.0 \\
+Single helix & 16 & 52.2 & 100.0 & 100.0 & 100.0 & 100.0 & 100.0 & 100.0 \\
+Single helix & 32 & 51.6 & 100.0 & 100.0 & 100.0 & 100.0 & 100.0 & 100.0 \\
+Double helix & 4 & 53.5 & 100.0 & 100.0 & 100.0 & 100.0 & 100.0 & 100.0 \\
+Double helix & 8 & 54.0 & 99.9 & 100.0 & 100.0 & 100.0 & 100.0 & 100.0 \\
+Double helix & 16 & 54.2 & 99.9 & 100.0 & 100.0 & 100.0 & 100.0 & 100.0 \\
+Double helix & 32 & 54.9 & 99.9 & 100.0 & 100.0 & 100.0 & 100.0 & 100.0 \\
+\bottomrule
+\end{tabular}
+\end{center}
+These results explain why one design or packing cannot be declared best from the 1 kHz result alone. High-frequency failures can persist even when detection is successful. Axial spacing, geometry ambiguities and propagation/steering mismatch remain relevant. The accompanying full density CSV files retain every tested height, count, frequency and SNR.
+\clearpage\subsection{Full-frequency context: stress only, -35 dB}
+Original 50 ms density study: $N=64$, $H=100$ mm. Entries are both-axis success percentages; these are not new duration results at other frequencies.
+\begin{center}
+\scriptsize
+\begin{tabular}{lrrrrrrrr}
+\toprule
+Design & P & 100 Hz & 1 kHz & 5 kHz & 10 kHz & 20 kHz & 40 kHz & 60 kHz \\
+\midrule
+Aligned stack & 4 & 1.9 & 7.6 & 48.2 & 74.2 & 92.5 & 98.3 & 90.5 \\
+Aligned stack & 8 & 1.9 & 8.3 & 47.9 & 75.0 & 91.6 & 98.8 & 86.9 \\
+Aligned stack & 16 & 1.9 & 7.9 & 49.3 & 74.4 & 91.8 & 96.6 & 99.3 \\
+Aligned stack & 32 & 2.1 & 8.9 & 49.2 & 73.2 & 87.8 & 95.5 & 80.8 \\
+Staggered stack & 4 & 1.7 & 7.6 & 47.8 & 74.5 & 91.9 & 99.0 & 99.5 \\
+Staggered stack & 8 & 2.1 & 7.3 & 47.7 & 74.6 & 92.3 & 98.6 & 86.2 \\
+Staggered stack & 16 & 2.0 & 8.1 & 48.2 & 76.1 & 92.0 & 96.8 & 99.4 \\
+Staggered stack & 32 & 2.0 & 9.6 & 50.6 & 72.9 & 86.8 & 95.2 & 82.4 \\
+Single helix & 4 & 1.7 & 6.0 & 48.7 & 75.6 & 91.9 & 98.6 & 90.3 \\
+Single helix & 8 & 2.2 & 7.1 & 50.8 & 76.3 & 91.6 & 98.8 & 99.4 \\
+Single helix & 16 & 2.4 & 6.9 & 48.4 & 74.4 & 91.9 & 98.6 & 99.6 \\
+Single helix & 32 & 1.8 & 7.0 & 45.4 & 74.9 & 91.7 & 98.7 & 99.6 \\
+Double helix & 4 & 2.1 & 5.8 & 49.2 & 74.8 & 92.3 & 98.4 & 90.2 \\
+Double helix & 8 & 1.6 & 6.3 & 47.6 & 72.1 & 93.0 & 98.5 & 99.4 \\
+Double helix & 16 & 2.0 & 6.9 & 47.6 & 75.9 & 92.2 & 98.7 & 99.6 \\
+Double helix & 32 & 2.0 & 6.2 & 47.3 & 75.3 & 92.1 & 98.9 & 99.6 \\
+\bottomrule
+\end{tabular}
+\end{center}
+These results explain why one design or packing cannot be declared best from the 1 kHz result alone. High-frequency failures can persist even when detection is successful. Axial spacing, geometry ambiguities and propagation/steering mismatch remain relevant. The accompanying full density CSV files retain every tested height, count, frequency and SNR.
+\clearpage\subsection{Full-frequency context: stress only, -30 dB}
+Original 50 ms density study: $N=64$, $H=100$ mm. Entries are both-axis success percentages; these are not new duration results at other frequencies.
+\begin{center}
+\scriptsize
+\begin{tabular}{lrrrrrrrr}
+\toprule
+Design & P & 100 Hz & 1 kHz & 5 kHz & 10 kHz & 20 kHz & 40 kHz & 60 kHz \\
+\midrule
+Aligned stack & 4 & 2.4 & 13.2 & 70.7 & 90.9 & 98.9 & 100.0 & 93.7 \\
+Aligned stack & 8 & 2.7 & 13.8 & 71.5 & 90.2 & 98.8 & 100.0 & 89.5 \\
+Aligned stack & 16 & 3.0 & 14.8 & 70.1 & 91.0 & 98.4 & 99.9 & 100.0 \\
+Aligned stack & 32 & 2.6 & 18.3 & 71.2 & 89.7 & 98.1 & 99.9 & 87.8 \\
+Staggered stack & 4 & 2.5 & 15.5 & 71.0 & 90.2 & 98.9 & 100.0 & 100.0 \\
+Staggered stack & 8 & 2.2 & 14.2 & 71.9 & 90.2 & 98.8 & 100.0 & 88.2 \\
+Staggered stack & 16 & 2.0 & 15.7 & 72.0 & 90.9 & 98.8 & 99.9 & 100.0 \\
+Staggered stack & 32 & 3.1 & 17.9 & 71.5 & 90.2 & 97.9 & 100.0 & 88.0 \\
+Single helix & 4 & 2.4 & 13.4 & 71.3 & 90.4 & 98.9 & 100.0 & 93.2 \\
+Single helix & 8 & 2.1 & 13.8 & 70.4 & 90.1 & 98.9 & 100.0 & 100.0 \\
+Single helix & 16 & 2.3 & 12.9 & 70.4 & 89.9 & 98.7 & 100.0 & 100.0 \\
+Single helix & 32 & 2.1 & 13.9 & 71.1 & 91.2 & 99.0 & 100.0 & 100.0 \\
+Double helix & 4 & 2.1 & 14.5 & 70.8 & 90.2 & 99.2 & 100.0 & 93.7 \\
+Double helix & 8 & 2.7 & 15.4 & 72.0 & 90.1 & 99.0 & 100.0 & 100.0 \\
+Double helix & 16 & 2.2 & 13.5 & 72.2 & 90.5 & 98.6 & 100.0 & 100.0 \\
+Double helix & 32 & 2.1 & 13.6 & 72.4 & 92.1 & 98.8 & 100.0 & 100.0 \\
+\bottomrule
+\end{tabular}
+\end{center}
+These results explain why one design or packing cannot be declared best from the 1 kHz result alone. High-frequency failures can persist even when detection is successful. Axial spacing, geometry ambiguities and propagation/steering mismatch remain relevant. The accompanying full density CSV files retain every tested height, count, frequency and SNR.
+\clearpage\section{What longer listening changes}
+For a stable tone, known frequency and independent stationary noise, increasing observation time allows more noise averaging. Under the existing rectangular projection model,
+\[
+G_T=10\log_{10}(T/0.05)\ \mathrm{dB},\qquad
+\operatorname{Var}(\Re\{n_f\})=\operatorname{Var}(\Im\{n_f\})=2\sigma^2/M,
+\quad M=f_sT.
+\]
+This is a gain in the processed measurement, not an increase in the incoming SNR or acoustic amplitude. Coherent integration gain is described in the MathWorks reference in Section~\ref{sec:references}.
+\begin{center}
+\small
+\begin{tabular}{lrrr}
+\toprule
+Window & Samples at 192 kHz & 1 kHz cycles & Ideal gain vs. 50 ms \\
+\midrule
+50 ms & 9,600 & 50 & 0.00 dB \\
+100 ms & 19,200 & 100 & 3.01 dB \\
+250 ms & 48,000 & 250 & 6.99 dB \\
+500 ms & 96,000 & 500 & 10.00 dB \\
+1000 ms & 192,000 & 1000 & 13.01 dB \\
+2000 ms & 384,000 & 2000 & 16.02 dB \\
+\bottomrule
+\end{tabular}
+\end{center}
+The familiar square-root reduction of random error applies only in the appropriate noise-limited regime. It must not be applied mechanically to a 95th-percentile angular error that includes large wrong-direction estimates, scan-grid quantization, ambiguity or bias. The simulations calculate the full trial outcomes instead.
+
+All six durations contain an integer number of cycles. Their clean projected phasors are therefore equal for the stationary sinusoid under the existing propagation/interpolation/crop. The implementation validates this against actual full-duration waveforms, then uses the actual sample count to sample the exact projected Gaussian noise distribution. It does not synthesize a long recording for every trial. A separate test verifies the 10-times-duration / $+10$ dB SNR equivalence with identical random draws.
+
+\subsection{Why offline processing does not justify an unlimited window}
+Post-acquisition processing removes the need to deliver an answer immediately. It does not freeze the source during acquisition. A longer window can span source or array motion, frequency drift, changing noise, multiple sources, or periods when the sound is absent. The current stationary model includes none of these effects, so it is expected to favor longer windows.
+
+One concrete limitation is frequency accuracy. For a rectangular fixed-frequency projection, a constant offset $\delta f$ approximately multiplies the recovered tone amplitude by $|\sin(\pi\delta f T)/(\pi\delta f T)|$. The first cancellation occurs near $|\delta f|=1/T$: only 0.5 Hz for a 2 s window. This is an analytical illustration, not a drift experiment in this study. Estimating/tracking frequency can address this loss, but that processing has not been added here.
+
+For measured data, analyse a long recording in windows rather than treating its entire length as one direction estimate. Compare 100--250 ms for changing/brief events, 500--1000 ms for a sustained tone, and 2000 ms for steady weak signals. Those are candidates to validate, not universal operating prescriptions. An exploratory 5 s case was discussed but was not part of the approved six-window experiment.
+
+Overlapping windows can give a smoother sequence of estimates, but they share samples. They do not create independent observations or supply extra integration gain for free. A tracking stage can combine consistent short-window evidence, but it also adds assumptions about source motion.
+\clearpage\section{Reading the duration plots}
+Each panel fixes design, total count, diameter, height, frequency and input SNR. Lines compare packing choices. The horizontal axis is observation duration, on a logarithmic scale. Rate plots show pointwise 95\% Wilson intervals. There are 100 trials at each of 28 prescribed directions, giving 2800 source-present trials per condition. Intervals do not describe uncertainty over unmodelled tank conditions or arbitrary directions.
+
+The baseline 50 ms points come from the preserved density study; longer points are new runs with independent dataset seeds. Small nonmonotonic changes can therefore occur from sampling variation. Differences between rates are descriptive; overlapping/nonoverlapping pointwise intervals are not a formal multiple-comparison selection procedure.
+\clearpage\subsection{Main: both-axis success at -25 dB}
+1 kHz; 64 total sensors; 100 mm active height. Packing changes at fixed total count.
+\par\vspace{.2cm}\noindent
+\begin{minipage}{.48\linewidth}
+\centering\begin{tikzpicture}
+\begin{axis}[width=.96\linewidth,height=6.0cm,xmode=log,log basis x=10,xmin=45,xmax=2300,ymin=0,ymax=100,xtick={50,100,250,500,1000,2000},xticklabels={50,100,250,500,1000,2000},x tick label style={rotate=35,anchor=east,font=\scriptsize},tick label style={font=\scriptsize},label style={font=\scriptsize},title style={font=\small},title={Aligned stack},xlabel={Window (ms)},ylabel={Both axes within 15 deg (\%)},grid=major,legend style={font=\scriptsize,at={(.5,-.36)},anchor=north,legend columns=2,draw=none}]
+\addplot+[color=c0,solid,mark=*,thick,mark size=1.7pt,error bars/.cd,y dir=both,y explicit] coordinates {(50,30.178571) += (0,1.726459) -= (0,1.672145) (100,44.571429) += (0,1.847235) -= (0,1.832360) (250,63.035714) += (0,1.768947) -= (0,1.804666) (500,74.964286) += (0,1.569697) -= (0,1.638103) (1000,85.964286) += (0,1.237394) -= (0,1.335941) (2000,93.464286) += (0,0.857218) -= (0,0.976316)};
+\addlegendentry{P4}
+\addplot+[color=c1,dashed,mark=square*,thick,mark size=1.7pt,error bars/.cd,y dir=both,y explicit] coordinates {(50,30.928571) += (0,1.737134) -= (0,1.684875) (100,43.892857) += (0,1.845252) -= (0,1.828517) (250,63.392857) += (0,1.764840) -= (0,1.801538) (500,75.678571) += (0,1.553215) -= (0,1.623578) (1000,84.857143) += (0,1.279945) -= (0,1.375459) (2000,93.000000) += (0,0.887336) -= (0,1.005162)};
+\addlegendentry{P8}
+\addplot+[color=c2,dotted,mark=triangle*,thick,mark size=1.7pt,error bars/.cd,y dir=both,y explicit] coordinates {(50,31.642857) += (0,1.746811) -= (0,1.696510) (100,44.142857) += (0,1.846023) -= (0,1.829974) (250,62.214286) += (0,1.777996) -= (0,1.811464) (500,75.964286) += (0,1.546456) -= (0,1.617602) (1000,85.750000) += (0,1.245832) -= (0,1.343792) (2000,93.392857) += (0,0.861933) -= (0,0.980836)};
+\addlegendentry{P16}
+\addplot+[color=c3,dashdotted,mark=diamond*,thick,mark size=1.7pt,error bars/.cd,y dir=both,y explicit] coordinates {(50,31.785714) += (0,1.748690) -= (0,1.698780) (100,44.178571) += (0,1.846129) -= (0,1.830178) (250,62.464286) += (0,1.775300) -= (0,1.809454) (500,76.000000) += (0,1.545604) -= (0,1.616848) (1000,86.500000) += (0,1.215852) -= (0,1.315867) (2000,93.071429) += (0,0.882782) -= (0,1.000804)};
+\addlegendentry{P32}
+\end{axis}
+\end{tikzpicture}
+\end{minipage}
+\hfill
+\begin{minipage}{.48\linewidth}
+\centering\begin{tikzpicture}
+\begin{axis}[width=.96\linewidth,height=6.0cm,xmode=log,log basis x=10,xmin=45,xmax=2300,ymin=0,ymax=100,xtick={50,100,250,500,1000,2000},xticklabels={50,100,250,500,1000,2000},x tick label style={rotate=35,anchor=east,font=\scriptsize},tick label style={font=\scriptsize},label style={font=\scriptsize},title style={font=\small},title={Staggered stack},xlabel={Window (ms)},ylabel={Both axes within 15 deg (\%)},grid=major,legend style={font=\scriptsize,at={(.5,-.36)},anchor=north,legend columns=2,draw=none}]
+\addplot+[color=c0,solid,mark=*,thick,mark size=1.7pt,error bars/.cd,y dir=both,y explicit] coordinates {(50,29.821429) += (0,1.721187) -= (0,1.665895) (100,44.785714) += (0,1.847789) -= (0,1.833501) (250,62.750000) += (0,1.772157) -= (0,1.807093) (500,74.607143) += (0,1.577720) -= (0,1.645147) (1000,85.750000) += (0,1.245832) -= (0,1.343792) (2000,92.464286) += (0,0.920610) -= (0,1.036968)};
+\addlegendentry{P4}
+\addplot+[color=c1,dashed,mark=square*,thick,mark size=1.7pt,error bars/.cd,y dir=both,y explicit] coordinates {(50,30.178571) += (0,1.726459) -= (0,1.672145) (100,45.285714) += (0,1.848948) -= (0,1.836031) (250,63.785714) += (0,1.760201) -= (0,1.797976) (500,74.928571) += (0,1.570506) -= (0,1.638814) (1000,85.428571) += (0,1.258304) -= (0,1.355384) (2000,93.285714) += (0,0.868950) -= (0,0.987559)};
+\addlegendentry{P8}
+\addplot+[color=c2,dotted,mark=triangle*,thick,mark size=1.7pt,error bars/.cd,y dir=both,y explicit] coordinates {(50,30.607143) += (0,1.732624) -= (0,1.679485) (100,43.892857) += (0,1.845252) -= (0,1.828517) (250,63.464286) += (0,1.764006) -= (0,1.800900) (500,75.607143) += (0,1.554890) -= (0,1.625057) (1000,85.285714) += (0,1.263778) -= (0,1.360465) (2000,93.250000) += (0,0.871274) -= (0,0.989785)};
+\addlegendentry{P16}
+\addplot+[color=c3,dashdotted,mark=diamond*,thick,mark size=1.7pt,error bars/.cd,y dir=both,y explicit] coordinates {(50,34.142857) += (0,1.777044) -= (0,1.733593) (100,45.821429) += (0,1.849982) -= (0,1.838533) (250,63.428571) += (0,1.764424) -= (0,1.801220) (500,76.571429) += (0,1.531771) -= (0,1.604580) (1000,86.071429) += (0,1.233137) -= (0,1.331978) (2000,92.642857) += (0,0.909685) -= (0,1.026533)};
+\addlegendentry{P32}
+\end{axis}
+\end{tikzpicture}
+\end{minipage}
+\par\vspace{.6cm}\noindent
+\begin{minipage}{.48\linewidth}
+\centering\begin{tikzpicture}
+\begin{axis}[width=.96\linewidth,height=6.0cm,xmode=log,log basis x=10,xmin=45,xmax=2300,ymin=0,ymax=100,xtick={50,100,250,500,1000,2000},xticklabels={50,100,250,500,1000,2000},x tick label style={rotate=35,anchor=east,font=\scriptsize},tick label style={font=\scriptsize},label style={font=\scriptsize},title style={font=\small},title={Single helix},xlabel={Window (ms)},ylabel={Both axes within 15 deg (\%)},grid=major,legend style={font=\scriptsize,at={(.5,-.36)},anchor=north,legend columns=2,draw=none}]
+\addplot+[color=c0,solid,mark=*,thick,mark size=1.7pt,error bars/.cd,y dir=both,y explicit] coordinates {(50,28.678571) += (0,1.703485) -= (0,1.645061) (100,43.142857) += (0,1.842655) -= (0,1.823865) (250,62.500000) += (0,1.774911) -= (0,1.809162) (500,75.607143) += (0,1.554890) -= (0,1.625057) (1000,86.107143) += (0,1.231712) -= (0,1.330651) (2000,93.607143) += (0,0.847693) -= (0,0.967182)};
+\addlegendentry{P4}
+\addplot+[color=c1,dashed,mark=square*,thick,mark size=1.7pt,error bars/.cd,y dir=both,y explicit] coordinates {(50,29.535714) += (0,1.716881) -= (0,1.660806) (100,44.250000) += (0,1.846339) -= (0,1.830583) (250,63.142857) += (0,1.767726) -= (0,1.803739) (500,75.607143) += (0,1.554890) -= (0,1.625057) (1000,85.750000) += (0,1.245832) -= (0,1.343792) (2000,93.071429) += (0,0.882782) -= (0,1.000804)};
+\addlegendentry{P8}
+\addplot+[color=c2,dotted,mark=triangle*,thick,mark size=1.7pt,error bars/.cd,y dir=both,y explicit] coordinates {(50,30.571429) += (0,1.732117) -= (0,1.678880) (100,43.285714) += (0,1.843182) -= (0,1.824784) (250,62.857143) += (0,1.770961) -= (0,1.806191) (500,74.178571) += (0,1.587159) -= (0,1.653412) (1000,85.321429) += (0,1.262413) -= (0,1.359199) (2000,93.214286) += (0,0.873590) -= (0,0.992003)};
+\addlegendentry{P16}
+\addplot+[color=c3,dashdotted,mark=diamond*,thick,mark size=1.7pt,error bars/.cd,y dir=both,y explicit] coordinates {(50,26.678571) += (0,1.669337) -= (0,1.605433) (100,42.571429) += (0,1.840389) -= (0,1.820033) (250,62.321429) += (0,1.776846) -= (0,1.810609) (500,74.535714) += (0,1.579307) -= (0,1.646539) (1000,85.464286) += (0,1.256929) -= (0,1.354107) (2000,91.821429) += (0,0.958655) -= (0,1.073252)};
+\addlegendentry{P32}
+\end{axis}
+\end{tikzpicture}
+\end{minipage}
+\hfill
+\begin{minipage}{.48\linewidth}
+\centering\begin{tikzpicture}
+\begin{axis}[width=.96\linewidth,height=6.0cm,xmode=log,log basis x=10,xmin=45,xmax=2300,ymin=0,ymax=100,xtick={50,100,250,500,1000,2000},xticklabels={50,100,250,500,1000,2000},x tick label style={rotate=35,anchor=east,font=\scriptsize},tick label style={font=\scriptsize},label style={font=\scriptsize},title style={font=\small},title={Double helix},xlabel={Window (ms)},ylabel={Both axes within 15 deg (\%)},grid=major,legend style={font=\scriptsize,at={(.5,-.36)},anchor=north,legend columns=2,draw=none}]
+\addplot+[color=c0,solid,mark=*,thick,mark size=1.7pt,error bars/.cd,y dir=both,y explicit] coordinates {(50,29.142857) += (0,1.710831) -= (0,1.653680) (100,44.357143) += (0,1.846646) -= (0,1.831184) (250,62.607143) += (0,1.773737) -= (0,1.808282) (500,76.714286) += (0,1.528251) -= (0,1.601452) (1000,85.321429) += (0,1.262413) -= (0,1.359199) (2000,92.785714) += (0,0.900827) -= (0,1.018066)};
+\addlegendentry{P4}
+\addplot+[color=c1,dashed,mark=square*,thick,mark size=1.7pt,error bars/.cd,y dir=both,y explicit] coordinates {(50,29.214286) += (0,1.711942) -= (0,1.654987) (100,44.285714) += (0,1.846442) -= (0,1.830784) (250,62.142857) += (0,1.778756) -= (0,1.812030) (500,75.642857) += (0,1.554053) -= (0,1.624318) (1000,85.607143) += (0,1.251403) -= (0,1.348971) (2000,93.071429) += (0,0.882782) -= (0,1.000804)};
+\addlegendentry{P8}
+\addplot+[color=c2,dotted,mark=triangle*,thick,mark size=1.7pt,error bars/.cd,y dir=both,y explicit] coordinates {(50,29.892857) += (0,1.722251) -= (0,1.667155) (100,42.750000) += (0,1.841124) -= (0,1.821258) (250,61.642857) += (0,1.783967) -= (0,1.815870) (500,76.142857) += (0,1.542183) -= (0,1.613818) (1000,84.821429) += (0,1.281276) -= (0,1.376691) (2000,92.142857) += (0,0.939877) -= (0,1.055354)};
+\addlegendentry{P16}
+\addplot+[color=c3,dashdotted,mark=diamond*,thick,mark size=1.7pt,error bars/.cd,y dir=both,y explicit] coordinates {(50,29.535714) += (0,1.716881) -= (0,1.660806) (100,42.892857) += (0,1.841694) -= (0,1.822219) (250,62.607143) += (0,1.773737) -= (0,1.808282) (500,75.750000) += (0,1.551534) -= (0,1.622093) (1000,86.107143) += (0,1.231712) -= (0,1.330651) (2000,92.750000) += (0,0.903052) -= (0,1.020192)};
+\addlegendentry{P32}
+\end{axis}
+\end{tikzpicture}
+\end{minipage}
+\par\vspace{.6cm}\noindent
+\clearpage\subsection{Main: both-axis success at -20 dB}
+1 kHz; 64 total sensors; 100 mm active height. Packing changes at fixed total count.
+\par\vspace{.2cm}\noindent
+\begin{minipage}{.48\linewidth}
+\centering\begin{tikzpicture}
+\begin{axis}[width=.96\linewidth,height=6.0cm,xmode=log,log basis x=10,xmin=45,xmax=2300,ymin=0,ymax=100,xtick={50,100,250,500,1000,2000},xticklabels={50,100,250,500,1000,2000},x tick label style={rotate=35,anchor=east,font=\scriptsize},tick label style={font=\scriptsize},label style={font=\scriptsize},title style={font=\small},title={Aligned stack},xlabel={Window (ms)},ylabel={Both axes within 15 deg (\%)},grid=major,legend style={font=\scriptsize,at={(.5,-.36)},anchor=north,legend columns=2,draw=none}]
+\addplot+[color=c0,solid,mark=*,thick,mark size=1.7pt,error bars/.cd,y dir=both,y explicit] coordinates {(50,53.107143) += (0,1.842894) -= (0,1.851408) (100,67.464286) += (0,1.710395) -= (0,1.758250) (250,82.857143) += (0,1.350722) -= (0,1.440755) (500,90.642857) += (0,1.023731) -= (0,1.135099) (1000,96.285714) += (0,0.639439) -= (0,0.766268) (2000,99.071429) += (0,0.294099) -= (0,0.428561)};
+\addlegendentry{P4}
+\addplot+[color=c1,dashed,mark=square*,thick,mark size=1.7pt,error bars/.cd,y dir=both,y explicit] coordinates {(50,54.678571) += (0,1.836204) -= (0,1.849024) (100,68.392857) += (0,1.695939) -= (0,1.746338) (250,83.071429) += (0,1.343486) -= (0,1.434107) (500,90.178571) += (0,1.047893) -= (0,1.157988) (1000,95.857143) += (0,0.677465) -= (0,0.803120) (2000,99.000000) += (0,0.307224) -= (0,0.441491)};
+\addlegendentry{P8}
+\addplot+[color=c2,dotted,mark=triangle*,thick,mark size=1.7pt,error bars/.cd,y dir=both,y explicit] coordinates {(50,53.678571) += (0,1.840674) -= (0,1.850754) (100,67.535714) += (0,1.709311) -= (0,1.757361) (250,81.785714) += (0,1.385733) -= (0,1.472830) (500,91.142857) += (0,0.996811) -= (0,1.109548) (1000,95.857143) += (0,0.677465) -= (0,0.803120) (2000,99.178571) += (0,0.273440) -= (0,0.408196)};
+\addlegendentry{P16}
+\addplot+[color=c3,dashdotted,mark=diamond*,thick,mark size=1.7pt,error bars/.cd,y dir=both,y explicit] coordinates {(50,54.571429) += (0,1.836719) -= (0,1.849245) (100,66.392857) += (0,1.726113) -= (0,1.771032) (250,83.214286) += (0,1.338618) -= (0,1.429630) (500,90.285714) += (0,1.042386) -= (0,1.152774) (1000,96.750000) += (0,0.595422) -= (0,0.723523) (2000,98.964286) += (0,0.313613) -= (0,0.447782)};
+\addlegendentry{P32}
+\end{axis}
+\end{tikzpicture}
+\end{minipage}
+\hfill
+\begin{minipage}{.48\linewidth}
+\centering\begin{tikzpicture}
+\begin{axis}[width=.96\linewidth,height=6.0cm,xmode=log,log basis x=10,xmin=45,xmax=2300,ymin=0,ymax=100,xtick={50,100,250,500,1000,2000},xticklabels={50,100,250,500,1000,2000},x tick label style={rotate=35,anchor=east,font=\scriptsize},tick label style={font=\scriptsize},label style={font=\scriptsize},title style={font=\small},title={Staggered stack},xlabel={Window (ms)},ylabel={Both axes within 15 deg (\%)},grid=major,legend style={font=\scriptsize,at={(.5,-.36)},anchor=north,legend columns=2,draw=none}]
+\addplot+[color=c0,solid,mark=*,thick,mark size=1.7pt,error bars/.cd,y dir=both,y explicit] coordinates {(50,53.464286) += (0,1.841535) -= (0,1.851028) (100,68.285714) += (0,1.697647) -= (0,1.747753) (250,83.142857) += (0,1.341057) -= (0,1.431873) (500,90.785714) += (0,1.016138) -= (0,1.127897) (1000,96.178571) += (0,0.649163) -= (0,0.775699) (2000,99.321429) += (0,0.243721) -= (0,0.378869)};
+\addlegendentry{P4}
+\addplot+[color=c1,dashed,mark=square*,thick,mark size=1.7pt,error bars/.cd,y dir=both,y explicit] coordinates {(50,53.178571) += (0,1.842630) -= (0,1.851339) (100,67.178571) += (0,1.714686) -= (0,1.761758) (250,82.000000) += (0,1.378882) -= (0,1.466567) (500,90.500000) += (0,1.031249) -= (0,1.142224) (1000,95.500000) += (0,0.707515) -= (0,0.832191) (2000,98.785714) += (0,0.344029) -= (0,0.477708)};
+\addlegendentry{P8}
+\addplot+[color=c2,dotted,mark=triangle*,thick,mark size=1.7pt,error bars/.cd,y dir=both,y explicit] coordinates {(50,54.000000) += (0,1.839319) -= (0,1.850279) (100,67.071429) += (0,1.716277) -= (0,1.763055) (250,82.285714) += (0,1.369632) -= (0,1.458099) (500,90.071429) += (0,1.053360) -= (0,1.163161) (1000,96.071429) += (0,0.658738) -= (0,0.784980) (2000,99.250000) += (0,0.258925) -= (0,0.393877)};
+\addlegendentry{P16}
+\addplot+[color=c3,dashdotted,mark=diamond*,thick,mark size=1.7pt,error bars/.cd,y dir=both,y explicit] coordinates {(50,55.428571) += (0,1.832360) -= (0,1.847235) (100,67.285714) += (0,1.713086) -= (0,1.760451) (250,83.035714) += (0,1.344698) -= (0,1.435220) (500,90.500000) += (0,1.031249) -= (0,1.142224) (1000,96.357143) += (0,0.632871) -= (0,0.759896) (2000,99.178571) += (0,0.273440) -= (0,0.408196)};
+\addlegendentry{P32}
+\end{axis}
+\end{tikzpicture}
+\end{minipage}
+\par\vspace{.6cm}\noindent
+\begin{minipage}{.48\linewidth}
+\centering\begin{tikzpicture}
+\begin{axis}[width=.96\linewidth,height=6.0cm,xmode=log,log basis x=10,xmin=45,xmax=2300,ymin=0,ymax=100,xtick={50,100,250,500,1000,2000},xticklabels={50,100,250,500,1000,2000},x tick label style={rotate=35,anchor=east,font=\scriptsize},tick label style={font=\scriptsize},label style={font=\scriptsize},title style={font=\small},title={Single helix},xlabel={Window (ms)},ylabel={Both axes within 15 deg (\%)},grid=major,legend style={font=\scriptsize,at={(.5,-.36)},anchor=north,legend columns=2,draw=none}]
+\addplot+[color=c0,solid,mark=*,thick,mark size=1.7pt,error bars/.cd,y dir=both,y explicit] coordinates {(50,55.678571) += (0,1.830985) -= (0,1.846545) (100,66.464286) += (0,1.725097) -= (0,1.770211) (250,83.392857) += (0,1.332483) -= (0,1.423984) (500,90.750000) += (0,1.018044) -= (0,1.129704) (1000,95.821429) += (0,0.680533) -= (0,0.806090) (2000,99.000000) += (0,0.307224) -= (0,0.441491)};
+\addlegendentry{P4}
+\addplot+[color=c1,dashed,mark=square*,thick,mark size=1.7pt,error bars/.cd,y dir=both,y explicit] coordinates {(50,52.678571) += (0,1.844399) -= (0,1.851739) (100,68.071429) += (0,1.701032) -= (0,1.750550) (250,82.142857) += (0,1.374274) -= (0,1.462350) (500,90.500000) += (0,1.031249) -= (0,1.142224) (1000,96.035714) += (0,0.661898) -= (0,0.788042) (2000,98.785714) += (0,0.344029) -= (0,0.477708)};
+\addlegendentry{P8}
+\addplot+[color=c2,dotted,mark=triangle*,thick,mark size=1.7pt,error bars/.cd,y dir=both,y explicit] coordinates {(50,51.392857) += (0,1.848097) -= (0,1.851914) (100,67.107143) += (0,1.715748) -= (0,1.762624) (250,81.928571) += (0,1.381174) -= (0,1.468663) (500,91.821429) += (0,0.958655) -= (0,1.073252) (1000,96.214286) += (0,0.645938) -= (0,0.772572) (2000,98.821429) += (0,0.338134) -= (0,0.471912)};
+\addlegendentry{P16}
+\addplot+[color=c3,dashdotted,mark=diamond*,thick,mark size=1.7pt,error bars/.cd,y dir=both,y explicit] coordinates {(50,52.071429) += (0,1.846298) -= (0,1.851974) (100,67.571429) += (0,1.708767) -= (0,1.756915) (250,82.321429) += (0,1.368466) -= (0,1.457031) (500,90.964286) += (0,1.006537) -= (0,1.118785) (1000,96.107143) += (0,0.655563) -= (0,0.781903) (2000,99.178571) += (0,0.273440) -= (0,0.408196)};
+\addlegendentry{P32}
+\end{axis}
+\end{tikzpicture}
+\end{minipage}
+\hfill
+\begin{minipage}{.48\linewidth}
+\centering\begin{tikzpicture}
+\begin{axis}[width=.96\linewidth,height=6.0cm,xmode=log,log basis x=10,xmin=45,xmax=2300,ymin=0,ymax=100,xtick={50,100,250,500,1000,2000},xticklabels={50,100,250,500,1000,2000},x tick label style={rotate=35,anchor=east,font=\scriptsize},tick label style={font=\scriptsize},label style={font=\scriptsize},title style={font=\small},title={Double helix},xlabel={Window (ms)},ylabel={Both axes within 15 deg (\%)},grid=major,legend style={font=\scriptsize,at={(.5,-.36)},anchor=north,legend columns=2,draw=none}]
+\addplot+[color=c0,solid,mark=*,thick,mark size=1.7pt,error bars/.cd,y dir=both,y explicit] coordinates {(50,53.571429) += (0,1.841109) -= (0,1.850895) (100,66.785714) += (0,1.720468) -= (0,1.766463) (250,84.321429) += (0,1.299639) -= (0,1.393684) (500,90.714286) += (0,1.019944) -= (0,1.131507) (1000,96.821429) += (0,0.588354) -= (0,0.716651) (2000,99.428571) += (0,0.219383) -= (0,0.354824)};
+\addlegendentry{P4}
+\addplot+[color=c1,dashed,mark=square*,thick,mark size=1.7pt,error bars/.cd,y dir=both,y explicit] coordinates {(50,53.500000) += (0,1.841394) -= (0,1.850984) (100,68.464286) += (0,1.694795) -= (0,1.745390) (250,83.250000) += (0,1.337396) -= (0,1.428505) (500,90.178571) += (0,1.047893) -= (0,1.157988) (1000,95.535714) += (0,0.704571) -= (0,0.829346) (2000,99.035714) += (0,0.300722) -= (0,0.435086)};
+\addlegendentry{P8}
+\addplot+[color=c2,dotted,mark=triangle*,thick,mark size=1.7pt,error bars/.cd,y dir=both,y explicit] coordinates {(50,53.750000) += (0,1.840380) -= (0,1.850655) (100,67.285714) += (0,1.713086) -= (0,1.760451) (250,84.071429) += (0,1.308639) -= (0,1.402000) (500,91.035714) += (0,1.002662) -= (0,1.115105) (1000,97.107143) += (0,0.559192) -= (0,0.688272) (2000,99.142857) += (0,0.280466) -= (0,0.415124)};
+\addlegendentry{P16}
+\addplot+[color=c3,dashdotted,mark=diamond*,thick,mark size=1.7pt,error bars/.cd,y dir=both,y explicit] coordinates {(50,52.750000) += (0,1.844158) -= (0,1.851693) (100,66.571429) += (0,1.723564) -= (0,1.768972) (250,80.571429) += (0,1.423190) -= (0,1.506960) (500,91.107143) += (0,0.998766) -= (0,1.111406) (1000,96.642857) += (0,0.605868) -= (0,0.733676) (2000,99.214286) += (0,0.266263) -= (0,0.401117)};
+\addlegendentry{P32}
+\end{axis}
+\end{tikzpicture}
+\end{minipage}
+\par\vspace{.6cm}\noindent
+\clearpage\subsection{Main: both-axis success at -15 dB}
+1 kHz; 64 total sensors; 100 mm active height. Packing changes at fixed total count.
+\par\vspace{.2cm}\noindent
+\begin{minipage}{.48\linewidth}
+\centering\begin{tikzpicture}
+\begin{axis}[width=.96\linewidth,height=6.0cm,xmode=log,log basis x=10,xmin=45,xmax=2300,ymin=0,ymax=100,xtick={50,100,250,500,1000,2000},xticklabels={50,100,250,500,1000,2000},x tick label style={rotate=35,anchor=east,font=\scriptsize},tick label style={font=\scriptsize},label style={font=\scriptsize},title style={font=\small},title={Aligned stack},xlabel={Window (ms)},ylabel={Both axes within 15 deg (\%)},grid=major,legend style={font=\scriptsize,at={(.5,-.36)},anchor=north,legend columns=2,draw=none}]
+\addplot+[color=c0,solid,mark=*,thick,mark size=1.7pt,error bars/.cd,y dir=both,y explicit] coordinates {(50,74.678571) += (0,1.576127) -= (0,1.643750) (100,85.892857) += (0,1.240218) -= (0,1.338569) (250,95.285714) += (0,0.724906) -= (0,0.848995) (500,98.250000) += (0,0.423727) -= (0,0.555939) (1000,99.892857) += (0,0.070698) -= (0,0.207411) (2000,100.000000) += (0,0.000000) -= (0,0.137007)};
+\addlegendentry{P4}
+\addplot+[color=c1,dashed,mark=square*,thick,mark size=1.7pt,error bars/.cd,y dir=both,y explicit] coordinates {(50,77.464286) += (0,1.509358) -= (0,1.584614) (100,85.000000) += (0,1.274598) -= (0,1.370502) (250,95.535714) += (0,0.704571) -= (0,0.829346) (500,98.428571) += (0,0.398747) -= (0,0.531448) (1000,99.785714) += (0,0.116041) -= (0,0.252461) (2000,100.000000) += (0,0.000000) -= (0,0.137007)};
+\addlegendentry{P8}
+\addplot+[color=c2,dotted,mark=triangle*,thick,mark size=1.7pt,error bars/.cd,y dir=both,y explicit] coordinates {(50,75.142857) += (0,1.565632) -= (0,1.634527) (100,86.535714) += (0,1.214392) -= (0,1.314505) (250,94.392857) += (0,0.792901) -= (0,0.914544) (500,98.785714) += (0,0.344029) -= (0,0.477708) (1000,99.821429) += (0,0.102273) -= (0,0.238791) (2000,100.000000) += (0,0.000000) -= (0,0.137007)};
+\addlegendentry{P16}
+\addplot+[color=c3,dashdotted,mark=diamond*,thick,mark size=1.7pt,error bars/.cd,y dir=both,y explicit] coordinates {(50,77.178571) += (0,1.516638) -= (0,1.591111) (100,85.392857) += (0,1.259677) -= (0,1.356658) (250,94.142857) += (0,0.810799) -= (0,0.931757) (500,98.428571) += (0,0.398747) -= (0,0.531448) (1000,99.857143) += (0,0.087289) -= (0,0.223905) (2000,100.000000) += (0,0.000000) -= (0,0.137007)};
+\addlegendentry{P32}
+\end{axis}
+\end{tikzpicture}
+\end{minipage}
+\hfill
+\begin{minipage}{.48\linewidth}
+\centering\begin{tikzpicture}
+\begin{axis}[width=.96\linewidth,height=6.0cm,xmode=log,log basis x=10,xmin=45,xmax=2300,ymin=0,ymax=100,xtick={50,100,250,500,1000,2000},xticklabels={50,100,250,500,1000,2000},x tick label style={rotate=35,anchor=east,font=\scriptsize},tick label style={font=\scriptsize},label style={font=\scriptsize},title style={font=\small},title={Staggered stack},xlabel={Window (ms)},ylabel={Both axes within 15 deg (\%)},grid=major,legend style={font=\scriptsize,at={(.5,-.36)},anchor=north,legend columns=2,draw=none}]
+\addplot+[color=c0,solid,mark=*,thick,mark size=1.7pt,error bars/.cd,y dir=both,y explicit] coordinates {(50,75.821429) += (0,1.549848) -= (0,1.620602) (100,86.392857) += (0,1.220212) -= (0,1.319934) (250,95.000000) += (0,0.747411) -= (0,0.870717) (500,98.750000) += (0,0.349837) -= (0,0.483419) (1000,99.785714) += (0,0.116041) -= (0,0.252461) (2000,100.000000) += (0,0.000000) -= (0,0.137007)};
+\addlegendentry{P4}
+\addplot+[color=c1,dashed,mark=square*,thick,mark size=1.7pt,error bars/.cd,y dir=both,y explicit] coordinates {(50,75.535714) += (0,1.556559) -= (0,1.626530) (100,85.321429) += (0,1.262413) -= (0,1.359199) (250,94.178571) += (0,0.808270) -= (0,0.929326) (500,98.428571) += (0,0.398747) -= (0,0.531448) (1000,99.750000) += (0,0.128847) -= (0,0.265169) (2000,100.000000) += (0,0.000000) -= (0,0.137007)};
+\addlegendentry{P8}
+\addplot+[color=c2,dotted,mark=triangle*,thick,mark size=1.7pt,error bars/.cd,y dir=both,y explicit] coordinates {(50,75.428571) += (0,1.559051) -= (0,1.628729) (100,85.428571) += (0,1.258304) -= (0,1.355384) (250,94.642857) += (0,0.774532) -= (0,0.896860) (500,98.500000) += (0,0.388352) -= (0,0.521249) (1000,99.750000) += (0,0.128847) -= (0,0.265169) (2000,100.000000) += (0,0.000000) -= (0,0.137007)};
+\addlegendentry{P16}
+\addplot+[color=c3,dashdotted,mark=diamond*,thick,mark size=1.7pt,error bars/.cd,y dir=both,y explicit] coordinates {(50,76.250000) += (0,1.539600) -= (0,1.611529) (100,85.535714) += (0,1.254171) -= (0,1.351544) (250,95.214286) += (0,0.730603) -= (0,0.854496) (500,98.357143) += (0,0.408905) -= (0,0.541410) (1000,99.964286) += (0,0.029410) -= (0,0.166319) (2000,100.000000) += (0,0.000000) -= (0,0.137007)};
+\addlegendentry{P32}
+\end{axis}
+\end{tikzpicture}
+\end{minipage}
+\par\vspace{.6cm}\noindent
+\begin{minipage}{.48\linewidth}
+\centering\begin{tikzpicture}
+\begin{axis}[width=.96\linewidth,height=6.0cm,xmode=log,log basis x=10,xmin=45,xmax=2300,ymin=0,ymax=100,xtick={50,100,250,500,1000,2000},xticklabels={50,100,250,500,1000,2000},x tick label style={rotate=35,anchor=east,font=\scriptsize},tick label style={font=\scriptsize},label style={font=\scriptsize},title style={font=\small},title={Single helix},xlabel={Window (ms)},ylabel={Both axes within 15 deg (\%)},grid=major,legend style={font=\scriptsize,at={(.5,-.36)},anchor=north,legend columns=2,draw=none}]
+\addplot+[color=c0,solid,mark=*,thick,mark size=1.7pt,error bars/.cd,y dir=both,y explicit] coordinates {(50,75.285714) += (0,1.562353) -= (0,1.631639) (100,85.321429) += (0,1.262413) -= (0,1.359199) (250,94.642857) += (0,0.774532) -= (0,0.896860) (500,98.321429) += (0,0.413899) -= (0,0.546306) (1000,99.821429) += (0,0.102273) -= (0,0.238791) (2000,100.000000) += (0,0.000000) -= (0,0.137007)};
+\addlegendentry{P4}
+\addplot+[color=c1,dashed,mark=square*,thick,mark size=1.7pt,error bars/.cd,y dir=both,y explicit] coordinates {(50,75.607143) += (0,1.554890) -= (0,1.625057) (100,85.428571) += (0,1.258304) -= (0,1.355384) (250,94.535714) += (0,0.782464) -= (0,0.904498) (500,98.428571) += (0,0.398747) -= (0,0.531448) (1000,99.928571) += (0,0.051838) -= (0,0.188649) (2000,99.928571) += (0,0.051838) -= (0,0.188649)};
+\addlegendentry{P8}
+\addplot+[color=c2,dotted,mark=triangle*,thick,mark size=1.7pt,error bars/.cd,y dir=both,y explicit] coordinates {(50,76.107143) += (0,1.543040) -= (0,1.614578) (100,85.250000) += (0,1.265139) -= (0,1.361729) (250,94.142857) += (0,0.810799) -= (0,0.931757) (500,98.392857) += (0,0.403855) -= (0,0.536458) (1000,99.642857) += (0,0.163032) -= (0,0.299060) (2000,100.000000) += (0,0.000000) -= (0,0.137007)};
+\addlegendentry{P16}
+\addplot+[color=c3,dashdotted,mark=diamond*,thick,mark size=1.7pt,error bars/.cd,y dir=both,y explicit] coordinates {(50,74.250000) += (0,1.585600) -= (0,1.652048) (100,84.214286) += (0,1.303511) -= (0,1.397263) (250,94.714286) += (0,0.769193) -= (0,0.891716) (500,98.321429) += (0,0.413899) -= (0,0.546306) (1000,99.714286) += (0,0.140867) -= (0,0.277091) (2000,100.000000) += (0,0.000000) -= (0,0.137007)};
+\addlegendentry{P32}
+\end{axis}
+\end{tikzpicture}
+\end{minipage}
+\hfill
+\begin{minipage}{.48\linewidth}
+\centering\begin{tikzpicture}
+\begin{axis}[width=.96\linewidth,height=6.0cm,xmode=log,log basis x=10,xmin=45,xmax=2300,ymin=0,ymax=100,xtick={50,100,250,500,1000,2000},xticklabels={50,100,250,500,1000,2000},x tick label style={rotate=35,anchor=east,font=\scriptsize},tick label style={font=\scriptsize},label style={font=\scriptsize},title style={font=\small},title={Double helix},xlabel={Window (ms)},ylabel={Both axes within 15 deg (\%)},grid=major,legend style={font=\scriptsize,at={(.5,-.36)},anchor=north,legend columns=2,draw=none}]
+\addplot+[color=c0,solid,mark=*,thick,mark size=1.7pt,error bars/.cd,y dir=both,y explicit] coordinates {(50,75.964286) += (0,1.546456) -= (0,1.617602) (100,85.250000) += (0,1.265139) -= (0,1.361729) (250,94.571429) += (0,0.779830) -= (0,0.901962) (500,98.535714) += (0,0.383060) -= (0,0.516055) (1000,99.750000) += (0,0.128847) -= (0,0.265169) (2000,100.000000) += (0,0.000000) -= (0,0.137007)};
+\addlegendentry{P4}
+\addplot+[color=c1,dashed,mark=square*,thick,mark size=1.7pt,error bars/.cd,y dir=both,y explicit] coordinates {(50,76.214286) += (0,1.540463) -= (0,1.612294) (100,85.750000) += (0,1.245832) -= (0,1.343792) (250,94.285714) += (0,0.800628) -= (0,0.921977) (500,98.214286) += (0,0.428564) -= (0,0.560678) (1000,99.821429) += (0,0.102273) -= (0,0.238791) (2000,99.964286) += (0,0.029410) -= (0,0.166319)};
+\addlegendentry{P8}
+\addplot+[color=c2,dotted,mark=triangle*,thick,mark size=1.7pt,error bars/.cd,y dir=both,y explicit] coordinates {(50,73.928571) += (0,1.592571) -= (0,1.658139) (100,85.964286) += (0,1.237394) -= (0,1.335941) (250,94.607143) += (0,0.777186) -= (0,0.899416) (500,98.428571) += (0,0.398747) -= (0,0.531448) (1000,99.821429) += (0,0.102273) -= (0,0.238791) (2000,100.000000) += (0,0.000000) -= (0,0.137007)};
+\addlegendentry{P16}
+\addplot+[color=c3,dashdotted,mark=diamond*,thick,mark size=1.7pt,error bars/.cd,y dir=both,y explicit] coordinates {(50,75.107143) += (0,1.566448) -= (0,1.635245) (100,86.142857) += (0,1.230285) -= (0,1.329321) (250,94.500000) += (0,0.785088) -= (0,0.907024) (500,98.321429) += (0,0.413899) -= (0,0.546306) (1000,99.678571) += (0,0.152230) -= (0,0.288356) (2000,100.000000) += (0,0.000000) -= (0,0.137007)};
+\addlegendentry{P32}
+\end{axis}
+\end{tikzpicture}
+\end{minipage}
+\par\vspace{.6cm}\noindent
+\clearpage\subsection{Main: both-axis success at -10 dB}
+1 kHz; 64 total sensors; 100 mm active height. Packing changes at fixed total count.
+\par\vspace{.2cm}\noindent
+\begin{minipage}{.48\linewidth}
+\centering\begin{tikzpicture}
+\begin{axis}[width=.96\linewidth,height=6.0cm,xmode=log,log basis x=10,xmin=45,xmax=2300,ymin=0,ymax=100,xtick={50,100,250,500,1000,2000},xticklabels={50,100,250,500,1000,2000},x tick label style={rotate=35,anchor=east,font=\scriptsize},tick label style={font=\scriptsize},label style={font=\scriptsize},title style={font=\small},title={Aligned stack},xlabel={Window (ms)},ylabel={Both axes within 15 deg (\%)},grid=major,legend style={font=\scriptsize,at={(.5,-.36)},anchor=north,legend columns=2,draw=none}]
+\addplot+[color=c0,solid,mark=*,thick,mark size=1.7pt,error bars/.cd,y dir=both,y explicit] coordinates {(50,90.357143) += (0,1.038692) -= (0,1.149276) (100,96.107143) += (0,0.655563) -= (0,0.781903) (250,99.500000) += (0,0.201923) -= (0,0.337560) (500,99.964286) += (0,0.029410) -= (0,0.166319) (1000,100.000000) += (0,0.000000) -= (0,0.137007) (2000,100.000000) += (0,0.000000) -= (0,0.137007)};
+\addlegendentry{P4}
+\addplot+[color=c1,dashed,mark=square*,thick,mark size=1.7pt,error bars/.cd,y dir=both,y explicit] coordinates {(50,90.285714) += (0,1.042386) -= (0,1.152774) (100,96.250000) += (0,0.642697) -= (0,0.769429) (250,99.642857) += (0,0.163032) -= (0,0.299060) (500,99.964286) += (0,0.029410) -= (0,0.166319) (1000,100.000000) += (0,0.000000) -= (0,0.137007) (2000,100.000000) += (0,0.000000) -= (0,0.137007)};
+\addlegendentry{P8}
+\addplot+[color=c2,dotted,mark=triangle*,thick,mark size=1.7pt,error bars/.cd,y dir=both,y explicit] coordinates {(50,91.107143) += (0,0.998766) -= (0,1.111406) (100,96.357143) += (0,0.632871) -= (0,0.759896) (250,99.785714) += (0,0.116041) -= (0,0.252461) (500,100.000000) += (0,0.000000) -= (0,0.137007) (1000,100.000000) += (0,0.000000) -= (0,0.137007) (2000,100.000000) += (0,0.000000) -= (0,0.137007)};
+\addlegendentry{P16}
+\addplot+[color=c3,dashdotted,mark=diamond*,thick,mark size=1.7pt,error bars/.cd,y dir=both,y explicit] coordinates {(50,89.892857) += (0,1.062384) -= (0,1.171696) (100,96.500000) += (0,0.619519) -= (0,0.746936) (250,99.571429) += (0,0.183238) -= (0,0.319070) (500,100.000000) += (0,0.000000) -= (0,0.137007) (1000,100.000000) += (0,0.000000) -= (0,0.137007) (2000,100.000000) += (0,0.000000) -= (0,0.137007)};
+\addlegendentry{P32}
+\end{axis}
+\end{tikzpicture}
+\end{minipage}
+\hfill
+\begin{minipage}{.48\linewidth}
+\centering\begin{tikzpicture}
+\begin{axis}[width=.96\linewidth,height=6.0cm,xmode=log,log basis x=10,xmin=45,xmax=2300,ymin=0,ymax=100,xtick={50,100,250,500,1000,2000},xticklabels={50,100,250,500,1000,2000},x tick label style={rotate=35,anchor=east,font=\scriptsize},tick label style={font=\scriptsize},label style={font=\scriptsize},title style={font=\small},title={Staggered stack},xlabel={Window (ms)},ylabel={Both axes within 15 deg (\%)},grid=major,legend style={font=\scriptsize,at={(.5,-.36)},anchor=north,legend columns=2,draw=none}]
+\addplot+[color=c0,solid,mark=*,thick,mark size=1.7pt,error bars/.cd,y dir=both,y explicit] coordinates {(50,90.750000) += (0,1.018044) -= (0,1.129704) (100,96.035714) += (0,0.661898) -= (0,0.788042) (250,99.607143) += (0,0.173348) -= (0,0.309278) (500,99.964286) += (0,0.029410) -= (0,0.166319) (1000,100.000000) += (0,0.000000) -= (0,0.137007) (2000,100.000000) += (0,0.000000) -= (0,0.137007)};
+\addlegendentry{P4}
+\addplot+[color=c1,dashed,mark=square*,thick,mark size=1.7pt,error bars/.cd,y dir=both,y explicit] coordinates {(50,91.107143) += (0,0.998766) -= (0,1.111406) (100,96.678571) += (0,0.602406) -= (0,0.730312) (250,99.535714) += (0,0.192749) -= (0,0.328484) (500,99.964286) += (0,0.029410) -= (0,0.166319) (1000,100.000000) += (0,0.000000) -= (0,0.137007) (2000,100.000000) += (0,0.000000) -= (0,0.137007)};
+\addlegendentry{P8}
+\addplot+[color=c2,dotted,mark=triangle*,thick,mark size=1.7pt,error bars/.cd,y dir=both,y explicit] coordinates {(50,90.285714) += (0,1.042386) -= (0,1.152774) (100,96.035714) += (0,0.661898) -= (0,0.788042) (250,99.642857) += (0,0.163032) -= (0,0.299060) (500,100.000000) += (0,0.000000) -= (0,0.137007) (1000,100.000000) += (0,0.000000) -= (0,0.137007) (2000,100.000000) += (0,0.000000) -= (0,0.137007)};
+\addlegendentry{P16}
+\addplot+[color=c3,dashdotted,mark=diamond*,thick,mark size=1.7pt,error bars/.cd,y dir=both,y explicit] coordinates {(50,91.428571) += (0,0.980982) -= (0,1.094502) (100,96.750000) += (0,0.595422) -= (0,0.723523) (250,99.571429) += (0,0.183238) -= (0,0.319070) (500,100.000000) += (0,0.000000) -= (0,0.137007) (1000,100.000000) += (0,0.000000) -= (0,0.137007) (2000,100.000000) += (0,0.000000) -= (0,0.137007)};
+\addlegendentry{P32}
+\end{axis}
+\end{tikzpicture}
+\end{minipage}
+\par\vspace{.6cm}\noindent
+\begin{minipage}{.48\linewidth}
+\centering\begin{tikzpicture}
+\begin{axis}[width=.96\linewidth,height=6.0cm,xmode=log,log basis x=10,xmin=45,xmax=2300,ymin=0,ymax=100,xtick={50,100,250,500,1000,2000},xticklabels={50,100,250,500,1000,2000},x tick label style={rotate=35,anchor=east,font=\scriptsize},tick label style={font=\scriptsize},label style={font=\scriptsize},title style={font=\small},title={Single helix},xlabel={Window (ms)},ylabel={Both axes within 15 deg (\%)},grid=major,legend style={font=\scriptsize,at={(.5,-.36)},anchor=north,legend columns=2,draw=none}]
+\addplot+[color=c0,solid,mark=*,thick,mark size=1.7pt,error bars/.cd,y dir=both,y explicit] coordinates {(50,91.107143) += (0,0.998766) -= (0,1.111406) (100,96.285714) += (0,0.639439) -= (0,0.766268) (250,99.785714) += (0,0.116041) -= (0,0.252461) (500,99.892857) += (0,0.070698) -= (0,0.207411) (1000,100.000000) += (0,0.000000) -= (0,0.137007) (2000,100.000000) += (0,0.000000) -= (0,0.137007)};
+\addlegendentry{P4}
+\addplot+[color=c1,dashed,mark=square*,thick,mark size=1.7pt,error bars/.cd,y dir=both,y explicit] coordinates {(50,90.214286) += (0,1.046062) -= (0,1.156254) (100,96.142857) += (0,0.652371) -= (0,0.778809) (250,99.642857) += (0,0.163032) -= (0,0.299060) (500,99.928571) += (0,0.051838) -= (0,0.188649) (1000,100.000000) += (0,0.000000) -= (0,0.137007) (2000,100.000000) += (0,0.000000) -= (0,0.137007)};
+\addlegendentry{P8}
+\addplot+[color=c2,dotted,mark=triangle*,thick,mark size=1.7pt,error bars/.cd,y dir=both,y explicit] coordinates {(50,90.821429) += (0,1.014228) -= (0,1.126084) (100,95.535714) += (0,0.704571) -= (0,0.829346) (250,99.535714) += (0,0.192749) -= (0,0.328484) (500,100.000000) += (0,0.000000) -= (0,0.137007) (1000,100.000000) += (0,0.000000) -= (0,0.137007) (2000,100.000000) += (0,0.000000) -= (0,0.137007)};
+\addlegendentry{P16}
+\addplot+[color=c3,dashdotted,mark=diamond*,thick,mark size=1.7pt,error bars/.cd,y dir=both,y explicit] coordinates {(50,90.714286) += (0,1.019944) -= (0,1.131507) (100,95.714286) += (0,0.689652) -= (0,0.814916) (250,99.607143) += (0,0.173348) -= (0,0.309278) (500,99.964286) += (0,0.029410) -= (0,0.166319) (1000,100.000000) += (0,0.000000) -= (0,0.137007) (2000,100.000000) += (0,0.000000) -= (0,0.137007)};
+\addlegendentry{P32}
+\end{axis}
+\end{tikzpicture}
+\end{minipage}
+\hfill
+\begin{minipage}{.48\linewidth}
+\centering\begin{tikzpicture}
+\begin{axis}[width=.96\linewidth,height=6.0cm,xmode=log,log basis x=10,xmin=45,xmax=2300,ymin=0,ymax=100,xtick={50,100,250,500,1000,2000},xticklabels={50,100,250,500,1000,2000},x tick label style={rotate=35,anchor=east,font=\scriptsize},tick label style={font=\scriptsize},label style={font=\scriptsize},title style={font=\small},title={Double helix},xlabel={Window (ms)},ylabel={Both axes within 15 deg (\%)},grid=major,legend style={font=\scriptsize,at={(.5,-.36)},anchor=north,legend columns=2,draw=none}]
+\addplot+[color=c0,solid,mark=*,thick,mark size=1.7pt,error bars/.cd,y dir=both,y explicit] coordinates {(50,91.357143) += (0,0.984971) -= (0,1.098295) (100,96.142857) += (0,0.652371) -= (0,0.778809) (250,99.392857) += (0,0.227722) -= (0,0.363065) (500,100.000000) += (0,0.000000) -= (0,0.137007) (1000,100.000000) += (0,0.000000) -= (0,0.137007) (2000,100.000000) += (0,0.000000) -= (0,0.137007)};
+\addlegendentry{P4}
+\addplot+[color=c1,dashed,mark=square*,thick,mark size=1.7pt,error bars/.cd,y dir=both,y explicit] coordinates {(50,90.214286) += (0,1.046062) -= (0,1.156254) (100,95.428571) += (0,0.713363) -= (0,0.837843) (250,99.178571) += (0,0.273440) -= (0,0.408196) (500,100.000000) += (0,0.000000) -= (0,0.137007) (1000,100.000000) += (0,0.000000) -= (0,0.137007) (2000,100.000000) += (0,0.000000) -= (0,0.137007)};
+\addlegendentry{P8}
+\addplot+[color=c2,dotted,mark=triangle*,thick,mark size=1.7pt,error bars/.cd,y dir=both,y explicit] coordinates {(50,90.250000) += (0,1.044226) -= (0,1.154516) (100,96.000000) += (0,0.665042) -= (0,0.791088) (250,99.642857) += (0,0.163032) -= (0,0.299060) (500,99.928571) += (0,0.051838) -= (0,0.188649) (1000,100.000000) += (0,0.000000) -= (0,0.137007) (2000,100.000000) += (0,0.000000) -= (0,0.137007)};
+\addlegendentry{P16}
+\addplot+[color=c3,dashdotted,mark=diamond*,thick,mark size=1.7pt,error bars/.cd,y dir=both,y explicit] coordinates {(50,90.892857) += (0,1.010392) -= (0,1.122444) (100,96.392857) += (0,0.629560) -= (0,0.756683) (250,99.464286) += (0,0.210791) -= (0,0.346330) (500,100.000000) += (0,0.000000) -= (0,0.137007) (1000,100.000000) += (0,0.000000) -= (0,0.137007) (2000,100.000000) += (0,0.000000) -= (0,0.137007)};
+\addlegendentry{P32}
+\end{axis}
+\end{tikzpicture}
+\end{minipage}
+\par\vspace{.6cm}\noindent
+\clearpage\subsection{Main: azimuth error at -25 dB}
+1 kHz; 64 total sensors; 100 mm height. Dotted horizontal line marks the $15^\circ$ axis tolerance. A p95 is not a confidence interval.
+\par\vspace{.2cm}\noindent
+\begin{minipage}{.48\linewidth}
+\centering\begin{tikzpicture}
+\begin{axis}[width=.96\linewidth,height=6.0cm,xmode=log,log basis x=10,xmin=45,xmax=2300,ymin=0,ymax=180,xtick={50,100,250,500,1000,2000},xticklabels={50,100,250,500,1000,2000},x tick label style={rotate=35,anchor=east,font=\scriptsize},tick label style={font=\scriptsize},label style={font=\scriptsize},title style={font=\small},title={Aligned stack},xlabel={Window (ms)},ylabel={Azimuth error p95 (deg)},grid=major,legend style={font=\scriptsize,at={(.5,-.36)},anchor=north,legend columns=2,draw=none}]
+\addplot+[color=c0,solid,mark=*,thick,mark size=1.7pt] coordinates {(50,113.000000) (100,88.000000) (250,52.000000) (500,37.000000) (1000,23.000000) (2000,17.000000)};
+\addlegendentry{P4}
+\addplot+[color=c1,dashed,mark=square*,thick,mark size=1.7pt] coordinates {(50,117.000000) (100,83.000000) (250,52.000000) (500,37.000000) (1000,23.000000) (2000,17.000000)};
+\addlegendentry{P8}
+\addplot+[color=c2,dotted,mark=triangle*,thick,mark size=1.7pt] coordinates {(50,118.000000) (100,88.000000) (250,52.000000) (500,37.000000) (1000,27.000000) (2000,17.000000)};
+\addlegendentry{P16}
+\addplot+[color=c3,dashdotted,mark=diamond*,thick,mark size=1.7pt] coordinates {(50,122.000000) (100,87.000000) (250,52.000000) (500,37.000000) (1000,23.000000) (2000,17.000000)};
+\addlegendentry{P32}
+\addplot[black,densely dotted,forget plot] coordinates {(50,15) (2000,15)};
+\end{axis}
+\end{tikzpicture}
+\end{minipage}
+\hfill
+\begin{minipage}{.48\linewidth}
+\centering\begin{tikzpicture}
+\begin{axis}[width=.96\linewidth,height=6.0cm,xmode=log,log basis x=10,xmin=45,xmax=2300,ymin=0,ymax=180,xtick={50,100,250,500,1000,2000},xticklabels={50,100,250,500,1000,2000},x tick label style={rotate=35,anchor=east,font=\scriptsize},tick label style={font=\scriptsize},label style={font=\scriptsize},title style={font=\small},title={Staggered stack},xlabel={Window (ms)},ylabel={Azimuth error p95 (deg)},grid=major,legend style={font=\scriptsize,at={(.5,-.36)},anchor=north,legend columns=2,draw=none}]
+\addplot+[color=c0,solid,mark=*,thick,mark size=1.7pt] coordinates {(50,107.350000) (100,93.000000) (250,52.000000) (500,38.000000) (1000,23.000000) (2000,18.000000)};
+\addlegendentry{P4}
+\addplot+[color=c1,dashed,mark=square*,thick,mark size=1.7pt] coordinates {(50,118.000000) (100,88.000000) (250,53.000000) (500,37.000000) (1000,23.000000) (2000,18.000000)};
+\addlegendentry{P8}
+\addplot+[color=c2,dotted,mark=triangle*,thick,mark size=1.7pt] coordinates {(50,122.500000) (100,93.000000) (250,53.000000) (500,37.000000) (1000,27.000000) (2000,17.000000)};
+\addlegendentry{P16}
+\addplot+[color=c3,dashdotted,mark=diamond*,thick,mark size=1.7pt] coordinates {(50,112.300000) (100,87.350000) (250,53.000000) (500,37.000000) (1000,23.000000) (2000,18.000000)};
+\addlegendentry{P32}
+\addplot[black,densely dotted,forget plot] coordinates {(50,15) (2000,15)};
+\end{axis}
+\end{tikzpicture}
+\end{minipage}
+\par\vspace{.6cm}\noindent
+\begin{minipage}{.48\linewidth}
+\centering\begin{tikzpicture}
+\begin{axis}[width=.96\linewidth,height=6.0cm,xmode=log,log basis x=10,xmin=45,xmax=2300,ymin=0,ymax=180,xtick={50,100,250,500,1000,2000},xticklabels={50,100,250,500,1000,2000},x tick label style={rotate=35,anchor=east,font=\scriptsize},tick label style={font=\scriptsize},label style={font=\scriptsize},title style={font=\small},title={Single helix},xlabel={Window (ms)},ylabel={Azimuth error p95 (deg)},grid=major,legend style={font=\scriptsize,at={(.5,-.36)},anchor=north,legend columns=2,draw=none}]
+\addplot+[color=c0,solid,mark=*,thick,mark size=1.7pt] coordinates {(50,118.000000) (100,87.000000) (250,53.000000) (500,33.600000) (1000,23.000000) (2000,17.000000)};
+\addlegendentry{P4}
+\addplot+[color=c1,dashed,mark=square*,thick,mark size=1.7pt] coordinates {(50,118.000000) (100,82.000000) (250,57.000000) (500,38.000000) (1000,27.000000) (2000,18.000000)};
+\addlegendentry{P8}
+\addplot+[color=c2,dotted,mark=triangle*,thick,mark size=1.7pt] coordinates {(50,122.000000) (100,84.200000) (250,53.000000) (500,38.000000) (1000,27.000000) (2000,17.050000)};
+\addlegendentry{P16}
+\addplot+[color=c3,dashdotted,mark=diamond*,thick,mark size=1.7pt] coordinates {(50,118.000000) (100,92.000000) (250,57.000000) (500,38.000000) (1000,23.000000) (2000,18.000000)};
+\addlegendentry{P32}
+\addplot[black,densely dotted,forget plot] coordinates {(50,15) (2000,15)};
+\end{axis}
+\end{tikzpicture}
+\end{minipage}
+\hfill
+\begin{minipage}{.48\linewidth}
+\centering\begin{tikzpicture}
+\begin{axis}[width=.96\linewidth,height=6.0cm,xmode=log,log basis x=10,xmin=45,xmax=2300,ymin=0,ymax=180,xtick={50,100,250,500,1000,2000},xticklabels={50,100,250,500,1000,2000},x tick label style={rotate=35,anchor=east,font=\scriptsize},tick label style={font=\scriptsize},label style={font=\scriptsize},title style={font=\small},title={Double helix},xlabel={Window (ms)},ylabel={Azimuth error p95 (deg)},grid=major,legend style={font=\scriptsize,at={(.5,-.36)},anchor=north,legend columns=2,draw=none}]
+\addplot+[color=c0,solid,mark=*,thick,mark size=1.7pt] coordinates {(50,118.000000) (100,92.000000) (250,57.000000) (500,37.000000) (1000,23.000000) (2000,17.000000)};
+\addlegendentry{P4}
+\addplot+[color=c1,dashed,mark=square*,thick,mark size=1.7pt] coordinates {(50,122.000000) (100,87.000000) (250,53.000000) (500,37.000000) (1000,23.000000) (2000,17.050000)};
+\addlegendentry{P8}
+\addplot+[color=c2,dotted,mark=triangle*,thick,mark size=1.7pt] coordinates {(50,118.000000) (100,92.000000) (250,57.250000) (500,37.000000) (1000,23.200000) (2000,18.000000)};
+\addlegendentry{P16}
+\addplot+[color=c3,dashdotted,mark=diamond*,thick,mark size=1.7pt] coordinates {(50,113.000000) (100,92.000000) (250,52.000000) (500,37.000000) (1000,27.000000) (2000,18.000000)};
+\addlegendentry{P32}
+\addplot[black,densely dotted,forget plot] coordinates {(50,15) (2000,15)};
+\end{axis}
+\end{tikzpicture}
+\end{minipage}
+\par\vspace{.6cm}\noindent
+\clearpage\subsection{Main: zenith error at -25 dB}
+1 kHz; 64 total sensors; 100 mm height. Dotted horizontal line marks the $15^\circ$ axis tolerance. A p95 is not a confidence interval.
+\par\vspace{.2cm}\noindent
+\begin{minipage}{.48\linewidth}
+\centering\begin{tikzpicture}
+\begin{axis}[width=.96\linewidth,height=6.0cm,xmode=log,log basis x=10,xmin=45,xmax=2300,ymin=0,ymax=180,xtick={50,100,250,500,1000,2000},xticklabels={50,100,250,500,1000,2000},x tick label style={rotate=35,anchor=east,font=\scriptsize},tick label style={font=\scriptsize},label style={font=\scriptsize},title style={font=\small},title={Aligned stack},xlabel={Window (ms)},ylabel={Zenith error p95 (deg)},grid=major,legend style={font=\scriptsize,at={(.5,-.36)},anchor=north,legend columns=2,draw=none}]
+\addplot+[color=c0,solid,mark=*,thick,mark size=1.7pt] coordinates {(50,25.000000) (100,20.000000) (250,10.000000) (500,10.000000) (1000,5.000000) (2000,5.000000)};
+\addlegendentry{P4}
+\addplot+[color=c1,dashed,mark=square*,thick,mark size=1.7pt] coordinates {(50,25.000000) (100,20.000000) (250,10.000000) (500,10.000000) (1000,5.000000) (2000,5.000000)};
+\addlegendentry{P8}
+\addplot+[color=c2,dotted,mark=triangle*,thick,mark size=1.7pt] coordinates {(50,25.000000) (100,15.000000) (250,10.000000) (500,10.000000) (1000,5.000000) (2000,5.000000)};
+\addlegendentry{P16}
+\addplot+[color=c3,dashdotted,mark=diamond*,thick,mark size=1.7pt] coordinates {(50,20.000000) (100,15.000000) (250,10.000000) (500,5.000000) (1000,5.000000) (2000,5.000000)};
+\addlegendentry{P32}
+\addplot[black,densely dotted,forget plot] coordinates {(50,15) (2000,15)};
+\end{axis}
+\end{tikzpicture}
+\end{minipage}
+\hfill
+\begin{minipage}{.48\linewidth}
+\centering\begin{tikzpicture}
+\begin{axis}[width=.96\linewidth,height=6.0cm,xmode=log,log basis x=10,xmin=45,xmax=2300,ymin=0,ymax=180,xtick={50,100,250,500,1000,2000},xticklabels={50,100,250,500,1000,2000},x tick label style={rotate=35,anchor=east,font=\scriptsize},tick label style={font=\scriptsize},label style={font=\scriptsize},title style={font=\small},title={Staggered stack},xlabel={Window (ms)},ylabel={Zenith error p95 (deg)},grid=major,legend style={font=\scriptsize,at={(.5,-.36)},anchor=north,legend columns=2,draw=none}]
+\addplot+[color=c0,solid,mark=*,thick,mark size=1.7pt] coordinates {(50,25.000000) (100,20.000000) (250,10.000000) (500,10.000000) (1000,5.000000) (2000,5.000000)};
+\addlegendentry{P4}
+\addplot+[color=c1,dashed,mark=square*,thick,mark size=1.7pt] coordinates {(50,25.000000) (100,20.000000) (250,10.000000) (500,10.000000) (1000,5.000000) (2000,5.000000)};
+\addlegendentry{P8}
+\addplot+[color=c2,dotted,mark=triangle*,thick,mark size=1.7pt] coordinates {(50,20.000000) (100,15.000000) (250,10.000000) (500,10.000000) (1000,5.000000) (2000,5.000000)};
+\addlegendentry{P16}
+\addplot+[color=c3,dashdotted,mark=diamond*,thick,mark size=1.7pt] coordinates {(50,20.000000) (100,15.000000) (250,10.000000) (500,5.000000) (1000,5.000000) (2000,5.000000)};
+\addlegendentry{P32}
+\addplot[black,densely dotted,forget plot] coordinates {(50,15) (2000,15)};
+\end{axis}
+\end{tikzpicture}
+\end{minipage}
+\par\vspace{.6cm}\noindent
+\begin{minipage}{.48\linewidth}
+\centering\begin{tikzpicture}
+\begin{axis}[width=.96\linewidth,height=6.0cm,xmode=log,log basis x=10,xmin=45,xmax=2300,ymin=0,ymax=180,xtick={50,100,250,500,1000,2000},xticklabels={50,100,250,500,1000,2000},x tick label style={rotate=35,anchor=east,font=\scriptsize},tick label style={font=\scriptsize},label style={font=\scriptsize},title style={font=\small},title={Single helix},xlabel={Window (ms)},ylabel={Zenith error p95 (deg)},grid=major,legend style={font=\scriptsize,at={(.5,-.36)},anchor=north,legend columns=2,draw=none}]
+\addplot+[color=c0,solid,mark=*,thick,mark size=1.7pt] coordinates {(50,25.000000) (100,20.000000) (250,15.000000) (500,10.000000) (1000,5.000000) (2000,5.000000)};
+\addlegendentry{P4}
+\addplot+[color=c1,dashed,mark=square*,thick,mark size=1.7pt] coordinates {(50,25.000000) (100,20.000000) (250,15.000000) (500,10.000000) (1000,5.000000) (2000,5.000000)};
+\addlegendentry{P8}
+\addplot+[color=c2,dotted,mark=triangle*,thick,mark size=1.7pt] coordinates {(50,25.000000) (100,20.000000) (250,15.000000) (500,10.000000) (1000,5.000000) (2000,5.000000)};
+\addlegendentry{P16}
+\addplot+[color=c3,dashdotted,mark=diamond*,thick,mark size=1.7pt] coordinates {(50,25.000000) (100,20.000000) (250,15.000000) (500,10.000000) (1000,5.000000) (2000,5.000000)};
+\addlegendentry{P32}
+\addplot[black,densely dotted,forget plot] coordinates {(50,15) (2000,15)};
+\end{axis}
+\end{tikzpicture}
+\end{minipage}
+\hfill
+\begin{minipage}{.48\linewidth}
+\centering\begin{tikzpicture}
+\begin{axis}[width=.96\linewidth,height=6.0cm,xmode=log,log basis x=10,xmin=45,xmax=2300,ymin=0,ymax=180,xtick={50,100,250,500,1000,2000},xticklabels={50,100,250,500,1000,2000},x tick label style={rotate=35,anchor=east,font=\scriptsize},tick label style={font=\scriptsize},label style={font=\scriptsize},title style={font=\small},title={Double helix},xlabel={Window (ms)},ylabel={Zenith error p95 (deg)},grid=major,legend style={font=\scriptsize,at={(.5,-.36)},anchor=north,legend columns=2,draw=none}]
+\addplot+[color=c0,solid,mark=*,thick,mark size=1.7pt] coordinates {(50,25.000000) (100,20.000000) (250,10.000000) (500,10.000000) (1000,5.000000) (2000,5.000000)};
+\addlegendentry{P4}
+\addplot+[color=c1,dashed,mark=square*,thick,mark size=1.7pt] coordinates {(50,25.000000) (100,20.000000) (250,10.000000) (500,10.000000) (1000,5.000000) (2000,5.000000)};
+\addlegendentry{P8}
+\addplot+[color=c2,dotted,mark=triangle*,thick,mark size=1.7pt] coordinates {(50,25.000000) (100,20.000000) (250,10.000000) (500,10.000000) (1000,5.000000) (2000,5.000000)};
+\addlegendentry{P16}
+\addplot+[color=c3,dashdotted,mark=diamond*,thick,mark size=1.7pt] coordinates {(50,25.000000) (100,20.000000) (250,10.000000) (500,10.000000) (1000,5.000000) (2000,5.000000)};
+\addlegendentry{P32}
+\addplot[black,densely dotted,forget plot] coordinates {(50,15) (2000,15)};
+\end{axis}
+\end{tikzpicture}
+\end{minipage}
+\par\vspace{.6cm}\noindent
+\clearpage\subsection{Main: azimuth error at -10 dB}
+1 kHz; 64 total sensors; 100 mm height. Dotted horizontal line marks the $15^\circ$ axis tolerance. A p95 is not a confidence interval.
+\par\vspace{.2cm}\noindent
+\begin{minipage}{.48\linewidth}
+\centering\begin{tikzpicture}
+\begin{axis}[width=.96\linewidth,height=6.0cm,xmode=log,log basis x=10,xmin=45,xmax=2300,ymin=0,ymax=180,xtick={50,100,250,500,1000,2000},xticklabels={50,100,250,500,1000,2000},x tick label style={rotate=35,anchor=east,font=\scriptsize},tick label style={font=\scriptsize},label style={font=\scriptsize},title style={font=\small},title={Aligned stack},xlabel={Window (ms)},ylabel={Azimuth error p95 (deg)},grid=major,legend style={font=\scriptsize,at={(.5,-.36)},anchor=north,legend columns=2,draw=none}]
+\addplot+[color=c0,solid,mark=*,thick,mark size=1.7pt] coordinates {(50,22.000000) (100,13.000000) (250,8.000000) (500,7.000000) (1000,3.000000) (2000,3.000000)};
+\addlegendentry{P4}
+\addplot+[color=c1,dashed,mark=square*,thick,mark size=1.7pt] coordinates {(50,18.000000) (100,13.000000) (250,8.000000) (500,7.000000) (1000,3.000000) (2000,3.000000)};
+\addlegendentry{P8}
+\addplot+[color=c2,dotted,mark=triangle*,thick,mark size=1.7pt] coordinates {(50,18.000000) (100,13.000000) (250,8.000000) (500,7.000000) (1000,3.000000) (2000,3.000000)};
+\addlegendentry{P16}
+\addplot+[color=c3,dashdotted,mark=diamond*,thick,mark size=1.7pt] coordinates {(50,22.000000) (100,13.000000) (250,8.000000) (500,7.000000) (1000,3.000000) (2000,3.000000)};
+\addlegendentry{P32}
+\addplot[black,densely dotted,forget plot] coordinates {(50,15) (2000,15)};
+\end{axis}
+\end{tikzpicture}
+\end{minipage}
+\hfill
+\begin{minipage}{.48\linewidth}
+\centering\begin{tikzpicture}
+\begin{axis}[width=.96\linewidth,height=6.0cm,xmode=log,log basis x=10,xmin=45,xmax=2300,ymin=0,ymax=180,xtick={50,100,250,500,1000,2000},xticklabels={50,100,250,500,1000,2000},x tick label style={rotate=35,anchor=east,font=\scriptsize},tick label style={font=\scriptsize},label style={font=\scriptsize},title style={font=\small},title={Staggered stack},xlabel={Window (ms)},ylabel={Azimuth error p95 (deg)},grid=major,legend style={font=\scriptsize,at={(.5,-.36)},anchor=north,legend columns=2,draw=none}]
+\addplot+[color=c0,solid,mark=*,thick,mark size=1.7pt] coordinates {(50,18.000000) (100,13.000000) (250,8.000000) (500,7.000000) (1000,3.000000) (2000,3.000000)};
+\addlegendentry{P4}
+\addplot+[color=c1,dashed,mark=square*,thick,mark size=1.7pt] coordinates {(50,18.000000) (100,13.000000) (250,8.000000) (500,7.000000) (1000,3.000000) (2000,3.000000)};
+\addlegendentry{P8}
+\addplot+[color=c2,dotted,mark=triangle*,thick,mark size=1.7pt] coordinates {(50,18.000000) (100,13.000000) (250,8.000000) (500,7.000000) (1000,3.000000) (2000,3.000000)};
+\addlegendentry{P16}
+\addplot+[color=c3,dashdotted,mark=diamond*,thick,mark size=1.7pt] coordinates {(50,18.000000) (100,13.000000) (250,8.000000) (500,7.000000) (1000,3.000000) (2000,3.000000)};
+\addlegendentry{P32}
+\addplot[black,densely dotted,forget plot] coordinates {(50,15) (2000,15)};
+\end{axis}
+\end{tikzpicture}
+\end{minipage}
+\par\vspace{.6cm}\noindent
+\begin{minipage}{.48\linewidth}
+\centering\begin{tikzpicture}
+\begin{axis}[width=.96\linewidth,height=6.0cm,xmode=log,log basis x=10,xmin=45,xmax=2300,ymin=0,ymax=180,xtick={50,100,250,500,1000,2000},xticklabels={50,100,250,500,1000,2000},x tick label style={rotate=35,anchor=east,font=\scriptsize},tick label style={font=\scriptsize},label style={font=\scriptsize},title style={font=\small},title={Single helix},xlabel={Window (ms)},ylabel={Azimuth error p95 (deg)},grid=major,legend style={font=\scriptsize,at={(.5,-.36)},anchor=north,legend columns=2,draw=none}]
+\addplot+[color=c0,solid,mark=*,thick,mark size=1.7pt] coordinates {(50,22.000000) (100,13.000000) (250,8.000000) (500,7.000000) (1000,3.000000) (2000,3.000000)};
+\addlegendentry{P4}
+\addplot+[color=c1,dashed,mark=square*,thick,mark size=1.7pt] coordinates {(50,22.000000) (100,13.000000) (250,8.000000) (500,7.000000) (1000,3.000000) (2000,3.000000)};
+\addlegendentry{P8}
+\addplot+[color=c2,dotted,mark=triangle*,thick,mark size=1.7pt] coordinates {(50,18.000000) (100,13.000000) (250,8.000000) (500,7.000000) (1000,3.000000) (2000,3.000000)};
+\addlegendentry{P16}
+\addplot+[color=c3,dashdotted,mark=diamond*,thick,mark size=1.7pt] coordinates {(50,22.000000) (100,13.000000) (250,8.000000) (500,7.000000) (1000,3.000000) (2000,3.000000)};
+\addlegendentry{P32}
+\addplot[black,densely dotted,forget plot] coordinates {(50,15) (2000,15)};
+\end{axis}
+\end{tikzpicture}
+\end{minipage}
+\hfill
+\begin{minipage}{.48\linewidth}
+\centering\begin{tikzpicture}
+\begin{axis}[width=.96\linewidth,height=6.0cm,xmode=log,log basis x=10,xmin=45,xmax=2300,ymin=0,ymax=180,xtick={50,100,250,500,1000,2000},xticklabels={50,100,250,500,1000,2000},x tick label style={rotate=35,anchor=east,font=\scriptsize},tick label style={font=\scriptsize},label style={font=\scriptsize},title style={font=\small},title={Double helix},xlabel={Window (ms)},ylabel={Azimuth error p95 (deg)},grid=major,legend style={font=\scriptsize,at={(.5,-.36)},anchor=north,legend columns=2,draw=none}]
+\addplot+[color=c0,solid,mark=*,thick,mark size=1.7pt] coordinates {(50,18.000000) (100,13.000000) (250,8.000000) (500,7.000000) (1000,3.000000) (2000,3.000000)};
+\addlegendentry{P4}
+\addplot+[color=c1,dashed,mark=square*,thick,mark size=1.7pt] coordinates {(50,22.000000) (100,13.000000) (250,8.000000) (500,7.000000) (1000,3.000000) (2000,3.000000)};
+\addlegendentry{P8}
+\addplot+[color=c2,dotted,mark=triangle*,thick,mark size=1.7pt] coordinates {(50,22.000000) (100,13.000000) (250,8.000000) (500,7.000000) (1000,3.000000) (2000,3.000000)};
+\addlegendentry{P16}
+\addplot+[color=c3,dashdotted,mark=diamond*,thick,mark size=1.7pt] coordinates {(50,18.000000) (100,13.000000) (250,8.000000) (500,7.000000) (1000,3.000000) (2000,3.000000)};
+\addlegendentry{P32}
+\addplot[black,densely dotted,forget plot] coordinates {(50,15) (2000,15)};
+\end{axis}
+\end{tikzpicture}
+\end{minipage}
+\par\vspace{.6cm}\noindent
+\clearpage\subsection{Main: zenith error at -10 dB}
+1 kHz; 64 total sensors; 100 mm height. Dotted horizontal line marks the $15^\circ$ axis tolerance. A p95 is not a confidence interval.
+\par\vspace{.2cm}\noindent
+\begin{minipage}{.48\linewidth}
+\centering\begin{tikzpicture}
+\begin{axis}[width=.96\linewidth,height=6.0cm,xmode=log,log basis x=10,xmin=45,xmax=2300,ymin=0,ymax=180,xtick={50,100,250,500,1000,2000},xticklabels={50,100,250,500,1000,2000},x tick label style={rotate=35,anchor=east,font=\scriptsize},tick label style={font=\scriptsize},label style={font=\scriptsize},title style={font=\small},title={Aligned stack},xlabel={Window (ms)},ylabel={Zenith error p95 (deg)},grid=major,legend style={font=\scriptsize,at={(.5,-.36)},anchor=north,legend columns=2,draw=none}]
+\addplot+[color=c0,solid,mark=*,thick,mark size=1.7pt] coordinates {(50,5.000000) (100,5.000000) (250,0.000000) (500,0.000000) (1000,0.000000) (2000,0.000000)};
+\addlegendentry{P4}
+\addplot+[color=c1,dashed,mark=square*,thick,mark size=1.7pt] coordinates {(50,5.000000) (100,5.000000) (250,0.000000) (500,0.000000) (1000,0.000000) (2000,0.000000)};
+\addlegendentry{P8}
+\addplot+[color=c2,dotted,mark=triangle*,thick,mark size=1.7pt] coordinates {(50,5.000000) (100,5.000000) (250,0.000000) (500,0.000000) (1000,0.000000) (2000,0.000000)};
+\addlegendentry{P16}
+\addplot+[color=c3,dashdotted,mark=diamond*,thick,mark size=1.7pt] coordinates {(50,5.000000) (100,5.000000) (250,0.000000) (500,0.000000) (1000,0.000000) (2000,0.000000)};
+\addlegendentry{P32}
+\addplot[black,densely dotted,forget plot] coordinates {(50,15) (2000,15)};
+\end{axis}
+\end{tikzpicture}
+\end{minipage}
+\hfill
+\begin{minipage}{.48\linewidth}
+\centering\begin{tikzpicture}
+\begin{axis}[width=.96\linewidth,height=6.0cm,xmode=log,log basis x=10,xmin=45,xmax=2300,ymin=0,ymax=180,xtick={50,100,250,500,1000,2000},xticklabels={50,100,250,500,1000,2000},x tick label style={rotate=35,anchor=east,font=\scriptsize},tick label style={font=\scriptsize},label style={font=\scriptsize},title style={font=\small},title={Staggered stack},xlabel={Window (ms)},ylabel={Zenith error p95 (deg)},grid=major,legend style={font=\scriptsize,at={(.5,-.36)},anchor=north,legend columns=2,draw=none}]
+\addplot+[color=c0,solid,mark=*,thick,mark size=1.7pt] coordinates {(50,5.000000) (100,5.000000) (250,0.000000) (500,0.000000) (1000,0.000000) (2000,0.000000)};
+\addlegendentry{P4}
+\addplot+[color=c1,dashed,mark=square*,thick,mark size=1.7pt] coordinates {(50,5.000000) (100,5.000000) (250,0.000000) (500,0.000000) (1000,0.000000) (2000,0.000000)};
+\addlegendentry{P8}
+\addplot+[color=c2,dotted,mark=triangle*,thick,mark size=1.7pt] coordinates {(50,5.000000) (100,5.000000) (250,0.000000) (500,0.000000) (1000,0.000000) (2000,0.000000)};
+\addlegendentry{P16}
+\addplot+[color=c3,dashdotted,mark=diamond*,thick,mark size=1.7pt] coordinates {(50,5.000000) (100,5.000000) (250,0.000000) (500,0.000000) (1000,0.000000) (2000,0.000000)};
+\addlegendentry{P32}
+\addplot[black,densely dotted,forget plot] coordinates {(50,15) (2000,15)};
+\end{axis}
+\end{tikzpicture}
+\end{minipage}
+\par\vspace{.6cm}\noindent
+\begin{minipage}{.48\linewidth}
+\centering\begin{tikzpicture}
+\begin{axis}[width=.96\linewidth,height=6.0cm,xmode=log,log basis x=10,xmin=45,xmax=2300,ymin=0,ymax=180,xtick={50,100,250,500,1000,2000},xticklabels={50,100,250,500,1000,2000},x tick label style={rotate=35,anchor=east,font=\scriptsize},tick label style={font=\scriptsize},label style={font=\scriptsize},title style={font=\small},title={Single helix},xlabel={Window (ms)},ylabel={Zenith error p95 (deg)},grid=major,legend style={font=\scriptsize,at={(.5,-.36)},anchor=north,legend columns=2,draw=none}]
+\addplot+[color=c0,solid,mark=*,thick,mark size=1.7pt] coordinates {(50,5.000000) (100,5.000000) (250,0.000000) (500,0.000000) (1000,0.000000) (2000,0.000000)};
+\addlegendentry{P4}
+\addplot+[color=c1,dashed,mark=square*,thick,mark size=1.7pt] coordinates {(50,5.000000) (100,5.000000) (250,0.000000) (500,0.000000) (1000,0.000000) (2000,0.000000)};
+\addlegendentry{P8}
+\addplot+[color=c2,dotted,mark=triangle*,thick,mark size=1.7pt] coordinates {(50,5.000000) (100,5.000000) (250,0.000000) (500,0.000000) (1000,0.000000) (2000,0.000000)};
+\addlegendentry{P16}
+\addplot+[color=c3,dashdotted,mark=diamond*,thick,mark size=1.7pt] coordinates {(50,5.000000) (100,5.000000) (250,0.000000) (500,0.000000) (1000,0.000000) (2000,0.000000)};
+\addlegendentry{P32}
+\addplot[black,densely dotted,forget plot] coordinates {(50,15) (2000,15)};
+\end{axis}
+\end{tikzpicture}
+\end{minipage}
+\hfill
+\begin{minipage}{.48\linewidth}
+\centering\begin{tikzpicture}
+\begin{axis}[width=.96\linewidth,height=6.0cm,xmode=log,log basis x=10,xmin=45,xmax=2300,ymin=0,ymax=180,xtick={50,100,250,500,1000,2000},xticklabels={50,100,250,500,1000,2000},x tick label style={rotate=35,anchor=east,font=\scriptsize},tick label style={font=\scriptsize},label style={font=\scriptsize},title style={font=\small},title={Double helix},xlabel={Window (ms)},ylabel={Zenith error p95 (deg)},grid=major,legend style={font=\scriptsize,at={(.5,-.36)},anchor=north,legend columns=2,draw=none}]
+\addplot+[color=c0,solid,mark=*,thick,mark size=1.7pt] coordinates {(50,5.000000) (100,5.000000) (250,0.000000) (500,0.000000) (1000,0.000000) (2000,0.000000)};
+\addlegendentry{P4}
+\addplot+[color=c1,dashed,mark=square*,thick,mark size=1.7pt] coordinates {(50,5.000000) (100,5.000000) (250,0.000000) (500,0.000000) (1000,0.000000) (2000,0.000000)};
+\addlegendentry{P8}
+\addplot+[color=c2,dotted,mark=triangle*,thick,mark size=1.7pt] coordinates {(50,5.000000) (100,5.000000) (250,0.000000) (500,0.000000) (1000,0.000000) (2000,0.000000)};
+\addlegendentry{P16}
+\addplot+[color=c3,dashdotted,mark=diamond*,thick,mark size=1.7pt] coordinates {(50,5.000000) (100,5.000000) (250,0.000000) (500,0.000000) (1000,0.000000) (2000,0.000000)};
+\addlegendentry{P32}
+\addplot[black,densely dotted,forget plot] coordinates {(50,15) (2000,15)};
+\end{axis}
+\end{tikzpicture}
+\end{minipage}
+\par\vspace{.6cm}\noindent
+\clearpage\section{Sensitivity to height and total count}
+The next plots isolate one allocation class (P8). Height comparisons retain 64 sensors; count comparisons retain 100 mm height. These comparisons use the full defined candidates.
+\clearpage\subsection{Height comparison at -25 dB}
+1 kHz; 64 sensors; packing 8. Active heights 60, 100 and 150 mm.
+\par\vspace{.2cm}\noindent
+\begin{minipage}{.48\linewidth}
+\centering\begin{tikzpicture}
+\begin{axis}[width=.96\linewidth,height=6.0cm,xmode=log,log basis x=10,xmin=45,xmax=2300,ymin=0,ymax=100,xtick={50,100,250,500,1000,2000},xticklabels={50,100,250,500,1000,2000},x tick label style={rotate=35,anchor=east,font=\scriptsize},tick label style={font=\scriptsize},label style={font=\scriptsize},title style={font=\small},title={Aligned stack},xlabel={Window (ms)},ylabel={Both axes within 15 deg (\%)},grid=major,legend style={font=\scriptsize,at={(.5,-.36)},anchor=north,legend columns=2,draw=none}]
+\addplot+[color=c0,solid,mark=*,thick,mark size=1.7pt,error bars/.cd,y dir=both,y explicit] coordinates {(50,24.571429) += (0,1.628729) -= (0,1.559051) (100,39.071429) += (0,1.821009) -= (0,1.791063) (250,61.142857) += (0,1.788977) -= (0,1.819510) (500,76.392857) += (0,1.536136) -= (0,1.608456) (1000,86.071429) += (0,1.233137) -= (0,1.331978) (2000,92.428571) += (0,0.922776) -= (0,1.039036)};
+\addlegendentry{H=60 mm}
+\addplot+[color=c1,dashed,mark=square*,thick,mark size=1.7pt,error bars/.cd,y dir=both,y explicit] coordinates {(50,30.928571) += (0,1.737134) -= (0,1.684875) (100,43.892857) += (0,1.845252) -= (0,1.828517) (250,63.392857) += (0,1.764840) -= (0,1.801538) (500,75.678571) += (0,1.553215) -= (0,1.623578) (1000,84.857143) += (0,1.279945) -= (0,1.375459) (2000,93.000000) += (0,0.887336) -= (0,1.005162)};
+\addlegendentry{H=100 mm}
+\addplot+[color=c2,dotted,mark=triangle*,thick,mark size=1.7pt,error bars/.cd,y dir=both,y explicit] coordinates {(50,33.000000) += (0,1.763914) -= (0,1.717331) (100,44.821429) += (0,1.847878) -= (0,1.833688) (250,62.857143) += (0,1.770961) -= (0,1.806191) (500,76.500000) += (0,1.533522) -= (0,1.606135) (1000,85.357143) += (0,1.261046) -= (0,1.357930) (2000,92.142857) += (0,0.939877) -= (0,1.055354)};
+\addlegendentry{H=150 mm}
+\end{axis}
+\end{tikzpicture}
+\end{minipage}
+\hfill
+\begin{minipage}{.48\linewidth}
+\centering\begin{tikzpicture}
+\begin{axis}[width=.96\linewidth,height=6.0cm,xmode=log,log basis x=10,xmin=45,xmax=2300,ymin=0,ymax=100,xtick={50,100,250,500,1000,2000},xticklabels={50,100,250,500,1000,2000},x tick label style={rotate=35,anchor=east,font=\scriptsize},tick label style={font=\scriptsize},label style={font=\scriptsize},title style={font=\small},title={Staggered stack},xlabel={Window (ms)},ylabel={Both axes within 15 deg (\%)},grid=major,legend style={font=\scriptsize,at={(.5,-.36)},anchor=north,legend columns=2,draw=none}]
+\addplot+[color=c0,solid,mark=*,thick,mark size=1.7pt,error bars/.cd,y dir=both,y explicit] coordinates {(50,25.464286) += (0,1.646539) -= (0,1.579307) (100,37.821429) += (0,1.811748) -= (0,1.778377) (250,61.000000) += (0,1.790372) -= (0,1.820513) (500,75.857143) += (0,1.549002) -= (0,1.619854) (1000,86.428571) += (0,1.218762) -= (0,1.318581) (2000,93.892857) += (0,0.828254) -= (0,0.948527)};
+\addlegendentry{H=60 mm}
+\addplot+[color=c1,dashed,mark=square*,thick,mark size=1.7pt,error bars/.cd,y dir=both,y explicit] coordinates {(50,30.178571) += (0,1.726459) -= (0,1.672145) (100,45.285714) += (0,1.848948) -= (0,1.836031) (250,63.785714) += (0,1.760201) -= (0,1.797976) (500,74.928571) += (0,1.570506) -= (0,1.638814) (1000,85.428571) += (0,1.258304) -= (0,1.355384) (2000,93.285714) += (0,0.868950) -= (0,0.987559)};
+\addlegendentry{H=100 mm}
+\addplot+[color=c2,dotted,mark=triangle*,thick,mark size=1.7pt,error bars/.cd,y dir=both,y explicit] coordinates {(50,32.535714) += (0,1.758250) -= (0,1.710395) (100,45.000000) += (0,1.848309) -= (0,1.834608) (250,62.107143) += (0,1.779135) -= (0,1.812311) (500,75.642857) += (0,1.554053) -= (0,1.624318) (1000,85.821429) += (0,1.243031) -= (0,1.341186) (2000,93.178571) += (0,0.875899) -= (0,0.994214)};
+\addlegendentry{H=150 mm}
+\end{axis}
+\end{tikzpicture}
+\end{minipage}
+\par\vspace{.6cm}\noindent
+\begin{minipage}{.48\linewidth}
+\centering\begin{tikzpicture}
+\begin{axis}[width=.96\linewidth,height=6.0cm,xmode=log,log basis x=10,xmin=45,xmax=2300,ymin=0,ymax=100,xtick={50,100,250,500,1000,2000},xticklabels={50,100,250,500,1000,2000},x tick label style={rotate=35,anchor=east,font=\scriptsize},tick label style={font=\scriptsize},label style={font=\scriptsize},title style={font=\small},title={Single helix},xlabel={Window (ms)},ylabel={Both axes within 15 deg (\%)},grid=major,legend style={font=\scriptsize,at={(.5,-.36)},anchor=north,legend columns=2,draw=none}]
+\addplot+[color=c0,solid,mark=*,thick,mark size=1.7pt,error bars/.cd,y dir=both,y explicit] coordinates {(50,23.214286) += (0,1.599878) -= (0,1.526482) (100,39.357143) += (0,1.822951) -= (0,1.793788) (250,62.035714) += (0,1.779890) -= (0,1.812870) (500,74.678571) += (0,1.576127) -= (0,1.643750) (1000,85.964286) += (0,1.237394) -= (0,1.335941) (2000,93.142857) += (0,0.878201) -= (0,0.996418)};
+\addlegendentry{H=60 mm}
+\addplot+[color=c1,dashed,mark=square*,thick,mark size=1.7pt,error bars/.cd,y dir=both,y explicit] coordinates {(50,29.535714) += (0,1.716881) -= (0,1.660806) (100,44.250000) += (0,1.846339) -= (0,1.830583) (250,63.142857) += (0,1.767726) -= (0,1.803739) (500,75.607143) += (0,1.554890) -= (0,1.625057) (1000,85.750000) += (0,1.245832) -= (0,1.343792) (2000,93.071429) += (0,0.882782) -= (0,1.000804)};
+\addlegendentry{H=100 mm}
+\addplot+[color=c2,dotted,mark=triangle*,thick,mark size=1.7pt,error bars/.cd,y dir=both,y explicit] coordinates {(50,32.500000) += (0,1.757806) -= (0,1.709854) (100,43.571429) += (0,1.844191) -= (0,1.826576) (250,62.678571) += (0,1.772949) -= (0,1.807690) (500,76.214286) += (0,1.540463) -= (0,1.612294) (1000,86.785714) += (0,1.204094) -= (0,1.304892) (2000,92.464286) += (0,0.920610) -= (0,1.036968)};
+\addlegendentry{H=150 mm}
+\end{axis}
+\end{tikzpicture}
+\end{minipage}
+\hfill
+\begin{minipage}{.48\linewidth}
+\centering\begin{tikzpicture}
+\begin{axis}[width=.96\linewidth,height=6.0cm,xmode=log,log basis x=10,xmin=45,xmax=2300,ymin=0,ymax=100,xtick={50,100,250,500,1000,2000},xticklabels={50,100,250,500,1000,2000},x tick label style={rotate=35,anchor=east,font=\scriptsize},tick label style={font=\scriptsize},label style={font=\scriptsize},title style={font=\small},title={Double helix},xlabel={Window (ms)},ylabel={Both axes within 15 deg (\%)},grid=major,legend style={font=\scriptsize,at={(.5,-.36)},anchor=north,legend columns=2,draw=none}]
+\addplot+[color=c0,solid,mark=*,thick,mark size=1.7pt,error bars/.cd,y dir=both,y explicit] coordinates {(50,24.250000) += (0,1.622093) -= (0,1.551534) (100,38.464286) += (0,1.816667) -= (0,1.785058) (250,60.464286) += (0,1.795458) -= (0,1.824131) (500,74.892857) += (0,1.571313) -= (0,1.639523) (1000,84.857143) += (0,1.279945) -= (0,1.375459) (2000,92.071429) += (0,0.944091) -= (0,1.059373)};
+\addlegendentry{H=60 mm}
+\addplot+[color=c1,dashed,mark=square*,thick,mark size=1.7pt,error bars/.cd,y dir=both,y explicit] coordinates {(50,29.214286) += (0,1.711942) -= (0,1.654987) (100,44.285714) += (0,1.846442) -= (0,1.830784) (250,62.142857) += (0,1.778756) -= (0,1.812030) (500,75.642857) += (0,1.554053) -= (0,1.624318) (1000,85.607143) += (0,1.251403) -= (0,1.348971) (2000,93.071429) += (0,0.882782) -= (0,1.000804)};
+\addlegendentry{H=100 mm}
+\addplot+[color=c2,dotted,mark=triangle*,thick,mark size=1.7pt,error bars/.cd,y dir=both,y explicit] coordinates {(50,32.000000) += (0,1.751473) -= (0,1.702151) (100,45.178571) += (0,1.848716) -= (0,1.835504) (250,62.607143) += (0,1.773737) -= (0,1.808282) (500,76.321429) += (0,1.537871) -= (0,1.609996) (1000,86.535714) += (0,1.214392) -= (0,1.314505) (2000,92.535714) += (0,0.916260) -= (0,1.032813)};
+\addlegendentry{H=150 mm}
+\end{axis}
+\end{tikzpicture}
+\end{minipage}
+\par\vspace{.6cm}\noindent
+\clearpage\subsection{Total-count comparison at -25 dB}
+1 kHz; 100 mm height; packing 8. Total counts 16, 32 and 64.
+\par\vspace{.2cm}\noindent
+\begin{minipage}{.48\linewidth}
+\centering\begin{tikzpicture}
+\begin{axis}[width=.96\linewidth,height=6.0cm,xmode=log,log basis x=10,xmin=45,xmax=2300,ymin=0,ymax=100,xtick={50,100,250,500,1000,2000},xticklabels={50,100,250,500,1000,2000},x tick label style={rotate=35,anchor=east,font=\scriptsize},tick label style={font=\scriptsize},label style={font=\scriptsize},title style={font=\small},title={Aligned stack},xlabel={Window (ms)},ylabel={Both axes within 15 deg (\%)},grid=major,legend style={font=\scriptsize,at={(.5,-.36)},anchor=north,legend columns=2,draw=none}]
+\addplot+[color=c0,solid,mark=*,thick,mark size=1.7pt,error bars/.cd,y dir=both,y explicit] coordinates {(50,15.500000) += (0,1.387672) -= (0,1.293137) (100,22.178571) += (0,1.576347) -= (0,1.500112) (250,37.964286) += (0,1.812870) -= (0,1.779890) (500,49.785714) += (0,1.850999) -= (0,1.850412) (1000,63.714286) += (0,1.761054) -= (0,1.798633) (2000,76.214286) += (0,1.540463) -= (0,1.612294)};
+\addlegendentry{N=16}
+\addplot+[color=c1,dashed,mark=square*,thick,mark size=1.7pt,error bars/.cd,y dir=both,y explicit] coordinates {(50,20.321429) += (0,1.530644) -= (0,1.449320) (100,31.000000) += (0,1.738123) -= (0,1.686060) (250,48.821429) += (0,1.851824) -= (0,1.848595) (500,63.428571) += (0,1.764424) -= (0,1.801220) (1000,75.107143) += (0,1.566448) -= (0,1.635245) (2000,86.892857) += (0,1.199635) -= (0,1.300726)};
+\addlegendentry{N=32}
+\addplot+[color=c2,dotted,mark=triangle*,thick,mark size=1.7pt,error bars/.cd,y dir=both,y explicit] coordinates {(50,30.928571) += (0,1.737134) -= (0,1.684875) (100,43.892857) += (0,1.845252) -= (0,1.828517) (250,63.392857) += (0,1.764840) -= (0,1.801538) (500,75.678571) += (0,1.553215) -= (0,1.623578) (1000,84.857143) += (0,1.279945) -= (0,1.375459) (2000,93.000000) += (0,0.887336) -= (0,1.005162)};
+\addlegendentry{N=64}
+\end{axis}
+\end{tikzpicture}
+\end{minipage}
+\hfill
+\begin{minipage}{.48\linewidth}
+\centering\begin{tikzpicture}
+\begin{axis}[width=.96\linewidth,height=6.0cm,xmode=log,log basis x=10,xmin=45,xmax=2300,ymin=0,ymax=100,xtick={50,100,250,500,1000,2000},xticklabels={50,100,250,500,1000,2000},x tick label style={rotate=35,anchor=east,font=\scriptsize},tick label style={font=\scriptsize},label style={font=\scriptsize},title style={font=\small},title={Staggered stack},xlabel={Window (ms)},ylabel={Both axes within 15 deg (\%)},grid=major,legend style={font=\scriptsize,at={(.5,-.36)},anchor=north,legend columns=2,draw=none}]
+\addplot+[color=c0,solid,mark=*,thick,mark size=1.7pt,error bars/.cd,y dir=both,y explicit] coordinates {(50,15.857143) += (0,1.399636) -= (0,1.306080) (100,24.642857) += (0,1.630187) -= (0,1.560705) (250,37.964286) += (0,1.812870) -= (0,1.779890) (500,50.857143) += (0,1.849277) -= (0,1.851626) (1000,63.321429) += (0,1.765670) -= (0,1.802172) (2000,76.357143) += (0,1.537004) -= (0,1.609227)};
+\addlegendentry{N=16}
+\addplot+[color=c1,dashed,mark=square*,thick,mark size=1.7pt,error bars/.cd,y dir=both,y explicit] coordinates {(50,20.571429) += (0,1.537070) -= (0,1.456432) (100,31.214286) += (0,1.741061) -= (0,1.689586) (250,48.357143) += (0,1.851976) -= (0,1.847474) (500,62.857143) += (0,1.770961) -= (0,1.806191) (1000,75.464286) += (0,1.558222) -= (0,1.627997) (2000,85.571429) += (0,1.252788) -= (0,1.350259)};
+\addlegendentry{N=32}
+\addplot+[color=c2,dotted,mark=triangle*,thick,mark size=1.7pt,error bars/.cd,y dir=both,y explicit] coordinates {(50,30.178571) += (0,1.726459) -= (0,1.672145) (100,45.285714) += (0,1.848948) -= (0,1.836031) (250,63.785714) += (0,1.760201) -= (0,1.797976) (500,74.928571) += (0,1.570506) -= (0,1.638814) (1000,85.428571) += (0,1.258304) -= (0,1.355384) (2000,93.285714) += (0,0.868950) -= (0,0.987559)};
+\addlegendentry{N=64}
+\end{axis}
+\end{tikzpicture}
+\end{minipage}
+\par\vspace{.6cm}\noindent
+\begin{minipage}{.48\linewidth}
+\centering\begin{tikzpicture}
+\begin{axis}[width=.96\linewidth,height=6.0cm,xmode=log,log basis x=10,xmin=45,xmax=2300,ymin=0,ymax=100,xtick={50,100,250,500,1000,2000},xticklabels={50,100,250,500,1000,2000},x tick label style={rotate=35,anchor=east,font=\scriptsize},tick label style={font=\scriptsize},label style={font=\scriptsize},title style={font=\small},title={Single helix},xlabel={Window (ms)},ylabel={Both axes within 15 deg (\%)},grid=major,legend style={font=\scriptsize,at={(.5,-.36)},anchor=north,legend columns=2,draw=none}]
+\addplot+[color=c0,solid,mark=*,thick,mark size=1.7pt,error bars/.cd,y dir=both,y explicit] coordinates {(50,11.035714) += (0,1.214402) -= (0,1.107634) (100,18.750000) += (0,1.488169) -= (0,1.402540) (250,33.964286) += (0,1.775068) -= (0,1.731128) (500,46.357143) += (0,1.850802) -= (0,1.840820) (1000,61.964286) += (0,1.780641) -= (0,1.813424) (2000,75.142857) += (0,1.565632) -= (0,1.634527)};
+\addlegendentry{N=16}
+\addplot+[color=c1,dashed,mark=square*,thick,mark size=1.7pt,error bars/.cd,y dir=both,y explicit] coordinates {(50,20.321429) += (0,1.530644) -= (0,1.449320) (100,28.285714) += (0,1.697101) -= (0,1.637600) (250,47.607143) += (0,1.851883) -= (0,1.845327) (500,62.821429) += (0,1.771360) -= (0,1.806493) (1000,74.964286) += (0,1.569697) -= (0,1.638103) (2000,84.964286) += (0,1.275938) -= (0,1.371745)};
+\addlegendentry{N=32}
+\addplot+[color=c2,dotted,mark=triangle*,thick,mark size=1.7pt,error bars/.cd,y dir=both,y explicit] coordinates {(50,29.535714) += (0,1.716881) -= (0,1.660806) (100,44.250000) += (0,1.846339) -= (0,1.830583) (250,63.142857) += (0,1.767726) -= (0,1.803739) (500,75.607143) += (0,1.554890) -= (0,1.625057) (1000,85.750000) += (0,1.245832) -= (0,1.343792) (2000,93.071429) += (0,0.882782) -= (0,1.000804)};
+\addlegendentry{N=64}
+\end{axis}
+\end{tikzpicture}
+\end{minipage}
+\hfill
+\begin{minipage}{.48\linewidth}
+\centering\begin{tikzpicture}
+\begin{axis}[width=.96\linewidth,height=6.0cm,xmode=log,log basis x=10,xmin=45,xmax=2300,ymin=0,ymax=100,xtick={50,100,250,500,1000,2000},xticklabels={50,100,250,500,1000,2000},x tick label style={rotate=35,anchor=east,font=\scriptsize},tick label style={font=\scriptsize},label style={font=\scriptsize},title style={font=\small},title={Double helix},xlabel={Window (ms)},ylabel={Both axes within 15 deg (\%)},grid=major,legend style={font=\scriptsize,at={(.5,-.36)},anchor=north,legend columns=2,draw=none}]
+\addplot+[color=c0,solid,mark=*,thick,mark size=1.7pt,error bars/.cd,y dir=both,y explicit] coordinates {(50,12.642857) += (0,1.282354) -= (0,1.179990) (100,19.321429) += (0,1.504039) -= (0,1.419976) (250,35.714286) += (0,1.793256) -= (0,1.754111) (500,50.750000) += (0,1.849487) -= (0,1.851542) (1000,62.250000) += (0,1.777614) -= (0,1.811180) (2000,75.928571) += (0,1.547306) -= (0,1.618354)};
+\addlegendentry{N=16}
+\addplot+[color=c1,dashed,mark=square*,thick,mark size=1.7pt,error bars/.cd,y dir=both,y explicit] coordinates {(50,18.071429) += (0,1.468663) -= (0,1.381174) (100,29.214286) += (0,1.711942) -= (0,1.654987) (250,48.428571) += (0,1.851963) -= (0,1.847657) (500,63.107143) += (0,1.768134) -= (0,1.804049) (1000,76.321429) += (0,1.537871) -= (0,1.609996) (2000,86.071429) += (0,1.233137) -= (0,1.331978)};
+\addlegendentry{N=32}
+\addplot+[color=c2,dotted,mark=triangle*,thick,mark size=1.7pt,error bars/.cd,y dir=both,y explicit] coordinates {(50,29.214286) += (0,1.711942) -= (0,1.654987) (100,44.285714) += (0,1.846442) -= (0,1.830784) (250,62.142857) += (0,1.778756) -= (0,1.812030) (500,75.642857) += (0,1.554053) -= (0,1.624318) (1000,85.607143) += (0,1.251403) -= (0,1.348971) (2000,93.071429) += (0,0.882782) -= (0,1.000804)};
+\addlegendentry{N=64}
+\end{axis}
+\end{tikzpicture}
+\end{minipage}
+\par\vspace{.6cm}\noindent
+\clearpage\subsection{Height comparison at -10 dB}
+1 kHz; 64 sensors; packing 8. Active heights 60, 100 and 150 mm.
+\par\vspace{.2cm}\noindent
+\begin{minipage}{.48\linewidth}
+\centering\begin{tikzpicture}
+\begin{axis}[width=.96\linewidth,height=6.0cm,xmode=log,log basis x=10,xmin=45,xmax=2300,ymin=0,ymax=100,xtick={50,100,250,500,1000,2000},xticklabels={50,100,250,500,1000,2000},x tick label style={rotate=35,anchor=east,font=\scriptsize},tick label style={font=\scriptsize},label style={font=\scriptsize},title style={font=\small},title={Aligned stack},xlabel={Window (ms)},ylabel={Both axes within 15 deg (\%)},grid=major,legend style={font=\scriptsize,at={(.5,-.36)},anchor=north,legend columns=2,draw=none}]
+\addplot+[color=c0,solid,mark=*,thick,mark size=1.7pt,error bars/.cd,y dir=both,y explicit] coordinates {(50,89.964286) += (0,1.058787) -= (0,1.168295) (100,96.857143) += (0,0.584788) -= (0,0.713183) (250,99.500000) += (0,0.201923) -= (0,0.337560) (500,100.000000) += (0,0.000000) -= (0,0.137007) (1000,100.000000) += (0,0.000000) -= (0,0.137007) (2000,100.000000) += (0,0.000000) -= (0,0.137007)};
+\addlegendentry{H=60 mm}
+\addplot+[color=c1,dashed,mark=square*,thick,mark size=1.7pt,error bars/.cd,y dir=both,y explicit] coordinates {(50,90.285714) += (0,1.042386) -= (0,1.152774) (100,96.250000) += (0,0.642697) -= (0,0.769429) (250,99.642857) += (0,0.163032) -= (0,0.299060) (500,99.964286) += (0,0.029410) -= (0,0.166319) (1000,100.000000) += (0,0.000000) -= (0,0.137007) (2000,100.000000) += (0,0.000000) -= (0,0.137007)};
+\addlegendentry{H=100 mm}
+\addplot+[color=c2,dotted,mark=triangle*,thick,mark size=1.7pt,error bars/.cd,y dir=both,y explicit] coordinates {(50,91.178571) += (0,0.994851) -= (0,1.107686) (100,96.285714) += (0,0.639439) -= (0,0.766268) (250,99.392857) += (0,0.227722) -= (0,0.363065) (500,100.000000) += (0,0.000000) -= (0,0.137007) (1000,100.000000) += (0,0.000000) -= (0,0.137007) (2000,100.000000) += (0,0.000000) -= (0,0.137007)};
+\addlegendentry{H=150 mm}
+\end{axis}
+\end{tikzpicture}
+\end{minipage}
+\hfill
+\begin{minipage}{.48\linewidth}
+\centering\begin{tikzpicture}
+\begin{axis}[width=.96\linewidth,height=6.0cm,xmode=log,log basis x=10,xmin=45,xmax=2300,ymin=0,ymax=100,xtick={50,100,250,500,1000,2000},xticklabels={50,100,250,500,1000,2000},x tick label style={rotate=35,anchor=east,font=\scriptsize},tick label style={font=\scriptsize},label style={font=\scriptsize},title style={font=\small},title={Staggered stack},xlabel={Window (ms)},ylabel={Both axes within 15 deg (\%)},grid=major,legend style={font=\scriptsize,at={(.5,-.36)},anchor=north,legend columns=2,draw=none}]
+\addplot+[color=c0,solid,mark=*,thick,mark size=1.7pt,error bars/.cd,y dir=both,y explicit] coordinates {(50,92.000000) += (0,0.948281) -= (0,1.063367) (100,96.000000) += (0,0.665042) -= (0,0.791088) (250,99.535714) += (0,0.192749) -= (0,0.328484) (500,100.000000) += (0,0.000000) -= (0,0.137007) (1000,100.000000) += (0,0.000000) -= (0,0.137007) (2000,100.000000) += (0,0.000000) -= (0,0.137007)};
+\addlegendentry{H=60 mm}
+\addplot+[color=c1,dashed,mark=square*,thick,mark size=1.7pt,error bars/.cd,y dir=both,y explicit] coordinates {(50,91.107143) += (0,0.998766) -= (0,1.111406) (100,96.678571) += (0,0.602406) -= (0,0.730312) (250,99.535714) += (0,0.192749) -= (0,0.328484) (500,99.964286) += (0,0.029410) -= (0,0.166319) (1000,100.000000) += (0,0.000000) -= (0,0.137007) (2000,100.000000) += (0,0.000000) -= (0,0.137007)};
+\addlegendentry{H=100 mm}
+\addplot+[color=c2,dotted,mark=triangle*,thick,mark size=1.7pt,error bars/.cd,y dir=both,y explicit] coordinates {(50,90.857143) += (0,1.012312) -= (0,1.124266) (100,96.178571) += (0,0.649163) -= (0,0.775699) (250,99.642857) += (0,0.163032) -= (0,0.299060) (500,100.000000) += (0,0.000000) -= (0,0.137007) (1000,100.000000) += (0,0.000000) -= (0,0.137007) (2000,100.000000) += (0,0.000000) -= (0,0.137007)};
+\addlegendentry{H=150 mm}
+\end{axis}
+\end{tikzpicture}
+\end{minipage}
+\par\vspace{.6cm}\noindent
+\begin{minipage}{.48\linewidth}
+\centering\begin{tikzpicture}
+\begin{axis}[width=.96\linewidth,height=6.0cm,xmode=log,log basis x=10,xmin=45,xmax=2300,ymin=0,ymax=100,xtick={50,100,250,500,1000,2000},xticklabels={50,100,250,500,1000,2000},x tick label style={rotate=35,anchor=east,font=\scriptsize},tick label style={font=\scriptsize},label style={font=\scriptsize},title style={font=\small},title={Single helix},xlabel={Window (ms)},ylabel={Both axes within 15 deg (\%)},grid=major,legend style={font=\scriptsize,at={(.5,-.36)},anchor=north,legend columns=2,draw=none}]
+\addplot+[color=c0,solid,mark=*,thick,mark size=1.7pt,error bars/.cd,y dir=both,y explicit] coordinates {(50,91.142857) += (0,0.996811) -= (0,1.109548) (100,96.285714) += (0,0.639439) -= (0,0.766268) (250,99.428571) += (0,0.219383) -= (0,0.354824) (500,99.928571) += (0,0.051838) -= (0,0.188649) (1000,100.000000) += (0,0.000000) -= (0,0.137007) (2000,100.000000) += (0,0.000000) -= (0,0.137007)};
+\addlegendentry{H=60 mm}
+\addplot+[color=c1,dashed,mark=square*,thick,mark size=1.7pt,error bars/.cd,y dir=both,y explicit] coordinates {(50,90.214286) += (0,1.046062) -= (0,1.156254) (100,96.142857) += (0,0.652371) -= (0,0.778809) (250,99.642857) += (0,0.163032) -= (0,0.299060) (500,99.928571) += (0,0.051838) -= (0,0.188649) (1000,100.000000) += (0,0.000000) -= (0,0.137007) (2000,100.000000) += (0,0.000000) -= (0,0.137007)};
+\addlegendentry{H=100 mm}
+\addplot+[color=c2,dotted,mark=triangle*,thick,mark size=1.7pt,error bars/.cd,y dir=both,y explicit] coordinates {(50,90.964286) += (0,1.006537) -= (0,1.118785) (100,96.321429) += (0,0.636163) -= (0,0.763091) (250,99.607143) += (0,0.173348) -= (0,0.309278) (500,100.000000) += (0,0.000000) -= (0,0.137007) (1000,100.000000) += (0,0.000000) -= (0,0.137007) (2000,100.000000) += (0,0.000000) -= (0,0.137007)};
+\addlegendentry{H=150 mm}
+\end{axis}
+\end{tikzpicture}
+\end{minipage}
+\hfill
+\begin{minipage}{.48\linewidth}
+\centering\begin{tikzpicture}
+\begin{axis}[width=.96\linewidth,height=6.0cm,xmode=log,log basis x=10,xmin=45,xmax=2300,ymin=0,ymax=100,xtick={50,100,250,500,1000,2000},xticklabels={50,100,250,500,1000,2000},x tick label style={rotate=35,anchor=east,font=\scriptsize},tick label style={font=\scriptsize},label style={font=\scriptsize},title style={font=\small},title={Double helix},xlabel={Window (ms)},ylabel={Both axes within 15 deg (\%)},grid=major,legend style={font=\scriptsize,at={(.5,-.36)},anchor=north,legend columns=2,draw=none}]
+\addplot+[color=c0,solid,mark=*,thick,mark size=1.7pt,error bars/.cd,y dir=both,y explicit] coordinates {(50,91.571429) += (0,0.972940) -= (0,1.086852) (100,96.607143) += (0,0.609310) -= (0,0.737020) (250,99.285714) += (0,0.251415) -= (0,0.386465) (500,100.000000) += (0,0.000000) -= (0,0.137007) (1000,100.000000) += (0,0.000000) -= (0,0.137007) (2000,100.000000) += (0,0.000000) -= (0,0.137007)};
+\addlegendentry{H=60 mm}
+\addplot+[color=c1,dashed,mark=square*,thick,mark size=1.7pt,error bars/.cd,y dir=both,y explicit] coordinates {(50,90.214286) += (0,1.046062) -= (0,1.156254) (100,95.428571) += (0,0.713363) -= (0,0.837843) (250,99.178571) += (0,0.273440) -= (0,0.408196) (500,100.000000) += (0,0.000000) -= (0,0.137007) (1000,100.000000) += (0,0.000000) -= (0,0.137007) (2000,100.000000) += (0,0.000000) -= (0,0.137007)};
+\addlegendentry{H=100 mm}
+\addplot+[color=c2,dotted,mark=triangle*,thick,mark size=1.7pt,error bars/.cd,y dir=both,y explicit] coordinates {(50,91.142857) += (0,0.996811) -= (0,1.109548) (100,95.607143) += (0,0.698644) -= (0,0.823614) (250,99.571429) += (0,0.183238) -= (0,0.319070) (500,99.964286) += (0,0.029410) -= (0,0.166319) (1000,100.000000) += (0,0.000000) -= (0,0.137007) (2000,100.000000) += (0,0.000000) -= (0,0.137007)};
+\addlegendentry{H=150 mm}
+\end{axis}
+\end{tikzpicture}
+\end{minipage}
+\par\vspace{.6cm}\noindent
+\clearpage\subsection{Total-count comparison at -10 dB}
+1 kHz; 100 mm height; packing 8. Total counts 16, 32 and 64.
+\par\vspace{.2cm}\noindent
+\begin{minipage}{.48\linewidth}
+\centering\begin{tikzpicture}
+\begin{axis}[width=.96\linewidth,height=6.0cm,xmode=log,log basis x=10,xmin=45,xmax=2300,ymin=0,ymax=100,xtick={50,100,250,500,1000,2000},xticklabels={50,100,250,500,1000,2000},x tick label style={rotate=35,anchor=east,font=\scriptsize},tick label style={font=\scriptsize},label style={font=\scriptsize},title style={font=\small},title={Aligned stack},xlabel={Window (ms)},ylabel={Both axes within 15 deg (\%)},grid=major,legend style={font=\scriptsize,at={(.5,-.36)},anchor=north,legend columns=2,draw=none}]
+\addplot+[color=c0,solid,mark=*,thick,mark size=1.7pt,error bars/.cd,y dir=both,y explicit] coordinates {(50,72.428571) += (0,1.623635) -= (0,1.685092) (100,82.107143) += (0,1.375429) -= (0,1.463407) (250,92.214286) += (0,0.935638) -= (0,1.051311) (500,97.392857) += (0,0.528449) -= (0,0.658312) (1000,99.607143) += (0,0.173348) -= (0,0.309278) (2000,100.000000) += (0,0.000000) -= (0,0.137007)};
+\addlegendentry{N=16}
+\addplot+[color=c1,dashed,mark=square*,thick,mark size=1.7pt,error bars/.cd,y dir=both,y explicit] coordinates {(50,82.607143) += (0,1.359063) -= (0,1.448411) (100,91.000000) += (0,1.004602) -= (0,1.116947) (250,97.928571) += (0,0.465591) -= (0,0.596922) (500,99.535714) += (0,0.192749) -= (0,0.328484) (1000,99.964286) += (0,0.029410) -= (0,0.166319) (2000,100.000000) += (0,0.000000) -= (0,0.137007)};
+\addlegendentry{N=32}
+\addplot+[color=c2,dotted,mark=triangle*,thick,mark size=1.7pt,error bars/.cd,y dir=both,y explicit] coordinates {(50,90.285714) += (0,1.042386) -= (0,1.152774) (100,96.250000) += (0,0.642697) -= (0,0.769429) (250,99.642857) += (0,0.163032) -= (0,0.299060) (500,99.964286) += (0,0.029410) -= (0,0.166319) (1000,100.000000) += (0,0.000000) -= (0,0.137007) (2000,100.000000) += (0,0.000000) -= (0,0.137007)};
+\addlegendentry{N=64}
+\end{axis}
+\end{tikzpicture}
+\end{minipage}
+\hfill
+\begin{minipage}{.48\linewidth}
+\centering\begin{tikzpicture}
+\begin{axis}[width=.96\linewidth,height=6.0cm,xmode=log,log basis x=10,xmin=45,xmax=2300,ymin=0,ymax=100,xtick={50,100,250,500,1000,2000},xticklabels={50,100,250,500,1000,2000},x tick label style={rotate=35,anchor=east,font=\scriptsize},tick label style={font=\scriptsize},label style={font=\scriptsize},title style={font=\small},title={Staggered stack},xlabel={Window (ms)},ylabel={Both axes within 15 deg (\%)},grid=major,legend style={font=\scriptsize,at={(.5,-.36)},anchor=north,legend columns=2,draw=none}]
+\addplot+[color=c0,solid,mark=*,thick,mark size=1.7pt,error bars/.cd,y dir=both,y explicit] coordinates {(50,73.107143) += (0,1.609878) -= (0,1.673195) (100,83.035714) += (0,1.344698) -= (0,1.435220) (250,92.535714) += (0,0.916260) -= (0,1.032813) (500,97.214286) += (0,0.547861) -= (0,0.677235) (1000,99.571429) += (0,0.183238) -= (0,0.319070) (2000,100.000000) += (0,0.000000) -= (0,0.137007)};
+\addlegendentry{N=16}
+\addplot+[color=c1,dashed,mark=square*,thick,mark size=1.7pt,error bars/.cd,y dir=both,y explicit] coordinates {(50,82.464286) += (0,1.363781) -= (0,1.452738) (100,90.571429) += (0,1.027500) -= (0,1.138671) (250,96.571429) += (0,0.612732) -= (0,0.740344) (500,99.571429) += (0,0.183238) -= (0,0.319070) (1000,99.964286) += (0,0.029410) -= (0,0.166319) (2000,100.000000) += (0,0.000000) -= (0,0.137007)};
+\addlegendentry{N=32}
+\addplot+[color=c2,dotted,mark=triangle*,thick,mark size=1.7pt,error bars/.cd,y dir=both,y explicit] coordinates {(50,91.107143) += (0,0.998766) -= (0,1.111406) (100,96.678571) += (0,0.602406) -= (0,0.730312) (250,99.535714) += (0,0.192749) -= (0,0.328484) (500,99.964286) += (0,0.029410) -= (0,0.166319) (1000,100.000000) += (0,0.000000) -= (0,0.137007) (2000,100.000000) += (0,0.000000) -= (0,0.137007)};
+\addlegendentry{N=64}
+\end{axis}
+\end{tikzpicture}
+\end{minipage}
+\par\vspace{.6cm}\noindent
+\begin{minipage}{.48\linewidth}
+\centering\begin{tikzpicture}
+\begin{axis}[width=.96\linewidth,height=6.0cm,xmode=log,log basis x=10,xmin=45,xmax=2300,ymin=0,ymax=100,xtick={50,100,250,500,1000,2000},xticklabels={50,100,250,500,1000,2000},x tick label style={rotate=35,anchor=east,font=\scriptsize},tick label style={font=\scriptsize},label style={font=\scriptsize},title style={font=\small},title={Single helix},xlabel={Window (ms)},ylabel={Both axes within 15 deg (\%)},grid=major,legend style={font=\scriptsize,at={(.5,-.36)},anchor=north,legend columns=2,draw=none}]
+\addplot+[color=c0,solid,mark=*,thick,mark size=1.7pt,error bars/.cd,y dir=both,y explicit] coordinates {(50,70.642857) += (0,1.657586) -= (0,1.714150) (100,82.000000) += (0,1.378882) -= (0,1.466567) (250,92.535714) += (0,0.916260) -= (0,1.032813) (500,96.928571) += (0,0.577590) -= (0,0.706180) (1000,99.750000) += (0,0.128847) -= (0,0.265169) (2000,100.000000) += (0,0.000000) -= (0,0.137007)};
+\addlegendentry{N=16}
+\addplot+[color=c1,dashed,mark=square*,thick,mark size=1.7pt,error bars/.cd,y dir=both,y explicit] coordinates {(50,82.678571) += (0,1.356690) -= (0,1.446234) (100,91.035714) += (0,1.002662) -= (0,1.115105) (250,97.321429) += (0,0.536296) -= (0,0.665963) (500,99.750000) += (0,0.128847) -= (0,0.265169) (1000,99.964286) += (0,0.029410) -= (0,0.166319) (2000,100.000000) += (0,0.000000) -= (0,0.137007)};
+\addlegendentry{N=32}
+\addplot+[color=c2,dotted,mark=triangle*,thick,mark size=1.7pt,error bars/.cd,y dir=both,y explicit] coordinates {(50,90.214286) += (0,1.046062) -= (0,1.156254) (100,96.142857) += (0,0.652371) -= (0,0.778809) (250,99.642857) += (0,0.163032) -= (0,0.299060) (500,99.928571) += (0,0.051838) -= (0,0.188649) (1000,100.000000) += (0,0.000000) -= (0,0.137007) (2000,100.000000) += (0,0.000000) -= (0,0.137007)};
+\addlegendentry{N=64}
+\end{axis}
+\end{tikzpicture}
+\end{minipage}
+\hfill
+\begin{minipage}{.48\linewidth}
+\centering\begin{tikzpicture}
+\begin{axis}[width=.96\linewidth,height=6.0cm,xmode=log,log basis x=10,xmin=45,xmax=2300,ymin=0,ymax=100,xtick={50,100,250,500,1000,2000},xticklabels={50,100,250,500,1000,2000},x tick label style={rotate=35,anchor=east,font=\scriptsize},tick label style={font=\scriptsize},label style={font=\scriptsize},title style={font=\small},title={Double helix},xlabel={Window (ms)},ylabel={Both axes within 15 deg (\%)},grid=major,legend style={font=\scriptsize,at={(.5,-.36)},anchor=north,legend columns=2,draw=none}]
+\addplot+[color=c0,solid,mark=*,thick,mark size=1.7pt,error bars/.cd,y dir=both,y explicit] coordinates {(50,71.035714) += (0,1.650390) -= (0,1.708031) (100,82.785714) += (0,1.353116) -= (0,1.442953) (250,93.285714) += (0,0.868950) -= (0,0.987559) (500,97.821429) += (0,0.478788) -= (0,0.609825) (1000,99.750000) += (0,0.128847) -= (0,0.265169) (2000,100.000000) += (0,0.000000) -= (0,0.137007)};
+\addlegendentry{N=16}
+\addplot+[color=c1,dashed,mark=square*,thick,mark size=1.7pt,error bars/.cd,y dir=both,y explicit] coordinates {(50,82.964286) += (0,1.347114) -= (0,1.437441) (100,91.500000) += (0,0.976972) -= (0,1.090688) (250,97.500000) += (0,0.516463) -= (0,0.646619) (500,99.535714) += (0,0.192749) -= (0,0.328484) (1000,99.928571) += (0,0.051838) -= (0,0.188649) (2000,100.000000) += (0,0.000000) -= (0,0.137007)};
+\addlegendentry{N=32}
+\addplot+[color=c2,dotted,mark=triangle*,thick,mark size=1.7pt,error bars/.cd,y dir=both,y explicit] coordinates {(50,90.214286) += (0,1.046062) -= (0,1.156254) (100,95.428571) += (0,0.713363) -= (0,0.837843) (250,99.178571) += (0,0.273440) -= (0,0.408196) (500,100.000000) += (0,0.000000) -= (0,0.137007) (1000,100.000000) += (0,0.000000) -= (0,0.137007) (2000,100.000000) += (0,0.000000) -= (0,0.137007)};
+\addlegendentry{N=64}
+\end{axis}
+\end{tikzpicture}
+\end{minipage}
+\par\vspace{.6cm}\noindent
+\clearpage\section{Separate stress-test findings}
+The $-35$ and $-30$ dB input-SNR cases are exploratory stress tests. They are not mixed into main operating-condition summaries. Their presence documents the limits of the tested method rather than establishing an intended hardware operating requirement.
+\clearpage\subsection{Stress only: both-axis success at -35 dB}
+1 kHz; 64 sensors; 100 mm height. Same axes and duration range as the main plots.
+\par\vspace{.2cm}\noindent
+\begin{minipage}{.48\linewidth}
+\centering\begin{tikzpicture}
+\begin{axis}[width=.96\linewidth,height=6.0cm,xmode=log,log basis x=10,xmin=45,xmax=2300,ymin=0,ymax=100,xtick={50,100,250,500,1000,2000},xticklabels={50,100,250,500,1000,2000},x tick label style={rotate=35,anchor=east,font=\scriptsize},tick label style={font=\scriptsize},label style={font=\scriptsize},title style={font=\small},title={Aligned stack},xlabel={Window (ms)},ylabel={Both axes within 15 deg (\%)},grid=major,legend style={font=\scriptsize,at={(.5,-.36)},anchor=north,legend columns=2,draw=none}]
+\addplot+[color=c0,solid,mark=*,thick,mark size=1.7pt,error bars/.cd,y dir=both,y explicit] coordinates {(50,7.607143) += (0,1.041098) -= (0,0.924935) (100,10.892857) += (0,1.208007) -= (0,1.100848) (250,19.392857) += (0,1.505988) -= (0,1.422121) (500,30.464286) += (0,1.730588) -= (0,1.677057) (1000,43.678571) += (0,1.844553) -= (0,1.827232) (2000,59.321429) += (0,1.805551) -= (0,1.831093)};
+\addlegendentry{P4}
+\addplot+[color=c1,dashed,mark=square*,thick,mark size=1.7pt,error bars/.cd,y dir=both,y explicit] coordinates {(50,8.285714) += (0,1.079114) -= (0,0.964811) (100,11.535714) += (0,1.236308) -= (0,1.130911) (250,19.464286) += (0,1.507930) -= (0,1.424258) (500,30.178571) += (0,1.726459) -= (0,1.672145) (1000,43.607143) += (0,1.844313) -= (0,1.826795) (2000,57.428571) += (0,1.820033) -= (0,1.840389)};
+\addlegendentry{P8}
+\addplot+[color=c2,dotted,mark=triangle*,thick,mark size=1.7pt,error bars/.cd,y dir=both,y explicit] coordinates {(50,7.857143) += (0,1.055354) -= (0,0.939877) (100,11.714286) += (0,1.243959) -= (0,1.139051) (250,20.714286) += (0,1.540703) -= (0,1.460456) (500,30.678571) += (0,1.733634) -= (0,1.680691) (1000,43.142857) += (0,1.842655) -= (0,1.823865) (2000,56.750000) += (0,1.824556) -= (0,1.843052)};
+\addlegendentry{P16}
+\addplot+[color=c3,dashdotted,mark=diamond*,thick,mark size=1.7pt,error bars/.cd,y dir=both,y explicit] coordinates {(50,8.928571) += (0,1.113258) -= (0,1.000716) (100,12.785714) += (0,1.288064) -= (0,1.186091) (250,22.928571) += (0,1.593521) -= (0,1.519341) (500,33.428571) += (0,1.768972) -= (0,1.723564) (1000,45.785714) += (0,1.849920) -= (0,1.838372) (2000,58.964286) += (0,1.808495) -= (0,1.833059)};
+\addlegendentry{P32}
+\end{axis}
+\end{tikzpicture}
+\end{minipage}
+\hfill
+\begin{minipage}{.48\linewidth}
+\centering\begin{tikzpicture}
+\begin{axis}[width=.96\linewidth,height=6.0cm,xmode=log,log basis x=10,xmin=45,xmax=2300,ymin=0,ymax=100,xtick={50,100,250,500,1000,2000},xticklabels={50,100,250,500,1000,2000},x tick label style={rotate=35,anchor=east,font=\scriptsize},tick label style={font=\scriptsize},label style={font=\scriptsize},title style={font=\small},title={Staggered stack},xlabel={Window (ms)},ylabel={Both axes within 15 deg (\%)},grid=major,legend style={font=\scriptsize,at={(.5,-.36)},anchor=north,legend columns=2,draw=none}]
+\addplot+[color=c0,solid,mark=*,thick,mark size=1.7pt,error bars/.cd,y dir=both,y explicit] coordinates {(50,7.571429) += (0,1.039036) -= (0,0.922776) (100,10.535714) += (0,1.191746) -= (0,1.083609) (250,19.535714) += (0,1.509864) -= (0,1.426387) (500,30.392857) += (0,1.729563) -= (0,1.675837) (1000,43.285714) += (0,1.843182) -= (0,1.824784) (2000,58.178571) += (0,1.814625) -= (0,1.837036)};
+\addlegendentry{P4}
+\addplot+[color=c1,dashed,mark=square*,thick,mark size=1.7pt,error bars/.cd,y dir=both,y explicit] coordinates {(50,7.321429) += (0,1.024426) -= (0,0.907481) (100,10.678571) += (0,1.198299) -= (0,1.090552) (250,20.000000) += (0,1.522251) -= (0,1.440047) (500,29.000000) += (0,1.708593) -= (0,1.651050) (1000,43.571429) += (0,1.844191) -= (0,1.826576) (2000,58.035714) += (0,1.815689) -= (0,1.837708)};
+\addlegendentry{P8}
+\addplot+[color=c2,dotted,mark=triangle*,thick,mark size=1.7pt,error bars/.cd,y dir=both,y explicit] coordinates {(50,8.142857) += (0,1.071287) -= (0,0.956592) (100,11.535714) += (0,1.236308) -= (0,1.130911) (250,22.035714) += (0,1.572994) -= (0,1.496368) (500,30.035714) += (0,1.724365) -= (0,1.669660) (1000,44.035714) += (0,1.845698) -= (0,1.829355) (2000,58.178571) += (0,1.814625) -= (0,1.837036)};
+\addlegendentry{P16}
+\addplot+[color=c3,dashdotted,mark=diamond*,thick,mark size=1.7pt,error bars/.cd,y dir=both,y explicit] coordinates {(50,9.642857) += (0,1.149276) -= (0,1.038692) (100,13.500000) += (0,1.315867) -= (0,1.215852) (250,22.857143) += (0,1.591916) -= (0,1.517541) (500,33.714286) += (0,1.772254) -= (0,1.727629) (1000,45.464286) += (0,1.849317) -= (0,1.836888) (2000,59.607143) += (0,1.803123) -= (0,1.829448)};
+\addlegendentry{P32}
+\end{axis}
+\end{tikzpicture}
+\end{minipage}
+\par\vspace{.6cm}\noindent
+\begin{minipage}{.48\linewidth}
+\centering\begin{tikzpicture}
+\begin{axis}[width=.96\linewidth,height=6.0cm,xmode=log,log basis x=10,xmin=45,xmax=2300,ymin=0,ymax=100,xtick={50,100,250,500,1000,2000},xticklabels={50,100,250,500,1000,2000},x tick label style={rotate=35,anchor=east,font=\scriptsize},tick label style={font=\scriptsize},label style={font=\scriptsize},title style={font=\small},title={Single helix},xlabel={Window (ms)},ylabel={Both axes within 15 deg (\%)},grid=major,legend style={font=\scriptsize,at={(.5,-.36)},anchor=north,legend columns=2,draw=none}]
+\addplot+[color=c0,solid,mark=*,thick,mark size=1.7pt,error bars/.cd,y dir=both,y explicit] coordinates {(50,6.000000) += (0,0.941392) -= (0,0.820826) (100,9.178571) += (0,1.126084) -= (0,1.014228) (250,18.000000) += (0,1.466567) -= (0,1.378882) (500,28.321429) += (0,1.697687) -= (0,1.638285) (1000,43.857143) += (0,1.845138) -= (0,1.828306) (2000,58.357143) += (0,1.813274) -= (0,1.836174)};
+\addlegendentry{P4}
+\addplot+[color=c1,dashed,mark=square*,thick,mark size=1.7pt,error bars/.cd,y dir=both,y explicit] coordinates {(50,7.071429) += (0,1.009491) -= (0,0.891860) (100,9.857143) += (0,1.159717) -= (0,1.049719) (250,18.571429) += (0,1.483106) -= (0,1.396988) (500,29.535714) += (0,1.716881) -= (0,1.660806) (1000,43.750000) += (0,1.844790) -= (0,1.827664) (2000,59.000000) += (0,1.808205) -= (0,1.832867)};
+\addlegendentry{P8}
+\addplot+[color=c2,dotted,mark=triangle*,thick,mark size=1.7pt,error bars/.cd,y dir=both,y explicit] coordinates {(50,6.928571) += (0,1.000804) -= (0,0.882782) (100,10.321429) += (0,1.181796) -= (0,1.073071) (250,19.250000) += (0,1.502083) -= (0,1.417823) (500,29.750000) += (0,1.720118) -= (0,1.664630) (1000,42.642857) += (0,1.840686) -= (0,1.820526) (2000,57.357143) += (0,1.820526) -= (0,1.840686)};
+\addlegendentry{P16}
+\addplot+[color=c3,dashdotted,mark=diamond*,thick,mark size=1.7pt,error bars/.cd,y dir=both,y explicit] coordinates {(50,7.035714) += (0,1.007330) -= (0,0.889601) (100,10.535714) += (0,1.191746) -= (0,1.083609) (250,18.857143) += (0,1.491183) -= (0,1.405847) (500,27.892857) += (0,1.690561) -= (0,1.629984) (1000,42.214286) += (0,1.838846) -= (0,1.817512) (2000,57.285714) += (0,1.821015) -= (0,1.840979)};
+\addlegendentry{P32}
+\end{axis}
+\end{tikzpicture}
+\end{minipage}
+\hfill
+\begin{minipage}{.48\linewidth}
+\centering\begin{tikzpicture}
+\begin{axis}[width=.96\linewidth,height=6.0cm,xmode=log,log basis x=10,xmin=45,xmax=2300,ymin=0,ymax=100,xtick={50,100,250,500,1000,2000},xticklabels={50,100,250,500,1000,2000},x tick label style={rotate=35,anchor=east,font=\scriptsize},tick label style={font=\scriptsize},label style={font=\scriptsize},title style={font=\small},title={Double helix},xlabel={Window (ms)},ylabel={Both axes within 15 deg (\%)},grid=major,legend style={font=\scriptsize,at={(.5,-.36)},anchor=north,legend columns=2,draw=none}]
+\addplot+[color=c0,solid,mark=*,thick,mark size=1.7pt,error bars/.cd,y dir=both,y explicit] coordinates {(50,5.785714) += (0,0.926885) -= (0,0.805732) (100,9.000000) += (0,1.116947) -= (0,1.004602) (250,19.178571) += (0,1.500118) -= (0,1.415663) (500,29.500000) += (0,1.716338) -= (0,1.660165) (1000,43.642857) += (0,1.844433) -= (0,1.827014) (2000,58.107143) += (0,1.815159) -= (0,1.837374)};
+\addlegendentry{P4}
+\addplot+[color=c1,dashed,mark=square*,thick,mark size=1.7pt,error bars/.cd,y dir=both,y explicit] coordinates {(50,6.285714) += (0,0.960248) -= (0,0.840465) (100,10.607143) += (0,1.195031) -= (0,1.087089) (250,18.285714) += (0,1.474902) -= (0,1.388000) (500,29.642857) += (0,1.718505) -= (0,1.662724) (1000,42.928571) += (0,1.841834) -= (0,1.822457) (2000,59.357143) += (0,1.805251) -= (0,1.830891)};
+\addlegendentry{P8}
+\addplot+[color=c2,dotted,mark=triangle*,thick,mark size=1.7pt,error bars/.cd,y dir=both,y explicit] coordinates {(50,6.928571) += (0,1.000804) -= (0,0.882782) (100,9.821429) += (0,1.157988) -= (0,1.047893) (250,18.821429) += (0,1.490180) -= (0,1.404746) (500,29.178571) += (0,1.711387) -= (0,1.654334) (1000,43.285714) += (0,1.843182) -= (0,1.824784) (2000,58.071429) += (0,1.815424) -= (0,1.837541)};
+\addlegendentry{P16}
+\addplot+[color=c3,dashdotted,mark=diamond*,thick,mark size=1.7pt,error bars/.cd,y dir=both,y explicit] coordinates {(50,6.250000) += (0,0.957921) -= (0,0.838040) (100,9.928571) += (0,1.163161) -= (0,1.053360) (250,18.678571) += (0,1.486150) -= (0,1.400325) (500,30.000000) += (0,1.723838) -= (0,1.669035) (1000,44.785714) += (0,1.847789) -= (0,1.833501) (2000,59.214286) += (0,1.806445) -= (0,1.831693)};
+\addlegendentry{P32}
+\end{axis}
+\end{tikzpicture}
+\end{minipage}
+\par\vspace{.6cm}\noindent
+\clearpage\subsection{Stress only: both-axis success at -30 dB}
+1 kHz; 64 sensors; 100 mm height. Same axes and duration range as the main plots.
+\par\vspace{.2cm}\noindent
+\begin{minipage}{.48\linewidth}
+\centering\begin{tikzpicture}
+\begin{axis}[width=.96\linewidth,height=6.0cm,xmode=log,log basis x=10,xmin=45,xmax=2300,ymin=0,ymax=100,xtick={50,100,250,500,1000,2000},xticklabels={50,100,250,500,1000,2000},x tick label style={rotate=35,anchor=east,font=\scriptsize},tick label style={font=\scriptsize},label style={font=\scriptsize},title style={font=\small},title={Aligned stack},xlabel={Window (ms)},ylabel={Both axes within 15 deg (\%)},grid=major,legend style={font=\scriptsize,at={(.5,-.36)},anchor=north,legend columns=2,draw=none}]
+\addplot+[color=c0,solid,mark=*,thick,mark size=1.7pt,error bars/.cd,y dir=both,y explicit] coordinates {(50,13.250000) += (0,1.306274) -= (0,1.205574) (100,22.071429) += (0,1.573835) -= (0,1.497307) (250,39.750000) += (0,1.825515) -= (0,1.797428) (500,53.285714) += (0,1.842226) -= (0,1.851230) (1000,66.821429) += (0,1.719948) -= (0,1.766041) (2000,78.178571) += (0,1.490702) -= (0,1.567916)};
+\addlegendentry{P4}
+\addplot+[color=c1,dashed,mark=square*,thick,mark size=1.7pt,error bars/.cd,y dir=both,y explicit] coordinates {(50,13.821429) += (0,1.327989) -= (0,1.228855) (100,24.428571) += (0,1.625794) -= (0,1.555725) (250,39.392857) += (0,1.823189) -= (0,1.794124) (500,54.250000) += (0,1.838211) -= (0,1.849857) (1000,67.321429) += (0,1.712550) -= (0,1.760013) (2000,80.214286) += (0,1.433781) -= (0,1.516573)};
+\addlegendentry{P8}
+\addplot+[color=c2,dotted,mark=triangle*,thick,mark size=1.7pt,error bars/.cd,y dir=both,y explicit] coordinates {(50,14.821429) += (0,1.364249) -= (0,1.267855) (100,23.178571) += (0,1.599089) -= (0,1.525595) (250,39.357143) += (0,1.822951) -= (0,1.793788) (500,54.250000) += (0,1.838211) -= (0,1.849857) (1000,67.428571) += (0,1.710936) -= (0,1.758692) (2000,79.500000) += (0,1.454409) -= (0,1.535243)};
+\addlegendentry{P16}
+\addplot+[color=c3,dashdotted,mark=diamond*,thick,mark size=1.7pt,error bars/.cd,y dir=both,y explicit] coordinates {(50,18.285714) += (0,1.474902) -= (0,1.388000) (100,26.678571) += (0,1.669337) -= (0,1.605433) (250,41.035714) += (0,1.833059) -= (0,1.808495) (500,55.357143) += (0,1.832744) -= (0,1.847424) (1000,68.714286) += (0,1.690752) -= (0,1.742031) (2000,80.000000) += (0,1.440047) -= (0,1.522251)};
+\addlegendentry{P32}
+\end{axis}
+\end{tikzpicture}
+\end{minipage}
+\hfill
+\begin{minipage}{.48\linewidth}
+\centering\begin{tikzpicture}
+\begin{axis}[width=.96\linewidth,height=6.0cm,xmode=log,log basis x=10,xmin=45,xmax=2300,ymin=0,ymax=100,xtick={50,100,250,500,1000,2000},xticklabels={50,100,250,500,1000,2000},x tick label style={rotate=35,anchor=east,font=\scriptsize},tick label style={font=\scriptsize},label style={font=\scriptsize},title style={font=\small},title={Staggered stack},xlabel={Window (ms)},ylabel={Both axes within 15 deg (\%)},grid=major,legend style={font=\scriptsize,at={(.5,-.36)},anchor=north,legend columns=2,draw=none}]
+\addplot+[color=c0,solid,mark=*,thick,mark size=1.7pt,error bars/.cd,y dir=both,y explicit] coordinates {(50,15.535714) += (0,1.388879) -= (0,1.294442) (100,22.285714) += (0,1.578844) -= (0,1.502903) (250,37.500000) += (0,1.809162) -= (0,1.774911) (500,52.678571) += (0,1.844399) -= (0,1.851739) (1000,66.535714) += (0,1.724076) -= (0,1.769386) (2000,79.607143) += (0,1.451361) -= (0,1.532489)};
+\addlegendentry{P4}
+\addplot+[color=c1,dashed,mark=square*,thick,mark size=1.7pt,error bars/.cd,y dir=both,y explicit] coordinates {(50,14.178571) += (0,1.341186) -= (0,1.243031) (100,21.857143) += (0,1.568766) -= (0,1.491651) (250,39.000000) += (0,1.820513) -= (0,1.790372) (500,53.071429) += (0,1.843024) -= (0,1.851441) (1000,67.285714) += (0,1.713086) -= (0,1.760451) (2000,79.750000) += (0,1.447272) -= (0,1.528791)};
+\addlegendentry{P8}
+\addplot+[color=c2,dotted,mark=triangle*,thick,mark size=1.7pt,error bars/.cd,y dir=both,y explicit] coordinates {(50,15.678571) += (0,1.393684) -= (0,1.299639) (100,23.000000) += (0,1.595120) -= (0,1.521136) (250,40.571429) += (0,1.830484) -= (0,1.804648) (500,54.607143) += (0,1.836548) -= (0,1.849172) (1000,67.714286) += (0,1.706580) -= (0,1.755120) (2000,79.714286) += (0,1.448297) -= (0,1.529718)};
+\addlegendentry{P16}
+\addplot+[color=c3,dashdotted,mark=diamond*,thick,mark size=1.7pt,error bars/.cd,y dir=both,y explicit] coordinates {(50,17.857143) += (0,1.462350) -= (0,1.374274) (100,27.464286) += (0,1.683245) -= (0,1.621494) (250,40.392857) += (0,1.829448) -= (0,1.803123) (500,53.607143) += (0,1.840965) -= (0,1.850849) (1000,68.071429) += (0,1.701032) -= (0,1.750550) (2000,79.928571) += (0,1.442120) -= (0,1.524129)};
+\addlegendentry{P32}
+\end{axis}
+\end{tikzpicture}
+\end{minipage}
+\par\vspace{.6cm}\noindent
+\begin{minipage}{.48\linewidth}
+\centering\begin{tikzpicture}
+\begin{axis}[width=.96\linewidth,height=6.0cm,xmode=log,log basis x=10,xmin=45,xmax=2300,ymin=0,ymax=100,xtick={50,100,250,500,1000,2000},xticklabels={50,100,250,500,1000,2000},x tick label style={rotate=35,anchor=east,font=\scriptsize},tick label style={font=\scriptsize},label style={font=\scriptsize},title style={font=\small},title={Single helix},xlabel={Window (ms)},ylabel={Both axes within 15 deg (\%)},grid=major,legend style={font=\scriptsize,at={(.5,-.36)},anchor=north,legend columns=2,draw=none}]
+\addplot+[color=c0,solid,mark=*,thick,mark size=1.7pt,error bars/.cd,y dir=both,y explicit] coordinates {(50,13.357143) += (0,1.310403) -= (0,1.209997) (100,21.500000) += (0,1.560185) -= (0,1.482091) (250,38.178571) += (0,1.814522) -= (0,1.782129) (500,53.535714) += (0,1.841252) -= (0,1.850940) (1000,67.321429) += (0,1.712550) -= (0,1.760013) (2000,79.178571) += (0,1.463456) -= (0,1.543410)};
+\addlegendentry{P4}
+\addplot+[color=c1,dashed,mark=square*,thick,mark size=1.7pt,error bars/.cd,y dir=both,y explicit] coordinates {(50,13.821429) += (0,1.327989) -= (0,1.228855) (100,21.821429) += (0,1.567916) -= (0,1.490702) (250,38.000000) += (0,1.813148) -= (0,1.780266) (500,54.071429) += (0,1.839007) -= (0,1.850163) (1000,68.785714) += (0,1.689586) -= (0,1.741061) (2000,79.857143) += (0,1.444186) -= (0,1.525999)};
+\addlegendentry{P8}
+\addplot+[color=c2,dotted,mark=triangle*,thick,mark size=1.7pt,error bars/.cd,y dir=both,y explicit] coordinates {(50,12.928571) += (0,1.293722) -= (0,1.192142) (100,21.285714) += (0,1.554955) -= (0,1.476273) (250,37.642857) += (0,1.810322) -= (0,1.776461) (500,53.500000) += (0,1.841394) -= (0,1.850984) (1000,67.428571) += (0,1.710936) -= (0,1.758692) (2000,79.500000) += (0,1.454409) -= (0,1.535243)};
+\addlegendentry{P16}
+\addplot+[color=c3,dashdotted,mark=diamond*,thick,mark size=1.7pt,error bars/.cd,y dir=both,y explicit] coordinates {(50,13.928571) += (0,1.331978) -= (0,1.233137) (100,20.464286) += (0,1.534327) -= (0,1.453395) (250,37.500000) += (0,1.809162) -= (0,1.774911) (500,51.892857) += (0,1.846805) -= (0,1.851991) (1000,65.500000) += (0,1.738442) -= (0,1.780914) (2000,78.214286) += (0,1.489752) -= (0,1.567063)};
+\addlegendentry{P32}
+\end{axis}
+\end{tikzpicture}
+\end{minipage}
+\hfill
+\begin{minipage}{.48\linewidth}
+\centering\begin{tikzpicture}
+\begin{axis}[width=.96\linewidth,height=6.0cm,xmode=log,log basis x=10,xmin=45,xmax=2300,ymin=0,ymax=100,xtick={50,100,250,500,1000,2000},xticklabels={50,100,250,500,1000,2000},x tick label style={rotate=35,anchor=east,font=\scriptsize},tick label style={font=\scriptsize},label style={font=\scriptsize},title style={font=\small},title={Double helix},xlabel={Window (ms)},ylabel={Both axes within 15 deg (\%)},grid=major,legend style={font=\scriptsize,at={(.5,-.36)},anchor=north,legend columns=2,draw=none}]
+\addplot+[color=c0,solid,mark=*,thick,mark size=1.7pt,error bars/.cd,y dir=both,y explicit] coordinates {(50,14.464286) += (0,1.351544) -= (0,1.254171) (100,20.678571) += (0,1.539798) -= (0,1.459453) (250,37.750000) += (0,1.811180) -= (0,1.777614) (500,53.071429) += (0,1.843024) -= (0,1.851441) (1000,66.714286) += (0,1.721505) -= (0,1.767304) (2000,79.928571) += (0,1.442120) -= (0,1.524129)};
+\addlegendentry{P4}
+\addplot+[color=c1,dashed,mark=square*,thick,mark size=1.7pt,error bars/.cd,y dir=both,y explicit] coordinates {(50,15.428571) += (0,1.385249) -= (0,1.290519) (100,22.285714) += (0,1.578844) -= (0,1.502903) (250,37.892857) += (0,1.812311) -= (0,1.779135) (500,54.000000) += (0,1.839319) -= (0,1.850279) (1000,68.285714) += (0,1.697647) -= (0,1.747753) (2000,79.750000) += (0,1.447272) -= (0,1.528791)};
+\addlegendentry{P8}
+\addplot+[color=c2,dotted,mark=triangle*,thick,mark size=1.7pt,error bars/.cd,y dir=both,y explicit] coordinates {(50,13.464286) += (0,1.314505) -= (0,1.214392) (100,22.392857) += (0,1.581326) -= (0,1.505679) (250,38.214286) += (0,1.814794) -= (0,1.782499) (500,53.678571) += (0,1.840674) -= (0,1.850754) (1000,66.678571) += (0,1.722021) -= (0,1.767723) (2000,79.071429) += (0,1.466440) -= (0,1.546100)};
+\addlegendentry{P16}
+\addplot+[color=c3,dashdotted,mark=diamond*,thick,mark size=1.7pt,error bars/.cd,y dir=both,y explicit] coordinates {(50,13.571429) += (0,1.318581) -= (0,1.218762) (100,23.000000) += (0,1.595120) -= (0,1.521136) (250,39.214286) += (0,1.821988) -= (0,1.792434) (500,52.785714) += (0,1.844035) -= (0,1.851669) (1000,68.678571) += (0,1.691333) -= (0,1.742515) (2000,79.714286) += (0,1.448297) -= (0,1.529718)};
+\addlegendentry{P32}
+\end{axis}
+\end{tikzpicture}
+\end{minipage}
+\par\vspace{.6cm}\noindent
+\clearpage\section{Choosing a window from these results}
+There is no single best duration demonstrated for real hardware. In the stationary simulation, using more coherent samples should generally improve performance. In measured data, longer averaging must be balanced against changes within the window.
+
+The tables below identify the \emph{shortest tested} window whose pointwise 95\% Wilson \emph{lower bound} for both-axis success is at least 95\%. This is stricter than merely observing 95\% success. A dash means no tested duration met that condition; it does not mean that a longer duration could never do so. Passing this simulation criterion is not hardware acceptance, nor is it a confidence guarantee after searching many candidates.
+
+The main CSV also retains detection, false alarms, joint success, error percentiles and undefined-axis counts. Check those measures and the direction-resolved results before selecting a candidate. Do not select a design solely from a small rounded difference in one aggregate percentage.
+\clearpage\subsection{Shortest tested qualifying window: 60 mm}
+Units: milliseconds. Criterion: lower 95\% bound on both-axis success $\ge95\%$. Main SNR only.
+\begin{center}
+\scriptsize
+\begin{tabular}{lrrrrrrr}
+\toprule
+Design & $N$ & P & $-25$ dB & $-20$ dB & $-15$ dB & $-10$ dB & 0 dB \\
+\midrule
+Aligned stack & 16 & 4 & -- & -- & 2000 & 500 & 50 \\
+Aligned stack & 16 & 8 & -- & -- & 2000 & 500 & 50 \\
+Aligned stack & 32 & 4 & -- & 2000 & 1000 & 250 & 50 \\
+Aligned stack & 32 & 8 & -- & -- & 1000 & 250 & 50 \\
+Aligned stack & 32 & 16 & -- & -- & 1000 & 250 & 50 \\
+Aligned stack & 64 & 4 & -- & 1000 & 500 & 100 & 50 \\
+Aligned stack & 64 & 8 & -- & 1000 & 500 & 100 & 50 \\
+Aligned stack & 64 & 16 & -- & 1000 & 500 & 250 & 50 \\
+Aligned stack & 64 & 32 & -- & 2000 & 500 & 100 & 50 \\
+Staggered stack & 16 & 4 & -- & -- & 2000 & 500 & 50 \\
+Staggered stack & 16 & 8 & -- & -- & 2000 & 500 & 50 \\
+Staggered stack & 32 & 4 & -- & 2000 & 1000 & 250 & 50 \\
+Staggered stack & 32 & 8 & -- & 2000 & 1000 & 250 & 50 \\
+Staggered stack & 32 & 16 & -- & 2000 & 1000 & 250 & 50 \\
+Staggered stack & 64 & 4 & -- & 1000 & 500 & 100 & 50 \\
+Staggered stack & 64 & 8 & -- & 1000 & 500 & 100 & 50 \\
+Staggered stack & 64 & 16 & -- & 2000 & 500 & 100 & 50 \\
+Staggered stack & 64 & 32 & -- & 2000 & 500 & 100 & 50 \\
+Single helix & 16 & 4 & -- & -- & 2000 & 500 & 50 \\
+Single helix & 16 & 8 & -- & -- & 2000 & 500 & 50 \\
+Single helix & 32 & 4 & -- & 2000 & 1000 & 250 & 50 \\
+Single helix & 32 & 8 & -- & 2000 & 1000 & 250 & 50 \\
+Single helix & 32 & 16 & -- & 2000 & 1000 & 250 & 50 \\
+Single helix & 64 & 4 & -- & 1000 & 500 & 250 & 50 \\
+Single helix & 64 & 8 & -- & 1000 & 500 & 100 & 50 \\
+Single helix & 64 & 16 & -- & 1000 & 500 & 100 & 50 \\
+Single helix & 64 & 32 & -- & 1000 & 500 & 100 & 50 \\
+Double helix & 16 & 4 & -- & -- & 2000 & 500 & 50 \\
+Double helix & 16 & 8 & -- & -- & 2000 & 500 & 50 \\
+Double helix & 32 & 4 & -- & 2000 & 1000 & 250 & 50 \\
+Double helix & 32 & 8 & -- & 2000 & 1000 & 250 & 50 \\
+Double helix & 32 & 16 & -- & 2000 & 1000 & 250 & 50 \\
+Double helix & 64 & 4 & -- & 1000 & 500 & 250 & 50 \\
+Double helix & 64 & 8 & -- & 1000 & 500 & 100 & 50 \\
+Double helix & 64 & 16 & -- & 1000 & 500 & 100 & 50 \\
+Double helix & 64 & 32 & -- & 1000 & 500 & 100 & 50 \\
+\bottomrule
+\end{tabular}
+\end{center}
+\clearpage\subsection{Shortest tested qualifying window: 100 mm}
+Units: milliseconds. Criterion: lower 95\% bound on both-axis success $\ge95\%$. Main SNR only.
+\begin{center}
+\scriptsize
+\begin{tabular}{lrrrrrrr}
+\toprule
+Design & $N$ & P & $-25$ dB & $-20$ dB & $-15$ dB & $-10$ dB & 0 dB \\
+\midrule
+Aligned stack & 16 & 4 & -- & -- & 2000 & 500 & 50 \\
+Aligned stack & 16 & 8 & -- & -- & 2000 & 500 & 50 \\
+Aligned stack & 32 & 4 & -- & 2000 & 1000 & 250 & 50 \\
+Aligned stack & 32 & 8 & -- & 2000 & 1000 & 250 & 50 \\
+Aligned stack & 32 & 16 & -- & 2000 & 1000 & 250 & 50 \\
+Aligned stack & 64 & 4 & -- & 1000 & 500 & 100 & 50 \\
+Aligned stack & 64 & 8 & -- & 1000 & 500 & 100 & 50 \\
+Aligned stack & 64 & 16 & -- & 1000 & 500 & 100 & 50 \\
+Aligned stack & 64 & 32 & -- & 1000 & 500 & 100 & 50 \\
+Staggered stack & 16 & 4 & -- & -- & 2000 & 500 & 50 \\
+Staggered stack & 16 & 8 & -- & -- & 2000 & 500 & 50 \\
+Staggered stack & 32 & 4 & -- & 2000 & 1000 & 250 & 50 \\
+Staggered stack & 32 & 8 & -- & 2000 & 1000 & 250 & 50 \\
+Staggered stack & 32 & 16 & -- & 2000 & 1000 & 250 & 50 \\
+Staggered stack & 64 & 4 & -- & 1000 & 500 & 100 & 50 \\
+Staggered stack & 64 & 8 & -- & 2000 & 500 & 100 & 50 \\
+Staggered stack & 64 & 16 & -- & 1000 & 500 & 100 & 50 \\
+Staggered stack & 64 & 32 & -- & 1000 & 500 & 100 & 50 \\
+Single helix & 16 & 4 & -- & -- & 2000 & 500 & 50 \\
+Single helix & 16 & 8 & -- & -- & 2000 & 500 & 50 \\
+Single helix & 32 & 4 & -- & 2000 & 1000 & 250 & 50 \\
+Single helix & 32 & 8 & -- & 2000 & 1000 & 250 & 50 \\
+Single helix & 32 & 16 & -- & 2000 & 1000 & 250 & 50 \\
+Single helix & 64 & 4 & -- & 1000 & 500 & 100 & 50 \\
+Single helix & 64 & 8 & -- & 1000 & 500 & 100 & 50 \\
+Single helix & 64 & 16 & -- & 1000 & 500 & 250 & 50 \\
+Single helix & 64 & 32 & -- & 1000 & 500 & 250 & 50 \\
+Double helix & 16 & 4 & -- & -- & 2000 & 500 & 50 \\
+Double helix & 16 & 8 & -- & -- & 2000 & 500 & 50 \\
+Double helix & 32 & 4 & -- & 2000 & 1000 & 250 & 50 \\
+Double helix & 32 & 8 & -- & 2000 & 1000 & 250 & 50 \\
+Double helix & 32 & 16 & -- & 2000 & 1000 & 250 & 50 \\
+Double helix & 64 & 4 & -- & 1000 & 500 & 100 & 50 \\
+Double helix & 64 & 8 & -- & 2000 & 500 & 250 & 50 \\
+Double helix & 64 & 16 & -- & 1000 & 500 & 100 & 50 \\
+Double helix & 64 & 32 & -- & 1000 & 500 & 100 & 50 \\
+\bottomrule
+\end{tabular}
+\end{center}
+\clearpage\subsection{Shortest tested qualifying window: 150 mm}
+Units: milliseconds. Criterion: lower 95\% bound on both-axis success $\ge95\%$. Main SNR only.
+\begin{center}
+\scriptsize
+\begin{tabular}{lrrrrrrr}
+\toprule
+Design & $N$ & P & $-25$ dB & $-20$ dB & $-15$ dB & $-10$ dB & 0 dB \\
+\midrule
+Aligned stack & 16 & 4 & -- & -- & 2000 & 500 & 50 \\
+Aligned stack & 16 & 8 & -- & -- & 2000 & 500 & 50 \\
+Aligned stack & 32 & 4 & -- & 2000 & 1000 & 250 & 50 \\
+Aligned stack & 32 & 8 & -- & 2000 & 1000 & 250 & 50 \\
+Aligned stack & 32 & 16 & -- & 2000 & 1000 & 250 & 50 \\
+Aligned stack & 64 & 4 & -- & 1000 & 500 & 100 & 50 \\
+Aligned stack & 64 & 8 & -- & 1000 & 500 & 100 & 50 \\
+Aligned stack & 64 & 16 & -- & 1000 & 500 & 100 & 50 \\
+Aligned stack & 64 & 32 & -- & 1000 & 500 & 100 & 50 \\
+Staggered stack & 16 & 4 & -- & -- & 2000 & 500 & 50 \\
+Staggered stack & 16 & 8 & -- & -- & 2000 & 500 & 50 \\
+Staggered stack & 32 & 4 & -- & 2000 & 1000 & 250 & 50 \\
+Staggered stack & 32 & 8 & -- & 2000 & 1000 & 250 & 50 \\
+Staggered stack & 32 & 16 & -- & 2000 & 1000 & 250 & 50 \\
+Staggered stack & 64 & 4 & -- & 1000 & 500 & 100 & 50 \\
+Staggered stack & 64 & 8 & -- & 1000 & 500 & 100 & 50 \\
+Staggered stack & 64 & 16 & -- & 1000 & 500 & 100 & 50 \\
+Staggered stack & 64 & 32 & -- & 1000 & 500 & 100 & 50 \\
+Single helix & 16 & 4 & -- & -- & 2000 & 500 & 50 \\
+Single helix & 16 & 8 & -- & -- & 2000 & 500 & 50 \\
+Single helix & 32 & 4 & -- & 2000 & 1000 & 250 & 50 \\
+Single helix & 32 & 8 & -- & -- & 1000 & 250 & 50 \\
+Single helix & 32 & 16 & -- & 2000 & 1000 & 250 & 50 \\
+Single helix & 64 & 4 & -- & 1000 & 500 & 100 & 50 \\
+Single helix & 64 & 8 & -- & 1000 & 500 & 100 & 50 \\
+Single helix & 64 & 16 & -- & 1000 & 500 & 100 & 50 \\
+Single helix & 64 & 32 & -- & 1000 & 500 & 100 & 50 \\
+Double helix & 16 & 4 & -- & -- & 2000 & 500 & 50 \\
+Double helix & 16 & 8 & -- & -- & 2000 & 500 & 50 \\
+Double helix & 32 & 4 & -- & 2000 & 1000 & 250 & 50 \\
+Double helix & 32 & 8 & -- & 2000 & 1000 & 250 & 50 \\
+Double helix & 32 & 16 & -- & 2000 & 1000 & 250 & 50 \\
+Double helix & 64 & 4 & -- & 1000 & 500 & 100 & 50 \\
+Double helix & 64 & 8 & -- & 1000 & 500 & 250 & 50 \\
+Double helix & 64 & 16 & -- & 1000 & 500 & 100 & 50 \\
+Double helix & 64 & 32 & -- & 1000 & 500 & 100 & 50 \\
+\bottomrule
+\end{tabular}
+\end{center}
+\clearpage\section{Software improvements: demonstrated versus untested}
+\textbf{Longer observation: tested here.} The new simulations quantify the benefit for a stable, known 1 kHz tone with ideal channels and independent noise. The ideal gain does not establish a field-optimal window.
+
+\textbf{Channel calibration: not tested here.} The current simulation already assumes matched sensors and timing. Calibration therefore cannot improve this ideal baseline by removing an error it does not contain. Real hardware could benefit substantially if sensitivity, phase, timing, position or membrane transfer differ between channels. The magnitude requires measured channel responses.
+
+\textbf{Alternative localization algorithms: not tested here.} MUSIC, covariance-based methods, maximum-likelihood refinements and measured-array-response processing are candidates for a future fair comparison. No percentage improvement or degree reduction is promised. A narrower spectral peak does not automatically imply more accurate estimates. Both simple and more sophisticated estimators face information limits; the MathWorks CRLB example compares beamscan and MUSIC against such a limit under its own assumptions.
+
+\textbf{Multiple frequencies: not tested here.} Real higher-frequency components can provide larger phase variation and additional information, if they originate from the same source and have sufficient SNR. A pure 1 kHz tone does not supply those components. Filtering or zero-padding does not manufacture extra physical bandwidth. Comparisons must keep total energy/noise definitions consistent to avoid crediting the same information twice.
+
+\subsection{Recommended next validation}
+Use a controlled submerged source, known sensor coordinates, synchronized channels and labelled target/background intervals. First measure the frequency and duration stability of the actual sound. Repeat the window comparison with the real housing, membranes and tank. Evaluate windows that contain motion or interruptions, not only steady successful segments. Calibrate channel responses and compare against an independent known source direction. Report detection and both-axis localization separately.
+
+\clearpage\section{Methods, assumptions and reproducibility}
+Propagation uses the existing homogeneous-water free-field point source with $1/r$ spreading and fractional delays via linear interpolation. The processing scan uses plane-wave steering. Source range is 1 m and the reference pressure is 1 Pa RMS at 1 m. The underwater pressure reference is $1\ \mu$Pa, but the source amplitude is hypothetical, not a calibrated underwater source level. Medium speed is nominal rather than measured tank temperature/salinity/pressure data.
+
+The sampling rate is 192 kHz. Extraction uses a rectangular, mean-removed, known-frequency $2/M$ peak-amplitude projection. There is no taper, overlap, blind frequency search, drift correction or tracking in this experiment. The direction grid is unchanged from the reference study. Azimuths are 37, 127, 217 and 307 degrees; elevations are $-75,-60,-30,0,30,60,75$ degrees. Zenith error equals the magnitude of elevation error under the $z=90^\circ-e$ convention.
+
+Input SNR is the nominal source-reference RMS versus full-band per-channel time-domain noise. It is not a narrowband sensor specification, measured ambient SNR, or source-to-array range limit. Main SNRs are $-25,-20,-15,-10,0,+10$ dB. Stress SNRs are $-35,-30$ dB. Every dataset uses explicit, disjoint seeds. Calibration samples are separate from evaluation H0 and H1 samples.
+
+The 4320 new conditions represent 20,736,000 projected calibration/evaluation observations. Including reused 50 ms rows, the duration tables describe 24,883,200 observations. Those are simulated draws, not 24 million physical recordings. Full checkpoints preserve per-trial statistics, direction estimates and power accounting; compact handoffs may omit checkpoints.
+
+Source/config snapshots, the reference MAT checksum, metadata and the prespecified manifest are retained. The existing density results and old source snapshots are immutable; new helper functions and seeds have their own snapshot. Reuse of existing 50 ms data is explicit in the CSV origin column. The duration implementation adds no new toolbox.
+
+Omitted effects include sensor self-noise spectra, electronic/PDM/quantization limitations, channel mismatch, measured membrane and enclosure response, attenuation, reflections, reverberation, casing, moving sources, frequency drift, multiple sources and intermittent sounds. The unidentified eight-channel hydrophone recording is not used to calibrate units, sample rate or geometry: those metadata remain unknown.
+Validation completed: all 125 MATLAB tests passed, including the new duration tests. Code Analyzer reported no findings in the four new MATLAB files. Output audits verified all 5184 unique conditions, 15552 unique dataset seeds, unchanged 50 ms summaries, probability bounds, geometry allocation and power reconciliation. Independent checkpoint checks recomputed both-axis and joint success from saved trials.
+\subsection{Companion files}
+The report source is standalone: tables and vector chart data are embedded. The main and stress numerical handoffs contain full-precision duration summaries, direction summaries for newly simulated windows, prespecified profiles, source snapshots, an audit record and implementation files. Earlier density handoffs retain the baseline direction results and full-frequency packing comparisons. The older 41-page water report covers packing 4/8 only; this report incorporates the later 16/32 and observation-time findings.
+
+\clearpage\section{References and parameter provenance}\label{sec:references}
+\begingroup\raggedright
+\begin{enumerate}[leftmargin=*]
+\item Team milestone report: \emph{Report 3 Milestone 4}, October 16, 2026, user-supplied Markdown. Source for proposed prototype dimensions, 64-channel concept and azimuth/zenith objectives. These are design requirements rather than measured acoustic performance.
+\item MathWorks, \emph{Signal Detection Using Multiple Samples}. Matched-filter/coherent integration gain under its stated Gaussian-noise assumptions. Accessed November 3, 2026.\newline
+\href{https://www.mathworks.com/help/phased/ug/signal-detection-using-multiple-samples.html}{Open the MathWorks documentation.}
+\item MathWorks, \emph{CRLB of Direction of Arrival Estimation}. Comparison of beamscan, MUSIC and a statistical lower bound; not a benchmark for this particular underwater geometry. Accessed November 3, 2026.\newline
+\href{https://www.mathworks.com/help/phased/ug/crlb-direction-of-arrival-estimation-example.html}{Open the MathWorks documentation.}
+\item MathWorks, \emph{Short-Time Fourier Transform}. Windowed analysis of signals that change over time. Accessed November 3, 2026.\newline
+\href{https://www.mathworks.com/help/signal/ref/stft.html}{Open the MathWorks documentation.}
+\item MathWorks, \emph{Array Signal Processing Using the Measured Array Manifold}. Candidate calibration/processing workflow; not implemented or validated in this study. Accessed November 3, 2026.\newline
+\href{https://www.mathworks.com/help/phased/ug/signal-processing-using-the-measured-array-manifold.html}{Open the MathWorks documentation.}
+\item Nominal water speed $1480$ m/s and all active spans/packing choices are explicitly configured assumptions. Actual temperature, salinity, pressure, channel timing and underwater transfer measurements are not available.
+\end{enumerate}\endgroup
+\appendix
+\clearpage\section{Complete geometry coverage at selected SNRs}
+Each table includes every compatible geometry at the stated height. Entries are observed percentages with \emph{both} axes within $15^\circ$, rounded to one decimal. The full CSV contains all six main SNRs, two stress SNRs, confidence limits and error metrics. These tables are not an assertion of hardware compliance. P means sensors/ring for stacks and angular samples/turn/per strand for helices.
+\clearpage\subsection{Main only: -25 dB, 60 mm}
+Both-axis success (\%); 1 kHz.
+\begin{center}
+\scriptsize
+\begin{tabular}{lrrrrrrrr}
+\toprule
+Design & $N$ & P & 50 ms & 100 ms & 250 ms & 500 ms & 1000 ms & 2000 ms \\
+\midrule
+Aligned stack & 16 & 4 & 11.0 & 16.3 & 30.8 & 47.0 & 61.7 & 76.2 \\
+Aligned stack & 16 & 8 & 11.2 & 18.7 & 34.5 & 48.0 & 62.4 & 74.8 \\
+Aligned stack & 32 & 4 & 14.7 & 25.1 & 45.5 & 60.8 & 76.0 & 86.4 \\
+Aligned stack & 32 & 8 & 16.3 & 26.0 & 46.5 & 63.3 & 75.0 & 84.8 \\
+Aligned stack & 32 & 16 & 18.6 & 30.0 & 49.0 & 62.9 & 77.1 & 85.3 \\
+Aligned stack & 64 & 4 & 24.8 & 39.3 & 60.2 & 76.1 & 85.7 & 93.0 \\
+Aligned stack & 64 & 8 & 24.6 & 39.1 & 61.1 & 76.4 & 86.1 & 92.4 \\
+Aligned stack & 64 & 16 & 27.9 & 40.4 & 64.4 & 76.0 & 85.9 & 93.0 \\
+Aligned stack & 64 & 32 & 30.5 & 44.1 & 63.7 & 76.1 & 86.6 & 93.0 \\
+Staggered stack & 16 & 4 & 10.0 & 17.1 & 31.9 & 45.4 & 62.7 & 75.7 \\
+Staggered stack & 16 & 8 & 12.9 & 20.1 & 32.7 & 47.5 & 62.8 & 75.1 \\
+Staggered stack & 32 & 4 & 15.2 & 26.3 & 45.4 & 62.1 & 74.7 & 84.5 \\
+Staggered stack & 32 & 8 & 16.7 & 26.5 & 45.3 & 61.4 & 75.4 & 85.0 \\
+Staggered stack & 32 & 16 & 19.8 & 31.0 & 48.6 & 63.6 & 76.2 & 86.5 \\
+Staggered stack & 64 & 4 & 23.6 & 38.5 & 62.0 & 75.2 & 86.6 & 92.4 \\
+Staggered stack & 64 & 8 & 25.5 & 37.8 & 61.0 & 75.9 & 86.4 & 93.9 \\
+Staggered stack & 64 & 16 & 27.7 & 40.2 & 61.8 & 75.9 & 86.7 & 92.2 \\
+Staggered stack & 64 & 32 & 31.1 & 42.2 & 62.7 & 75.4 & 84.8 & 92.8 \\
+Single helix & 16 & 4 & 9.8 & 15.6 & 28.6 & 44.7 & 60.2 & 75.3 \\
+Single helix & 16 & 8 & 9.3 & 14.6 & 28.4 & 44.6 & 61.9 & 75.6 \\
+Single helix & 32 & 4 & 14.1 & 23.6 & 43.8 & 61.6 & 75.6 & 85.5 \\
+Single helix & 32 & 8 & 13.7 & 23.4 & 43.7 & 58.3 & 74.8 & 85.0 \\
+Single helix & 32 & 16 & 15.0 & 23.3 & 43.6 & 60.0 & 74.0 & 85.7 \\
+Single helix & 64 & 4 & 22.6 & 36.8 & 60.8 & 75.0 & 87.1 & 93.4 \\
+Single helix & 64 & 8 & 23.2 & 39.4 & 62.0 & 74.7 & 86.0 & 93.1 \\
+Single helix & 64 & 16 & 22.9 & 37.9 & 59.6 & 74.9 & 87.1 & 92.5 \\
+Single helix & 64 & 32 & 24.1 & 37.4 & 60.8 & 73.9 & 84.4 & 93.2 \\
+Double helix & 16 & 4 & 10.4 & 15.9 & 27.3 & 43.4 & 63.6 & 74.9 \\
+Double helix & 16 & 8 & 10.2 & 15.1 & 26.7 & 46.1 & 61.5 & 75.5 \\
+Double helix & 32 & 4 & 14.5 & 25.2 & 45.9 & 62.3 & 75.8 & 86.0 \\
+Double helix & 32 & 8 & 13.5 & 23.5 & 43.5 & 62.2 & 75.2 & 85.5 \\
+Double helix & 32 & 16 & 14.5 & 25.6 & 45.5 & 61.3 & 74.0 & 85.8 \\
+Double helix & 64 & 4 & 22.8 & 37.2 & 62.8 & 76.7 & 85.9 & 92.6 \\
+Double helix & 64 & 8 & 24.2 & 38.5 & 60.5 & 74.9 & 84.9 & 92.1 \\
+Double helix & 64 & 16 & 22.0 & 38.8 & 61.3 & 76.1 & 85.2 & 92.9 \\
+Double helix & 64 & 32 & 24.2 & 37.2 & 61.2 & 76.2 & 86.3 & 92.8 \\
+\bottomrule
+\end{tabular}
+\end{center}
+\clearpage\subsection{Main only: -25 dB, 100 mm}
+Both-axis success (\%); 1 kHz.
+\begin{center}
+\scriptsize
+\begin{tabular}{lrrrrrrrr}
+\toprule
+Design & $N$ & P & 50 ms & 100 ms & 250 ms & 500 ms & 1000 ms & 2000 ms \\
+\midrule
+Aligned stack & 16 & 4 & 12.9 & 20.6 & 35.5 & 49.1 & 63.3 & 74.5 \\
+Aligned stack & 16 & 8 & 15.5 & 22.2 & 38.0 & 49.8 & 63.7 & 76.2 \\
+Aligned stack & 32 & 4 & 19.9 & 30.1 & 48.9 & 63.4 & 76.4 & 84.8 \\
+Aligned stack & 32 & 8 & 20.3 & 31.0 & 48.8 & 63.4 & 75.1 & 86.9 \\
+Aligned stack & 32 & 16 & 23.0 & 33.5 & 48.2 & 62.1 & 76.0 & 85.1 \\
+Aligned stack & 64 & 4 & 30.2 & 44.6 & 63.0 & 75.0 & 86.0 & 93.5 \\
+Aligned stack & 64 & 8 & 30.9 & 43.9 & 63.4 & 75.7 & 84.9 & 93.0 \\
+Aligned stack & 64 & 16 & 31.6 & 44.1 & 62.2 & 76.0 & 85.8 & 93.4 \\
+Aligned stack & 64 & 32 & 31.8 & 44.2 & 62.5 & 76.0 & 86.5 & 93.1 \\
+Staggered stack & 16 & 4 & 13.8 & 21.5 & 35.2 & 49.8 & 63.0 & 76.6 \\
+Staggered stack & 16 & 8 & 15.9 & 24.6 & 38.0 & 50.9 & 63.3 & 76.4 \\
+Staggered stack & 32 & 4 & 20.1 & 31.4 & 49.7 & 63.1 & 76.0 & 85.2 \\
+Staggered stack & 32 & 8 & 20.6 & 31.2 & 48.4 & 62.9 & 75.5 & 85.6 \\
+Staggered stack & 32 & 16 & 23.0 & 34.1 & 49.6 & 63.2 & 75.6 & 85.5 \\
+Staggered stack & 64 & 4 & 29.8 & 44.8 & 62.7 & 74.6 & 85.8 & 92.5 \\
+Staggered stack & 64 & 8 & 30.2 & 45.3 & 63.8 & 74.9 & 85.4 & 93.3 \\
+Staggered stack & 64 & 16 & 30.6 & 43.9 & 63.5 & 75.6 & 85.3 & 93.2 \\
+Staggered stack & 64 & 32 & 34.1 & 45.8 & 63.4 & 76.6 & 86.1 & 92.6 \\
+Single helix & 16 & 4 & 11.9 & 18.1 & 33.5 & 46.6 & 63.4 & 76.5 \\
+Single helix & 16 & 8 & 11.0 & 18.8 & 34.0 & 46.4 & 62.0 & 75.1 \\
+Single helix & 32 & 4 & 20.0 & 29.8 & 48.5 & 63.0 & 76.3 & 85.1 \\
+Single helix & 32 & 8 & 20.3 & 28.3 & 47.6 & 62.8 & 75.0 & 85.0 \\
+Single helix & 32 & 16 & 17.3 & 28.3 & 47.9 & 62.5 & 75.1 & 85.4 \\
+Single helix & 64 & 4 & 28.7 & 43.1 & 62.5 & 75.6 & 86.1 & 93.6 \\
+Single helix & 64 & 8 & 29.5 & 44.2 & 63.1 & 75.6 & 85.8 & 93.1 \\
+Single helix & 64 & 16 & 30.6 & 43.3 & 62.9 & 74.2 & 85.3 & 93.2 \\
+Single helix & 64 & 32 & 26.7 & 42.6 & 62.3 & 74.5 & 85.5 & 91.8 \\
+Double helix & 16 & 4 & 12.9 & 19.4 & 34.4 & 48.9 & 62.8 & 74.9 \\
+Double helix & 16 & 8 & 12.6 & 19.3 & 35.7 & 50.7 & 62.3 & 75.9 \\
+Double helix & 32 & 4 & 19.3 & 30.1 & 48.8 & 62.2 & 77.5 & 86.5 \\
+Double helix & 32 & 8 & 18.1 & 29.2 & 48.4 & 63.1 & 76.3 & 86.1 \\
+Double helix & 32 & 16 & 19.0 & 28.6 & 46.3 & 63.1 & 75.4 & 85.7 \\
+Double helix & 64 & 4 & 29.1 & 44.4 & 62.6 & 76.7 & 85.3 & 92.8 \\
+Double helix & 64 & 8 & 29.2 & 44.3 & 62.1 & 75.6 & 85.6 & 93.1 \\
+Double helix & 64 & 16 & 29.9 & 42.8 & 61.6 & 76.1 & 84.8 & 92.1 \\
+Double helix & 64 & 32 & 29.5 & 42.9 & 62.6 & 75.8 & 86.1 & 92.8 \\
+\bottomrule
+\end{tabular}
+\end{center}
+\clearpage\subsection{Main only: -25 dB, 150 mm}
+Both-axis success (\%); 1 kHz.
+\begin{center}
+\scriptsize
+\begin{tabular}{lrrrrrrrr}
+\toprule
+Design & $N$ & P & 50 ms & 100 ms & 250 ms & 500 ms & 1000 ms & 2000 ms \\
+\midrule
+Aligned stack & 16 & 4 & 15.4 & 24.3 & 38.0 & 51.0 & 63.6 & 75.7 \\
+Aligned stack & 16 & 8 & 17.8 & 25.5 & 37.8 & 49.0 & 63.7 & 76.8 \\
+Aligned stack & 32 & 4 & 23.8 & 32.0 & 49.4 & 62.2 & 76.9 & 84.8 \\
+Aligned stack & 32 & 8 & 24.3 & 33.4 & 51.3 & 64.8 & 76.5 & 85.7 \\
+Aligned stack & 32 & 16 & 25.5 & 33.1 & 49.6 & 64.9 & 76.2 & 86.5 \\
+Aligned stack & 64 & 4 & 32.6 & 44.4 & 64.2 & 74.7 & 85.8 & 93.1 \\
+Aligned stack & 64 & 8 & 33.0 & 44.8 & 62.9 & 76.5 & 85.4 & 92.1 \\
+Aligned stack & 64 & 16 & 34.2 & 45.8 & 62.3 & 75.6 & 85.9 & 92.6 \\
+Aligned stack & 64 & 32 & 33.0 & 45.7 & 64.6 & 75.9 & 86.2 & 93.3 \\
+Staggered stack & 16 & 4 & 15.1 & 22.6 & 36.6 & 48.7 & 63.1 & 76.8 \\
+Staggered stack & 16 & 8 & 18.8 & 25.3 & 38.1 & 50.0 & 64.1 & 75.3 \\
+Staggered stack & 32 & 4 & 22.6 & 33.1 & 48.7 & 63.1 & 75.6 & 86.0 \\
+Staggered stack & 32 & 8 & 22.2 & 35.4 & 50.9 & 64.2 & 76.6 & 86.1 \\
+Staggered stack & 32 & 16 & 23.7 & 35.0 & 50.5 & 64.7 & 76.6 & 86.3 \\
+Staggered stack & 64 & 4 & 31.9 & 45.6 & 63.3 & 75.9 & 85.5 & 92.6 \\
+Staggered stack & 64 & 8 & 32.5 & 45.0 & 62.1 & 75.6 & 85.8 & 93.2 \\
+Staggered stack & 64 & 16 & 32.9 & 46.0 & 64.2 & 77.6 & 85.7 & 93.5 \\
+Staggered stack & 64 & 32 & 33.9 & 46.4 & 65.1 & 74.3 & 85.6 & 93.9 \\
+Single helix & 16 & 4 & 14.9 & 22.5 & 37.8 & 49.5 & 62.4 & 75.6 \\
+Single helix & 16 & 8 & 14.3 & 23.1 & 35.8 & 47.9 & 61.0 & 74.5 \\
+Single helix & 32 & 4 & 23.8 & 32.7 & 48.9 & 63.9 & 75.8 & 85.6 \\
+Single helix & 32 & 8 & 23.2 & 33.5 & 50.2 & 62.6 & 76.0 & 86.8 \\
+Single helix & 32 & 16 & 22.4 & 30.4 & 48.1 & 61.5 & 74.8 & 85.2 \\
+Single helix & 64 & 4 & 33.1 & 46.2 & 62.2 & 75.4 & 85.2 & 92.8 \\
+Single helix & 64 & 8 & 32.5 & 43.6 & 62.7 & 76.2 & 86.8 & 92.5 \\
+Single helix & 64 & 16 & 32.8 & 45.9 & 62.8 & 75.4 & 85.0 & 92.8 \\
+Single helix & 64 & 32 & 31.5 & 44.4 & 62.3 & 74.6 & 84.9 & 92.8 \\
+Double helix & 16 & 4 & 14.8 & 22.5 & 37.1 & 49.9 & 63.1 & 77.4 \\
+Double helix & 16 & 8 & 15.3 & 23.7 & 36.9 & 50.1 & 62.6 & 76.2 \\
+Double helix & 32 & 4 & 22.8 & 31.7 & 49.8 & 63.3 & 76.7 & 84.5 \\
+Double helix & 32 & 8 & 22.8 & 32.6 & 48.7 & 62.7 & 77.2 & 85.4 \\
+Double helix & 32 & 16 & 22.1 & 33.4 & 48.3 & 62.2 & 75.3 & 85.3 \\
+Double helix & 64 & 4 & 32.2 & 46.0 & 63.0 & 75.1 & 85.1 & 93.4 \\
+Double helix & 64 & 8 & 32.0 & 45.2 & 62.6 & 76.3 & 86.5 & 92.5 \\
+Double helix & 64 & 16 & 31.7 & 43.7 & 64.0 & 75.2 & 86.0 & 93.4 \\
+Double helix & 64 & 32 & 33.6 & 45.6 & 62.5 & 75.4 & 86.0 & 92.9 \\
+\bottomrule
+\end{tabular}
+\end{center}
+\clearpage\subsection{Main only: -15 dB, 60 mm}
+Both-axis success (\%); 1 kHz.
+\begin{center}
+\scriptsize
+\begin{tabular}{lrrrrrrrr}
+\toprule
+Design & $N$ & P & 50 ms & 100 ms & 250 ms & 500 ms & 1000 ms & 2000 ms \\
+\midrule
+Aligned stack & 16 & 4 & 45.5 & 63.4 & 78.2 & 88.5 & 94.7 & 98.0 \\
+Aligned stack & 16 & 8 & 48.0 & 61.4 & 79.1 & 88.2 & 94.9 & 98.2 \\
+Aligned stack & 32 & 4 & 62.5 & 76.5 & 87.8 & 94.1 & 98.4 & 99.8 \\
+Aligned stack & 32 & 8 & 63.0 & 75.9 & 88.2 & 94.6 & 98.2 & 99.8 \\
+Aligned stack & 32 & 16 & 63.5 & 75.9 & 88.2 & 94.2 & 98.9 & 99.9 \\
+Aligned stack & 64 & 4 & 76.3 & 85.5 & 94.8 & 98.2 & 99.8 & 100.0 \\
+Aligned stack & 64 & 8 & 75.8 & 85.9 & 94.6 & 98.3 & 99.8 & 100.0 \\
+Aligned stack & 64 & 16 & 76.2 & 84.8 & 94.2 & 98.3 & 99.9 & 100.0 \\
+Aligned stack & 64 & 32 & 76.5 & 85.3 & 94.5 & 98.6 & 99.8 & 100.0 \\
+Staggered stack & 16 & 4 & 46.4 & 61.5 & 79.7 & 87.5 & 94.9 & 98.3 \\
+Staggered stack & 16 & 8 & 47.8 & 62.4 & 78.9 & 88.4 & 94.3 & 98.4 \\
+Staggered stack & 32 & 4 & 61.4 & 75.4 & 87.8 & 94.5 & 98.9 & 99.8 \\
+Staggered stack & 32 & 8 & 62.3 & 74.8 & 88.1 & 95.4 & 98.4 & 99.8 \\
+Staggered stack & 32 & 16 & 63.3 & 75.4 & 87.1 & 94.3 & 98.3 & 99.9 \\
+Staggered stack & 64 & 4 & 74.8 & 85.4 & 94.6 & 98.4 & 99.8 & 100.0 \\
+Staggered stack & 64 & 8 & 75.5 & 86.3 & 94.1 & 98.8 & 99.6 & 100.0 \\
+Staggered stack & 64 & 16 & 75.2 & 85.1 & 95.0 & 98.4 & 99.9 & 100.0 \\
+Staggered stack & 64 & 32 & 76.3 & 86.5 & 95.5 & 98.7 & 99.9 & 100.0 \\
+Single helix & 16 & 4 & 43.4 & 60.7 & 79.5 & 89.6 & 94.4 & 98.3 \\
+Single helix & 16 & 8 & 42.4 & 59.2 & 79.7 & 88.4 & 93.8 & 98.0 \\
+Single helix & 32 & 4 & 60.9 & 76.3 & 87.6 & 94.1 & 98.2 & 99.9 \\
+Single helix & 32 & 8 & 61.7 & 75.1 & 89.6 & 94.3 & 98.2 & 99.8 \\
+Single helix & 32 & 16 & 60.5 & 74.8 & 88.6 & 95.0 & 98.0 & 99.8 \\
+Single helix & 64 & 4 & 74.7 & 85.0 & 95.1 & 98.3 & 99.9 & 100.0 \\
+Single helix & 64 & 8 & 74.6 & 84.9 & 94.2 & 98.2 & 99.9 & 100.0 \\
+Single helix & 64 & 16 & 75.4 & 84.8 & 94.3 & 98.4 & 99.8 & 100.0 \\
+Single helix & 64 & 32 & 75.6 & 85.5 & 94.4 & 98.5 & 99.6 & 100.0 \\
+Double helix & 16 & 4 & 46.0 & 63.0 & 78.9 & 88.8 & 94.4 & 98.4 \\
+Double helix & 16 & 8 & 46.6 & 62.0 & 80.1 & 88.2 & 94.7 & 98.6 \\
+Double helix & 32 & 4 & 62.1 & 76.5 & 87.6 & 94.7 & 98.4 & 99.6 \\
+Double helix & 32 & 8 & 60.9 & 75.8 & 89.1 & 94.6 & 98.4 & 99.7 \\
+Double helix & 32 & 16 & 61.7 & 76.1 & 87.5 & 94.7 & 98.4 & 99.7 \\
+Double helix & 64 & 4 & 75.4 & 85.5 & 94.9 & 98.1 & 99.7 & 100.0 \\
+Double helix & 64 & 8 & 77.0 & 85.8 & 94.8 & 98.2 & 99.7 & 100.0 \\
+Double helix & 64 & 16 & 74.8 & 85.5 & 94.9 & 98.6 & 99.8 & 100.0 \\
+Double helix & 64 & 32 & 75.8 & 85.6 & 95.0 & 98.8 & 99.9 & 100.0 \\
+\bottomrule
+\end{tabular}
+\end{center}
+\clearpage\subsection{Main only: -15 dB, 100 mm}
+Both-axis success (\%); 1 kHz.
+\begin{center}
+\scriptsize
+\begin{tabular}{lrrrrrrrr}
+\toprule
+Design & $N$ & P & 50 ms & 100 ms & 250 ms & 500 ms & 1000 ms & 2000 ms \\
+\midrule
+Aligned stack & 16 & 4 & 47.7 & 63.5 & 79.3 & 88.2 & 94.5 & 98.3 \\
+Aligned stack & 16 & 8 & 49.4 & 62.8 & 80.0 & 89.0 & 95.0 & 98.3 \\
+Aligned stack & 32 & 4 & 64.8 & 75.7 & 88.4 & 94.4 & 98.5 & 99.9 \\
+Aligned stack & 32 & 8 & 62.6 & 75.2 & 88.3 & 94.3 & 98.5 & 99.8 \\
+Aligned stack & 32 & 16 & 64.5 & 76.8 & 87.9 & 94.2 & 98.5 & 99.7 \\
+Aligned stack & 64 & 4 & 74.7 & 85.9 & 95.3 & 98.2 & 99.9 & 100.0 \\
+Aligned stack & 64 & 8 & 77.5 & 85.0 & 95.5 & 98.4 & 99.8 & 100.0 \\
+Aligned stack & 64 & 16 & 75.1 & 86.5 & 94.4 & 98.8 & 99.8 & 100.0 \\
+Aligned stack & 64 & 32 & 77.2 & 85.4 & 94.1 & 98.4 & 99.9 & 100.0 \\
+Staggered stack & 16 & 4 & 48.7 & 63.1 & 79.0 & 88.1 & 94.7 & 98.0 \\
+Staggered stack & 16 & 8 & 51.7 & 62.5 & 78.9 & 88.4 & 94.9 & 98.5 \\
+Staggered stack & 32 & 4 & 62.1 & 75.6 & 88.2 & 94.5 & 98.4 & 99.7 \\
+Staggered stack & 32 & 8 & 64.7 & 74.9 & 88.2 & 94.3 & 98.8 & 99.8 \\
+Staggered stack & 32 & 16 & 62.8 & 75.8 & 88.3 & 95.3 & 98.6 & 99.9 \\
+Staggered stack & 64 & 4 & 75.8 & 86.4 & 95.0 & 98.8 & 99.8 & 100.0 \\
+Staggered stack & 64 & 8 & 75.5 & 85.3 & 94.2 & 98.4 & 99.8 & 100.0 \\
+Staggered stack & 64 & 16 & 75.4 & 85.4 & 94.6 & 98.5 & 99.8 & 100.0 \\
+Staggered stack & 64 & 32 & 76.2 & 85.5 & 95.2 & 98.4 & 100.0 & 100.0 \\
+Single helix & 16 & 4 & 46.5 & 62.6 & 78.5 & 88.9 & 95.1 & 98.4 \\
+Single helix & 16 & 8 & 47.6 & 61.4 & 78.6 & 87.6 & 94.8 & 98.2 \\
+Single helix & 32 & 4 & 62.3 & 75.2 & 88.1 & 94.5 & 98.9 & 99.8 \\
+Single helix & 32 & 8 & 63.9 & 75.8 & 88.8 & 94.8 & 98.7 & 99.9 \\
+Single helix & 32 & 16 & 60.8 & 74.9 & 88.1 & 93.9 & 98.4 & 99.8 \\
+Single helix & 64 & 4 & 75.3 & 85.3 & 94.6 & 98.3 & 99.8 & 100.0 \\
+Single helix & 64 & 8 & 75.6 & 85.4 & 94.5 & 98.4 & 99.9 & 99.9 \\
+Single helix & 64 & 16 & 76.1 & 85.2 & 94.1 & 98.4 & 99.6 & 100.0 \\
+Single helix & 64 & 32 & 74.2 & 84.2 & 94.7 & 98.3 & 99.7 & 100.0 \\
+Double helix & 16 & 4 & 49.0 & 62.4 & 79.4 & 88.4 & 95.2 & 98.2 \\
+Double helix & 16 & 8 & 48.3 & 61.9 & 78.4 & 88.6 & 94.8 & 98.4 \\
+Double helix & 32 & 4 & 64.0 & 75.8 & 88.2 & 94.4 & 98.4 & 99.9 \\
+Double helix & 32 & 8 & 62.5 & 75.8 & 88.7 & 93.9 & 98.1 & 99.9 \\
+Double helix & 32 & 16 & 64.0 & 75.6 & 87.4 & 94.3 & 98.4 & 99.9 \\
+Double helix & 64 & 4 & 76.0 & 85.2 & 94.6 & 98.5 & 99.8 & 100.0 \\
+Double helix & 64 & 8 & 76.2 & 85.8 & 94.3 & 98.2 & 99.8 & 100.0 \\
+Double helix & 64 & 16 & 73.9 & 86.0 & 94.6 & 98.4 & 99.8 & 100.0 \\
+Double helix & 64 & 32 & 75.1 & 86.1 & 94.5 & 98.3 & 99.7 & 100.0 \\
+\bottomrule
+\end{tabular}
+\end{center}
+\clearpage\subsection{Main only: -15 dB, 150 mm}
+Both-axis success (\%); 1 kHz.
+\begin{center}
+\scriptsize
+\begin{tabular}{lrrrrrrrr}
+\toprule
+Design & $N$ & P & 50 ms & 100 ms & 250 ms & 500 ms & 1000 ms & 2000 ms \\
+\midrule
+Aligned stack & 16 & 4 & 50.4 & 62.1 & 78.8 & 87.8 & 94.5 & 98.5 \\
+Aligned stack & 16 & 8 & 49.8 & 62.9 & 80.1 & 89.2 & 94.7 & 98.7 \\
+Aligned stack & 32 & 4 & 64.3 & 74.5 & 87.6 & 95.1 & 98.0 & 99.9 \\
+Aligned stack & 32 & 8 & 61.7 & 77.4 & 88.6 & 94.6 & 98.5 & 99.8 \\
+Aligned stack & 32 & 16 & 62.4 & 76.2 & 88.8 & 95.3 & 98.3 & 100.0 \\
+Aligned stack & 64 & 4 & 76.9 & 86.4 & 94.6 & 98.4 & 99.9 & 100.0 \\
+Aligned stack & 64 & 8 & 76.1 & 84.5 & 94.6 & 98.3 & 99.9 & 100.0 \\
+Aligned stack & 64 & 16 & 76.0 & 85.8 & 95.3 & 98.4 & 100.0 & 100.0 \\
+Aligned stack & 64 & 32 & 75.8 & 85.6 & 95.0 & 98.6 & 99.8 & 100.0 \\
+Staggered stack & 16 & 4 & 50.5 & 61.5 & 79.5 & 88.5 & 95.3 & 98.8 \\
+Staggered stack & 16 & 8 & 50.0 & 63.8 & 79.1 & 90.2 & 94.6 & 98.5 \\
+Staggered stack & 32 & 4 & 63.7 & 76.0 & 88.2 & 94.9 & 98.5 & 99.9 \\
+Staggered stack & 32 & 8 & 63.8 & 76.0 & 88.9 & 94.0 & 98.3 & 99.8 \\
+Staggered stack & 32 & 16 & 63.0 & 78.1 & 88.7 & 95.4 & 98.2 & 99.9 \\
+Staggered stack & 64 & 4 & 75.1 & 85.8 & 95.0 & 98.4 & 99.8 & 100.0 \\
+Staggered stack & 64 & 8 & 75.4 & 84.5 & 94.4 & 98.2 & 99.9 & 100.0 \\
+Staggered stack & 64 & 16 & 75.2 & 85.0 & 94.2 & 98.8 & 99.9 & 100.0 \\
+Staggered stack & 64 & 32 & 76.6 & 85.2 & 95.0 & 98.4 & 99.8 & 100.0 \\
+Single helix & 16 & 4 & 49.4 & 61.0 & 80.1 & 88.1 & 93.9 & 98.4 \\
+Single helix & 16 & 8 & 48.0 & 61.4 & 77.8 & 88.2 & 94.0 & 98.0 \\
+Single helix & 32 & 4 & 62.8 & 76.0 & 88.1 & 95.6 & 98.4 & 99.9 \\
+Single helix & 32 & 8 & 63.9 & 76.3 & 89.5 & 94.9 & 98.4 & 99.8 \\
+Single helix & 32 & 16 & 62.0 & 74.6 & 87.6 & 94.6 & 98.9 & 99.9 \\
+Single helix & 64 & 4 & 74.5 & 86.2 & 94.9 & 98.2 & 99.8 & 100.0 \\
+Single helix & 64 & 8 & 75.4 & 86.9 & 94.9 & 98.5 & 99.8 & 100.0 \\
+Single helix & 64 & 16 & 75.2 & 84.8 & 94.7 & 98.4 & 99.8 & 100.0 \\
+Single helix & 64 & 32 & 75.5 & 84.2 & 94.0 & 98.1 & 99.8 & 100.0 \\
+Double helix & 16 & 4 & 49.9 & 64.6 & 79.6 & 88.4 & 94.9 & 98.6 \\
+Double helix & 16 & 8 & 49.1 & 63.5 & 78.8 & 88.1 & 94.9 & 98.1 \\
+Double helix & 32 & 4 & 63.5 & 76.1 & 88.1 & 94.3 & 98.1 & 99.8 \\
+Double helix & 32 & 8 & 63.9 & 75.8 & 88.5 & 94.1 & 98.2 & 99.8 \\
+Double helix & 32 & 16 & 64.2 & 76.3 & 88.9 & 94.5 & 98.5 & 99.9 \\
+Double helix & 64 & 4 & 76.1 & 86.6 & 94.6 & 98.5 & 99.9 & 100.0 \\
+Double helix & 64 & 8 & 74.9 & 85.9 & 94.9 & 98.1 & 99.7 & 100.0 \\
+Double helix & 64 & 16 & 76.4 & 85.4 & 94.6 & 97.9 & 99.9 & 100.0 \\
+Double helix & 64 & 32 & 75.8 & 85.9 & 94.4 & 97.9 & 99.9 & 100.0 \\
+\bottomrule
+\end{tabular}
+\end{center}
+\clearpage\subsection{Stress only: -35 dB, 60 mm}
+Both-axis success (\%); 1 kHz.
+\begin{center}
+\scriptsize
+\begin{tabular}{lrrrrrrrr}
+\toprule
+Design & $N$ & P & 50 ms & 100 ms & 250 ms & 500 ms & 1000 ms & 2000 ms \\
+\midrule
+Aligned stack & 16 & 4 & 2.8 & 4.6 & 6.6 & 9.5 & 15.7 & 27.4 \\
+Aligned stack & 16 & 8 & 3.3 & 4.5 & 7.9 & 11.3 & 19.6 & 29.5 \\
+Aligned stack & 32 & 4 & 3.9 & 5.4 & 9.6 & 16.0 & 24.9 & 39.1 \\
+Aligned stack & 32 & 8 & 4.2 & 5.8 & 10.0 & 15.9 & 26.8 & 41.9 \\
+Aligned stack & 32 & 16 & 5.0 & 7.8 & 11.9 & 18.2 & 30.3 & 44.1 \\
+Aligned stack & 64 & 4 & 5.6 & 8.5 & 13.6 & 24.4 & 38.8 & 56.0 \\
+Aligned stack & 64 & 8 & 5.1 & 9.0 & 14.3 & 25.7 & 40.1 & 59.2 \\
+Aligned stack & 64 & 16 & 5.9 & 8.9 & 15.8 & 28.5 & 41.2 & 58.1 \\
+Aligned stack & 64 & 32 & 6.6 & 10.6 & 18.7 & 29.1 & 43.0 & 58.5 \\
+Staggered stack & 16 & 4 & 3.6 & 4.8 & 7.0 & 9.7 & 16.6 & 27.3 \\
+Staggered stack & 16 & 8 & 3.3 & 4.9 & 7.0 & 11.6 & 18.8 & 30.2 \\
+Staggered stack & 32 & 4 & 4.2 & 5.6 & 9.8 & 15.9 & 25.0 & 40.2 \\
+Staggered stack & 32 & 8 & 4.5 & 6.5 & 11.2 & 16.6 & 27.1 & 40.7 \\
+Staggered stack & 32 & 16 & 4.2 & 6.7 & 12.1 & 18.8 & 28.9 & 43.2 \\
+Staggered stack & 64 & 4 & 5.4 & 8.1 & 13.6 & 24.5 & 39.1 & 58.0 \\
+Staggered stack & 64 & 8 & 5.5 & 8.3 & 17.1 & 25.0 & 39.1 & 55.5 \\
+Staggered stack & 64 & 16 & 6.2 & 8.5 & 16.3 & 26.6 & 40.3 & 56.5 \\
+Staggered stack & 64 & 32 & 6.9 & 10.5 & 18.5 & 28.4 & 42.7 & 59.1 \\
+Single helix & 16 & 4 & 2.6 & 3.9 & 6.5 & 10.1 & 16.0 & 24.3 \\
+Single helix & 16 & 8 & 2.9 & 3.9 & 6.6 & 7.8 & 14.6 & 22.1 \\
+Single helix & 32 & 4 & 4.2 & 5.5 & 9.0 & 15.2 & 24.0 & 38.8 \\
+Single helix & 32 & 8 & 3.9 & 5.5 & 9.6 & 15.2 & 23.2 & 38.8 \\
+Single helix & 32 & 16 & 3.6 & 5.3 & 9.1 & 15.5 & 24.7 & 36.2 \\
+Single helix & 64 & 4 & 6.0 & 6.8 & 14.3 & 24.2 & 38.6 & 55.5 \\
+Single helix & 64 & 8 & 5.1 & 8.5 & 13.4 & 24.8 & 39.0 & 56.6 \\
+Single helix & 64 & 16 & 5.1 & 7.2 & 15.9 & 23.8 & 38.3 & 53.9 \\
+Single helix & 64 & 32 & 5.4 & 7.6 & 14.3 & 22.5 & 37.2 & 52.9 \\
+Double helix & 16 & 4 & 3.4 & 4.1 & 6.3 & 9.6 & 15.2 & 25.3 \\
+Double helix & 16 & 8 & 2.6 & 3.8 & 6.8 & 9.6 & 15.2 & 24.6 \\
+Double helix & 32 & 4 & 3.9 & 5.0 & 9.0 & 15.2 & 25.1 & 39.3 \\
+Double helix & 32 & 8 & 4.0 & 5.1 & 8.7 & 15.5 & 25.0 & 37.1 \\
+Double helix & 32 & 16 & 4.2 & 4.6 & 9.2 & 14.5 & 24.4 & 37.8 \\
+Double helix & 64 & 4 & 5.7 & 8.5 & 15.1 & 24.3 & 38.6 & 54.6 \\
+Double helix & 64 & 8 & 5.6 & 7.6 & 14.7 & 23.9 & 38.5 & 55.2 \\
+Double helix & 64 & 16 & 4.8 & 7.1 & 14.0 & 24.6 & 38.2 & 57.3 \\
+Double helix & 64 & 32 & 4.7 & 7.9 & 14.1 & 24.8 & 36.4 & 54.7 \\
+\bottomrule
+\end{tabular}
+\end{center}
+\clearpage\subsection{Stress only: -35 dB, 100 mm}
+Both-axis success (\%); 1 kHz.
+\begin{center}
+\scriptsize
+\begin{tabular}{lrrrrrrrr}
+\toprule
+Design & $N$ & P & 50 ms & 100 ms & 250 ms & 500 ms & 1000 ms & 2000 ms \\
+\midrule
+Aligned stack & 16 & 4 & 3.9 & 5.4 & 8.0 & 14.0 & 20.4 & 32.1 \\
+Aligned stack & 16 & 8 & 5.4 & 6.6 & 9.1 & 15.1 & 22.6 & 32.8 \\
+Aligned stack & 32 & 4 & 5.8 & 6.6 & 12.9 & 19.6 & 30.8 & 43.9 \\
+Aligned stack & 32 & 8 & 5.4 & 7.4 & 13.4 & 21.3 & 31.6 & 44.8 \\
+Aligned stack & 32 & 16 & 6.2 & 9.9 & 14.6 & 22.3 & 33.8 & 45.7 \\
+Aligned stack & 64 & 4 & 7.6 & 10.9 & 19.4 & 30.5 & 43.7 & 59.3 \\
+Aligned stack & 64 & 8 & 8.3 & 11.5 & 19.5 & 30.2 & 43.6 & 57.4 \\
+Aligned stack & 64 & 16 & 7.9 & 11.7 & 20.7 & 30.7 & 43.1 & 56.8 \\
+Aligned stack & 64 & 32 & 8.9 & 12.8 & 22.9 & 33.4 & 45.8 & 59.0 \\
+Staggered stack & 16 & 4 & 3.4 & 5.6 & 9.0 & 13.5 & 20.3 & 31.2 \\
+Staggered stack & 16 & 8 & 4.8 & 6.3 & 9.4 & 14.8 & 24.0 & 32.6 \\
+Staggered stack & 32 & 4 & 4.2 & 7.0 & 11.7 & 20.2 & 31.1 & 44.3 \\
+Staggered stack & 32 & 8 & 5.0 & 7.7 & 13.8 & 20.5 & 31.2 & 45.8 \\
+Staggered stack & 32 & 16 & 6.3 & 8.4 & 15.6 & 23.3 & 33.6 & 46.1 \\
+Staggered stack & 64 & 4 & 7.6 & 10.5 & 19.5 & 30.4 & 43.3 & 58.2 \\
+Staggered stack & 64 & 8 & 7.3 & 10.7 & 20.0 & 29.0 & 43.6 & 58.0 \\
+Staggered stack & 64 & 16 & 8.1 & 11.5 & 22.0 & 30.0 & 44.0 & 58.2 \\
+Staggered stack & 64 & 32 & 9.6 & 13.5 & 22.9 & 33.7 & 45.5 & 59.6 \\
+Single helix & 16 & 4 & 3.4 & 4.7 & 7.3 & 11.4 & 18.5 & 28.1 \\
+Single helix & 16 & 8 & 4.0 & 4.6 & 8.0 & 11.3 & 19.1 & 31.7 \\
+Single helix & 32 & 4 & 5.0 & 7.2 & 11.6 & 18.2 & 29.7 & 43.1 \\
+Single helix & 32 & 8 & 4.6 & 6.6 & 11.8 & 17.8 & 27.6 & 42.2 \\
+Single helix & 32 & 16 & 4.9 & 6.3 & 11.4 & 18.8 & 27.1 & 42.5 \\
+Single helix & 64 & 4 & 6.0 & 9.2 & 18.0 & 28.3 & 43.9 & 58.4 \\
+Single helix & 64 & 8 & 7.1 & 9.9 & 18.6 & 29.5 & 43.8 & 59.0 \\
+Single helix & 64 & 16 & 6.9 & 10.3 & 19.2 & 29.8 & 42.6 & 57.4 \\
+Single helix & 64 & 32 & 7.0 & 10.5 & 18.9 & 27.9 & 42.2 & 57.3 \\
+Double helix & 16 & 4 & 3.6 & 4.9 & 8.3 & 12.3 & 20.4 & 29.3 \\
+Double helix & 16 & 8 & 3.7 & 4.5 & 7.5 & 11.8 & 20.3 & 30.2 \\
+Double helix & 32 & 4 & 5.5 & 7.2 & 11.9 & 17.7 & 30.1 & 44.1 \\
+Double helix & 32 & 8 & 4.4 & 6.7 & 11.9 & 18.3 & 29.5 & 43.6 \\
+Double helix & 32 & 16 & 5.0 & 7.2 & 10.7 & 18.4 & 30.0 & 43.5 \\
+Double helix & 64 & 4 & 5.8 & 9.0 & 19.2 & 29.5 & 43.6 & 58.1 \\
+Double helix & 64 & 8 & 6.3 & 10.6 & 18.3 & 29.6 & 42.9 & 59.4 \\
+Double helix & 64 & 16 & 6.9 & 9.8 & 18.8 & 29.2 & 43.3 & 58.1 \\
+Double helix & 64 & 32 & 6.2 & 9.9 & 18.7 & 30.0 & 44.8 & 59.2 \\
+\bottomrule
+\end{tabular}
+\end{center}
+\clearpage\subsection{Stress only: -35 dB, 150 mm}
+Both-axis success (\%); 1 kHz.
+\begin{center}
+\scriptsize
+\begin{tabular}{lrrrrrrrr}
+\toprule
+Design & $N$ & P & 50 ms & 100 ms & 250 ms & 500 ms & 1000 ms & 2000 ms \\
+\midrule
+Aligned stack & 16 & 4 & 5.0 & 5.7 & 10.0 & 16.6 & 23.9 & 33.8 \\
+Aligned stack & 16 & 8 & 5.3 & 8.1 & 12.1 & 18.6 & 25.1 & 32.8 \\
+Aligned stack & 32 & 4 & 5.9 & 8.8 & 15.2 & 23.2 & 34.2 & 46.2 \\
+Aligned stack & 32 & 8 & 6.4 & 9.2 & 15.7 & 25.3 & 32.4 & 44.9 \\
+Aligned stack & 32 & 16 & 7.8 & 10.9 & 17.8 & 25.3 & 34.4 & 45.7 \\
+Aligned stack & 64 & 4 & 8.5 & 12.9 & 23.5 & 34.1 & 44.5 & 60.0 \\
+Aligned stack & 64 & 8 & 8.5 & 13.1 & 22.5 & 34.2 & 45.8 & 58.7 \\
+Aligned stack & 64 & 16 & 9.6 & 13.8 & 24.0 & 35.9 & 47.3 & 59.0 \\
+Aligned stack & 64 & 32 & 10.2 & 17.0 & 25.8 & 34.1 & 45.1 & 59.1 \\
+Staggered stack & 16 & 4 & 4.5 & 6.8 & 10.8 & 15.6 & 23.5 & 34.2 \\
+Staggered stack & 16 & 8 & 5.0 & 8.3 & 12.2 & 18.2 & 24.5 & 35.6 \\
+Staggered stack & 32 & 4 & 6.2 & 9.0 & 15.0 & 23.4 & 33.2 & 45.9 \\
+Staggered stack & 32 & 8 & 6.8 & 8.5 & 15.4 & 21.8 & 33.4 & 46.6 \\
+Staggered stack & 32 & 16 & 8.9 & 11.0 & 16.8 & 25.4 & 34.8 & 46.9 \\
+Staggered stack & 64 & 4 & 8.2 & 12.7 & 21.6 & 33.2 & 44.3 & 59.1 \\
+Staggered stack & 64 & 8 & 9.2 & 13.0 & 22.3 & 33.7 & 44.6 & 58.2 \\
+Staggered stack & 64 & 16 & 9.9 & 14.4 & 22.5 & 32.6 & 47.2 & 58.6 \\
+Staggered stack & 64 & 32 & 11.1 & 15.2 & 25.0 & 34.6 & 46.0 & 59.0 \\
+Single helix & 16 & 4 & 4.3 & 6.5 & 10.1 & 14.4 & 20.9 & 33.5 \\
+Single helix & 16 & 8 & 3.6 & 6.2 & 9.8 & 14.2 & 21.4 & 31.6 \\
+Single helix & 32 & 4 & 5.5 & 9.4 & 14.8 & 21.9 & 30.9 & 45.4 \\
+Single helix & 32 & 8 & 5.5 & 7.8 & 12.6 & 21.9 & 33.6 & 44.2 \\
+Single helix & 32 & 16 & 6.1 & 8.5 & 14.3 & 21.9 & 30.9 & 43.5 \\
+Single helix & 64 & 4 & 8.4 & 12.5 & 21.6 & 33.2 & 45.6 & 59.0 \\
+Single helix & 64 & 8 & 8.6 & 12.8 & 21.7 & 32.6 & 45.0 & 59.5 \\
+Single helix & 64 & 16 & 9.0 & 12.4 & 20.8 & 33.4 & 44.7 & 59.1 \\
+Single helix & 64 & 32 & 8.9 & 12.1 & 21.0 & 31.5 & 43.8 & 57.6 \\
+Double helix & 16 & 4 & 4.0 & 6.2 & 10.2 & 14.1 & 23.5 & 34.4 \\
+Double helix & 16 & 8 & 5.0 & 6.0 & 9.1 & 14.3 & 24.2 & 32.9 \\
+Double helix & 32 & 4 & 6.4 & 7.3 & 14.7 & 22.6 & 32.9 & 45.8 \\
+Double helix & 32 & 8 & 6.0 & 8.6 & 14.9 & 22.9 & 33.0 & 44.4 \\
+Double helix & 32 & 16 & 6.4 & 8.2 & 14.3 & 22.7 & 33.4 & 45.9 \\
+Double helix & 64 & 4 & 8.9 & 11.1 & 20.4 & 33.7 & 45.2 & 58.5 \\
+Double helix & 64 & 8 & 8.0 & 12.6 & 21.9 & 32.5 & 45.1 & 59.1 \\
+Double helix & 64 & 16 & 8.1 & 11.9 & 22.8 & 33.3 & 44.7 & 59.4 \\
+Double helix & 64 & 32 & 7.8 & 12.9 & 21.7 & 33.0 & 44.2 & 58.8 \\
+\bottomrule
+\end{tabular}
+\end{center}
+\clearpage\subsection{Stress only: -30 dB, 60 mm}
+Both-axis success (\%); 1 kHz.
+\begin{center}
+\scriptsize
+\begin{tabular}{lrrrrrrrr}
+\toprule
+Design & $N$ & P & 50 ms & 100 ms & 250 ms & 500 ms & 1000 ms & 2000 ms \\
+\midrule
+Aligned stack & 16 & 4 & 4.6 & 6.9 & 12.8 & 20.7 & 35.8 & 53.1 \\
+Aligned stack & 16 & 8 & 6.2 & 9.4 & 16.4 & 26.0 & 39.0 & 53.4 \\
+Aligned stack & 32 & 4 & 6.9 & 11.4 & 22.0 & 34.3 & 49.9 & 67.9 \\
+Aligned stack & 32 & 8 & 7.2 & 12.2 & 21.4 & 35.3 & 52.1 & 66.8 \\
+Aligned stack & 32 & 16 & 9.8 & 14.1 & 24.9 & 35.8 & 54.2 & 67.0 \\
+Aligned stack & 64 & 4 & 9.9 & 17.3 & 34.0 & 50.5 & 66.4 & 79.5 \\
+Aligned stack & 64 & 8 & 12.6 & 18.5 & 34.9 & 51.7 & 68.4 & 80.1 \\
+Aligned stack & 64 & 16 & 11.9 & 19.0 & 36.3 & 52.1 & 66.9 & 79.9 \\
+Aligned stack & 64 & 32 & 14.3 & 21.2 & 39.0 & 52.2 & 68.1 & 79.8 \\
+Staggered stack & 16 & 4 & 5.1 & 7.1 & 14.8 & 22.2 & 36.0 & 51.1 \\
+Staggered stack & 16 & 8 & 6.8 & 8.6 & 16.0 & 24.9 & 39.0 & 54.1 \\
+Staggered stack & 32 & 4 & 7.1 & 11.2 & 21.8 & 34.7 & 50.9 & 65.6 \\
+Staggered stack & 32 & 8 & 8.0 & 12.2 & 22.8 & 34.7 & 53.1 & 67.4 \\
+Staggered stack & 32 & 16 & 9.6 & 14.4 & 26.0 & 38.1 & 53.8 & 67.8 \\
+Staggered stack & 64 & 4 & 11.2 & 17.5 & 33.2 & 50.6 & 67.0 & 79.4 \\
+Staggered stack & 64 & 8 & 10.8 & 18.6 & 33.4 & 50.2 & 68.0 & 79.9 \\
+Staggered stack & 64 & 16 & 11.6 & 20.3 & 36.5 & 51.7 & 67.8 & 78.6 \\
+Staggered stack & 64 & 32 & 14.4 & 23.1 & 39.7 & 53.3 & 67.1 & 79.4 \\
+Single helix & 16 & 4 & 4.4 & 6.9 & 11.9 & 22.5 & 32.3 & 49.7 \\
+Single helix & 16 & 8 & 4.6 & 6.6 & 12.4 & 21.5 & 33.0 & 50.4 \\
+Single helix & 32 & 4 & 7.9 & 11.0 & 20.2 & 32.8 & 50.6 & 67.8 \\
+Single helix & 32 & 8 & 7.3 & 9.8 & 18.6 & 32.4 & 50.7 & 67.1 \\
+Single helix & 32 & 16 & 6.5 & 9.4 & 19.6 & 31.2 & 50.3 & 66.1 \\
+Single helix & 64 & 4 & 11.0 & 17.6 & 33.1 & 49.8 & 66.8 & 77.3 \\
+Single helix & 64 & 8 & 11.2 & 16.1 & 32.9 & 49.0 & 66.3 & 79.4 \\
+Single helix & 64 & 16 & 9.5 & 16.0 & 33.6 & 49.0 & 66.6 & 78.0 \\
+Single helix & 64 & 32 & 10.1 & 16.3 & 31.3 & 49.7 & 65.5 & 78.7 \\
+Double helix & 16 & 4 & 5.5 & 7.3 & 14.0 & 23.1 & 33.8 & 53.3 \\
+Double helix & 16 & 8 & 4.5 & 7.4 & 13.0 & 21.6 & 34.2 & 49.9 \\
+Double helix & 32 & 4 & 6.5 & 12.1 & 19.8 & 34.4 & 50.1 & 66.7 \\
+Double helix & 32 & 8 & 6.8 & 11.2 & 21.5 & 33.4 & 50.5 & 65.8 \\
+Double helix & 32 & 16 & 7.0 & 10.6 & 20.6 & 33.0 & 50.2 & 67.1 \\
+Double helix & 64 & 4 & 9.9 & 16.9 & 33.4 & 51.1 & 67.3 & 79.3 \\
+Double helix & 64 & 8 & 11.2 & 17.3 & 33.6 & 51.4 & 66.8 & 79.0 \\
+Double helix & 64 & 16 & 10.9 & 17.4 & 33.8 & 51.4 & 67.4 & 79.9 \\
+Double helix & 64 & 32 & 11.1 & 16.9 & 33.6 & 51.2 & 66.5 & 79.6 \\
+\bottomrule
+\end{tabular}
+\end{center}
+\clearpage\subsection{Stress only: -30 dB, 100 mm}
+Both-axis success (\%); 1 kHz.
+\begin{center}
+\scriptsize
+\begin{tabular}{lrrrrrrrr}
+\toprule
+Design & $N$ & P & 50 ms & 100 ms & 250 ms & 500 ms & 1000 ms & 2000 ms \\
+\midrule
+Aligned stack & 16 & 4 & 7.1 & 9.8 & 18.0 & 27.0 & 40.1 & 54.9 \\
+Aligned stack & 16 & 8 & 7.4 & 12.1 & 19.5 & 29.8 & 40.9 & 54.7 \\
+Aligned stack & 32 & 4 & 8.1 & 14.2 & 27.2 & 38.7 & 55.2 & 67.4 \\
+Aligned stack & 32 & 8 & 9.9 & 16.1 & 27.0 & 40.8 & 56.4 & 66.8 \\
+Aligned stack & 32 & 16 & 11.3 & 18.4 & 29.9 & 40.8 & 52.9 & 67.5 \\
+Aligned stack & 64 & 4 & 13.2 & 22.1 & 39.8 & 53.3 & 66.8 & 78.2 \\
+Aligned stack & 64 & 8 & 13.8 & 24.4 & 39.4 & 54.2 & 67.3 & 80.2 \\
+Aligned stack & 64 & 16 & 14.8 & 23.2 & 39.4 & 54.2 & 67.4 & 79.5 \\
+Aligned stack & 64 & 32 & 18.3 & 26.7 & 41.0 & 55.4 & 68.7 & 80.0 \\
+Staggered stack & 16 & 4 & 6.7 & 10.1 & 17.6 & 27.6 & 40.1 & 54.3 \\
+Staggered stack & 16 & 8 & 7.9 & 11.6 & 18.9 & 29.7 & 41.9 & 55.3 \\
+Staggered stack & 32 & 4 & 9.6 & 14.2 & 26.0 & 40.0 & 55.0 & 67.7 \\
+Staggered stack & 32 & 8 & 10.1 & 16.5 & 27.4 & 40.2 & 54.4 & 69.0 \\
+Staggered stack & 32 & 16 & 11.8 & 17.7 & 30.4 & 41.0 & 54.1 & 68.5 \\
+Staggered stack & 64 & 4 & 15.5 & 22.3 & 37.5 & 52.7 & 66.5 & 79.6 \\
+Staggered stack & 64 & 8 & 14.2 & 21.9 & 39.0 & 53.1 & 67.3 & 79.8 \\
+Staggered stack & 64 & 16 & 15.7 & 23.0 & 40.6 & 54.6 & 67.7 & 79.7 \\
+Staggered stack & 64 & 32 & 17.9 & 27.5 & 40.4 & 53.6 & 68.1 & 79.9 \\
+Single helix & 16 & 4 & 5.5 & 10.7 & 16.3 & 25.0 & 37.5 & 53.3 \\
+Single helix & 16 & 8 & 5.7 & 7.5 & 15.2 & 25.8 & 37.3 & 50.2 \\
+Single helix & 32 & 4 & 8.8 & 13.0 & 26.2 & 38.2 & 52.7 & 67.6 \\
+Single helix & 32 & 8 & 8.4 & 12.3 & 25.0 & 38.3 & 51.3 & 67.9 \\
+Single helix & 32 & 16 & 8.6 & 14.0 & 24.2 & 37.2 & 50.2 & 66.8 \\
+Single helix & 64 & 4 & 13.4 & 21.5 & 38.2 & 53.5 & 67.3 & 79.2 \\
+Single helix & 64 & 8 & 13.8 & 21.8 & 38.0 & 54.1 & 68.8 & 79.9 \\
+Single helix & 64 & 16 & 12.9 & 21.3 & 37.6 & 53.5 & 67.4 & 79.5 \\
+Single helix & 64 & 32 & 13.9 & 20.5 & 37.5 & 51.9 & 65.5 & 78.2 \\
+Double helix & 16 & 4 & 5.7 & 9.7 & 15.7 & 25.5 & 39.4 & 54.2 \\
+Double helix & 16 & 8 & 5.7 & 9.5 & 17.5 & 27.0 & 40.1 & 54.9 \\
+Double helix & 32 & 4 & 8.7 & 14.9 & 25.2 & 40.3 & 55.4 & 66.4 \\
+Double helix & 32 & 8 & 9.2 & 14.0 & 25.6 & 39.7 & 53.4 & 67.8 \\
+Double helix & 32 & 16 & 9.0 & 14.3 & 25.5 & 38.6 & 52.5 & 66.5 \\
+Double helix & 64 & 4 & 14.5 & 20.7 & 37.8 & 53.1 & 66.7 & 79.9 \\
+Double helix & 64 & 8 & 15.4 & 22.3 & 37.9 & 54.0 & 68.3 & 79.8 \\
+Double helix & 64 & 16 & 13.5 & 22.4 & 38.2 & 53.7 & 66.7 & 79.1 \\
+Double helix & 64 & 32 & 13.6 & 23.0 & 39.2 & 52.8 & 68.7 & 79.7 \\
+\bottomrule
+\end{tabular}
+\end{center}
+\clearpage\subsection{Stress only: -30 dB, 150 mm}
+Both-axis success (\%); 1 kHz.
+\begin{center}
+\scriptsize
+\begin{tabular}{lrrrrrrrr}
+\toprule
+Design & $N$ & P & 50 ms & 100 ms & 250 ms & 500 ms & 1000 ms & 2000 ms \\
+\midrule
+Aligned stack & 16 & 4 & 7.8 & 12.9 & 19.2 & 30.0 & 41.8 & 55.6 \\
+Aligned stack & 16 & 8 & 9.2 & 13.6 & 22.0 & 30.4 & 41.6 & 54.5 \\
+Aligned stack & 32 & 4 & 11.8 & 18.2 & 29.1 & 42.4 & 53.7 & 68.3 \\
+Aligned stack & 32 & 8 & 11.9 & 17.9 & 30.6 & 41.4 & 54.0 & 67.8 \\
+Aligned stack & 32 & 16 & 13.5 & 20.9 & 30.5 & 41.1 & 54.5 & 69.2 \\
+Aligned stack & 64 & 4 & 18.3 & 26.2 & 42.6 & 54.5 & 67.4 & 80.8 \\
+Aligned stack & 64 & 8 & 17.2 & 25.5 & 41.0 & 53.9 & 67.9 & 79.0 \\
+Aligned stack & 64 & 16 & 18.6 & 28.8 & 42.7 & 54.4 & 67.0 & 79.0 \\
+Aligned stack & 64 & 32 & 21.4 & 28.7 & 41.9 & 54.6 & 67.4 & 78.5 \\
+Staggered stack & 16 & 4 & 8.9 & 13.4 & 20.0 & 31.4 & 41.9 & 54.9 \\
+Staggered stack & 16 & 8 & 9.6 & 12.7 & 23.9 & 30.8 & 41.7 & 54.5 \\
+Staggered stack & 32 & 4 & 10.9 & 17.9 & 29.2 & 42.0 & 54.8 & 67.8 \\
+Staggered stack & 32 & 8 & 12.7 & 17.5 & 30.7 & 41.2 & 55.6 & 67.0 \\
+Staggered stack & 32 & 16 & 15.9 & 21.2 & 31.9 & 41.2 & 54.5 & 67.8 \\
+Staggered stack & 64 & 4 & 16.8 & 26.2 & 41.0 & 53.2 & 67.5 & 79.3 \\
+Staggered stack & 64 & 8 & 16.6 & 26.1 & 40.8 & 54.3 & 67.8 & 79.1 \\
+Staggered stack & 64 & 16 & 17.8 & 26.8 & 41.6 & 54.6 & 68.2 & 80.8 \\
+Staggered stack & 64 & 32 & 21.4 & 26.9 & 41.5 & 56.0 & 68.1 & 79.8 \\
+Single helix & 16 & 4 & 7.8 & 11.1 & 19.6 & 27.7 & 39.1 & 54.5 \\
+Single helix & 16 & 8 & 8.2 & 10.9 & 19.3 & 28.0 & 38.3 & 53.6 \\
+Single helix & 32 & 4 & 11.0 & 17.1 & 28.5 & 39.6 & 55.6 & 67.0 \\
+Single helix & 32 & 8 & 11.0 & 18.1 & 29.2 & 39.2 & 51.9 & 66.8 \\
+Single helix & 32 & 16 & 10.3 & 16.8 & 28.7 & 39.5 & 53.3 & 66.0 \\
+Single helix & 64 & 4 & 15.9 & 26.6 & 40.9 & 55.2 & 68.8 & 78.2 \\
+Single helix & 64 & 8 & 17.4 & 26.0 & 40.6 & 54.5 & 67.0 & 80.3 \\
+Single helix & 64 & 16 & 16.4 & 24.8 & 40.8 & 55.1 & 67.4 & 78.8 \\
+Single helix & 64 & 32 & 16.5 & 25.9 & 39.9 & 53.9 & 66.3 & 78.5 \\
+Double helix & 16 & 4 & 7.6 & 12.0 & 21.1 & 29.2 & 41.3 & 55.4 \\
+Double helix & 16 & 8 & 8.7 & 11.4 & 20.3 & 29.1 & 42.0 & 55.1 \\
+Double helix & 32 & 4 & 12.6 & 16.2 & 29.9 & 40.5 & 53.9 & 68.2 \\
+Double helix & 32 & 8 & 11.7 & 16.5 & 29.6 & 40.2 & 52.1 & 68.2 \\
+Double helix & 32 & 16 & 10.4 & 16.2 & 29.5 & 40.1 & 54.3 & 66.6 \\
+Double helix & 64 & 4 & 17.8 & 26.4 & 41.2 & 54.4 & 68.7 & 79.2 \\
+Double helix & 64 & 8 & 17.2 & 25.3 & 40.5 & 55.8 & 66.6 & 79.0 \\
+Double helix & 64 & 16 & 17.4 & 25.6 & 40.7 & 53.8 & 67.7 & 79.4 \\
+Double helix & 64 & 32 & 16.0 & 25.6 & 40.9 & 54.8 & 67.9 & 80.7 \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{document}

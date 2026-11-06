@@ -16,6 +16,7 @@ fields={"sensorCounts","frequencies_Hz","inputSNR_dB","azimuths_deg","candidateA
 for k=1:numel(groups)
     cfg.(groups{k}).(fields{k})=reshape(cfg.(groups{k}).(fields{k}),1,[]);
 end
+cfg.comparison.numRings=reshape(cfg.comparison.numRings,1,[]);
 cfg.source.elevations_deg=reshape(cfg.source.elevations_deg,1,[]);
 for field=["azimuths_deg","elevations_deg","zeniths_deg"]
     if isfield(cfg.detectors.directionGrid,field)

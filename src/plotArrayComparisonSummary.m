@@ -4,8 +4,8 @@ function plotArrayComparisonSummary(results)
 arguments
     results (1,1) struct
 end
-summary = results.summary(results.summary.scope=="fixed-direction-mixture" & ...
-    results.summary.detectorType=="beamformed-target-bin",:);
+[~,pooled]=buildArrayComparisonTables(results);
+summary = pooled(pooled.detectorType=="beamformed-target-bin",:);
 for n=unique(summary.sensorCount).'
     for f=unique(summary.frequency_Hz).'
         selected = summary(summary.sensorCount==n & summary.frequency_Hz==f,:);
@@ -20,12 +20,15 @@ for n=unique(summary.sensorCount).'
             set(ax,Color="white",XColor="black",YColor="black",GridColor=[.5,.5,.5]);
             colororder(ax,[0,.447,.741;.85,.325,.098;.466,.674,.188;.494,.184,.556]);
             for id=results.configuration.comparison.configurations
-                rows=sortrows(selected(selected.configurationId==id,:),"inputSNR_dB");
-                y=rows.(metrics(panel));
-                if panel==1
-                    errorbar(ax,rows.inputSNR_dB,y,y-rows.detectionLowerBound,rows.detectionUpperBound-y,"-o",DisplayName=id);
-                else
-                    plot(ax,rows.inputSNR_dB,y,"-o",DisplayName=id);
+                for ringCount=unique(selected.ringCount(selected.configurationId==id)).'
+                    rows=sortrows(selected(selected.configurationId==id & selected.ringCount==ringCount,:),"inputSNR_dB");
+                    seriesName=id+compose(" (K=%d)",ringCount);
+                    y=rows.(metrics(panel));
+                    if panel==1
+                        errorbar(ax,rows.inputSNR_dB,y,y-rows.detectionLowerBound,rows.detectionUpperBound-y,"-o",DisplayName=seriesName);
+                    else
+                        plot(ax,rows.inputSNR_dB,y,"-o",DisplayName=seriesName);
+                    end
                 end
             end
             xlabel(ax,"Configured input SNR at 1 m (dB)",Color="black"); ylabel(ax,labels(panel),Color="black"); grid(ax,"on");

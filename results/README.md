@@ -6,6 +6,7 @@ before interpreting figures. Retained studies keep their original dates/settings
 | Folder | Evidence |
 |---|---|
 | `display_validation` | Benchtop/Detection/All columns UI update: 94 passing tests, 117-file Analyzer review, saved small-study native/HTML previews and zero/missing/tiny-value/export QA; no larger study |
+| `array_comparison_3d/ring_sweep_v2` | 48-block total-count/ring-count verification; N=16/32/64, stack K=2/4/8, fixed stack envelope; preliminary maps/CSV/dashboard, not a design-selection result |
 | `array_comparison_3d/smoke` | Joint azimuth/elevation comparison: four layouts, N=8, 1/10 kHz, two SNR points, both hemispheres; resumable MAT blocks, consolidated CSV/report and two vector PDFs |
 | `array_comparison_3d/clean_reproduction` | Fresh-process exact scientific reproduction of the small 3D matrix, excluding timing; no additional independent research observations |
 | `array_comparison_3d/validation` | 86 passing checks, Analyzer/reproduction evidence and maximum component-power residual |

@@ -4,21 +4,19 @@ arguments
     cfg (1,1) struct
 end
 directions=validateArrayComparisonConfig(cfg);
-numBlocks=numel(cfg.comparison.configurations)*numel(cfg.array.sensorCounts)*numel(cfg.signal.frequencies_Hz)*numel(cfg.noise.inputSNR_dB);
-rows=cell(numBlocks,1); k=0;
-for id=cfg.comparison.configurations
-    for n=cfg.array.sensorCounts
-        geometry=createComparisonGeometry(cfg,id,n);
-        for f=cfg.signal.frequencies_Hz
-            for snr=cfg.noise.inputSNR_dB
-                k=k+1;
-                duration=max(cfg.signal.observationDuration_s,cfg.signal.minimumCycles/f);
-                rows{k}=table(k,id,n,f,snr,geometry.metrics.radialDiameter_m,...
-                    geometry.metrics.axialHeight_m,geometry.metrics.maximumPairwiseSeparation_m,duration,...
-                    VariableNames=["blockIndex","configurationId","sensorCount","frequency_Hz","inputSNR_dB","radialDiameter_m","axialHeight_m","aperture_m","observationDuration_s"]);
-            end
-        end
-    end
+identities=createArrayComparisonBlockIdentities(cfg);
+numBlocks=height(identities);
+rows=cell(numBlocks,1);
+for k=1:numBlocks
+    identity=identities(k,:);
+    geometry=createComparisonGeometry(cfg,identity.configurationId,identity.sensorCount,identity.ringCount);
+    duration=max(cfg.signal.observationDuration_s,cfg.signal.minimumCycles/identity.frequency_Hz);
+    row=identity;
+    row.radialDiameter_m=geometry.metrics.radialDiameter_m;
+    row.axialHeight_m=geometry.metrics.axialHeight_m;
+    row.aperture_m=geometry.metrics.maximumPairwiseSeparation_m;
+    row.observationDuration_s=duration;
+    rows{k}=row;
 end
 preview.blocks=vertcat(rows{:});
 preview.numBlocks=numBlocks;

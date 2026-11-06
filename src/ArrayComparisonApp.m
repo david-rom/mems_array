@@ -14,7 +14,7 @@ classdef ArrayComparisonApp < handle
     properties (Access=private)
         CancelRequested = false
         CloseRequested = false
-        FilterFields = ["sensorCount","frequency_Hz","inputSNR_dB","detectorType","trueAzimuth_deg","trueElevation_deg"]
+        FilterFields = ["sensorCount","frequency_Hz","inputSNR_dB","detectorType","trueAzimuth_deg","trueElevation_deg","ringCount"]
         FilterControls
         MasterUI
         PooledUI
@@ -56,7 +56,7 @@ classdef ArrayComparisonApp < handle
             for k=1:size(vectorFields,1)
                 app.Controls.(vectorFields{k,1}).Value=char(strjoin(compose("%.17g",vectorFields{k,2})," "));
             end
-            app.Controls.rings.Value=cfg.comparison.numRings;
+            app.Controls.rings.Value=char(strjoin(compose("%.17g",cfg.comparison.numRings)," "));
             app.Controls.height.Value=cfg.comparison.stackHeight_m*1000;
             app.Controls.diameter.Value=cfg.comparison.radialDiameter_m*1000;
             app.Controls.calibration.Value=cfg.monteCarlo.numCalibrationH0Trials;
@@ -67,7 +67,7 @@ classdef ArrayComparisonApp < handle
             app.Controls.figures.Value=cfg.output.writeFigures;
             app.Controls.scanAzimuth.Value=char(strjoin(compose("%.17g",unique(cfg.detectors.directionGrid.azimuths_deg,"stable"))," "));
             app.Controls.scanElevation.Value=char(strjoin(compose("%.17g",unique(cfg.detectors.directionGrid.elevations_deg,"stable"))," "));
-            if ismember(string(cfg.studySize),["small","medium"]), app.Controls.preset.Value=char(cfg.studySize); else, app.Controls.preset.Value="custom"; end
+            if ismember(string(cfg.studySize),["small","medium","ring-sweep"]), app.Controls.preset.Value=char(cfg.studySize); else, app.Controls.preset.Value="custom"; end
         end
 
         function cfg=getConfiguration(app)
@@ -79,7 +79,7 @@ classdef ArrayComparisonApp < handle
             cfg.noise.inputSNR_dB=parseStudyNumericList(string(app.Controls.snrs.Value));
             cfg.source.azimuths_deg=parseStudyNumericList(string(app.Controls.azimuths.Value));
             cfg.source.elevations_deg=parseStudyNumericList(string(app.Controls.elevations.Value));
-            cfg.comparison.numRings=app.Controls.rings.Value;
+            cfg.comparison.numRings=parseStudyNumericList(string(app.Controls.rings.Value));
             cfg.comparison.stackHeight_m=app.Controls.height.Value/1000;
             cfg.comparison.radialDiameter_m=app.Controls.diameter.Value/1000;
             cfg.monteCarlo.numCalibrationH0Trials=app.Controls.calibration.Value;
@@ -106,7 +106,7 @@ classdef ArrayComparisonApp < handle
             app.PreviewText.Value={sprintf('%d blocks; %d source directions; %d scan directions.',preview.numBlocks,preview.numDirections,preview.numScanDirections),...
                 sprintf('Independent observations: %d calibration H0 + %d evaluation H0 + %d H1 = %d.',preview.numCalibrationObservations,preview.numH0Observations,preview.numH1Observations,preview.numTotalObservations),...
                 sprintf('%d direction-specific comparison rows; detector/channel rows are not independent trials.',preview.numDirectionRows),...
-                'Runtime depends on scan size, record length and microphone count. No pre-run timing guarantee.',...
+                'Counts mean total microphones. Stack ring counts vary within fixed diameter and overall height.',...
                 'Both hemispheres are required. Planar above/below ambiguity remains. H0 is shared across direction summaries.'};
             app.setStatus("Validated. Review the workload preview, then Run or Resume.");
         end
@@ -234,13 +234,13 @@ classdef ArrayComparisonApp < handle
             sidebar=uigridlayout(panel,[2,1],RowHeight={'1x',255},Padding=[4,4,4,4],RowSpacing=5);
             grid=uigridlayout(sidebar,[19,2],ColumnWidth={155,'1x'},Scrollable="on",Padding=[5,5,5,5],RowSpacing=5);
             grid.RowHeight=[repmat({28},1,2),{90},repmat({28},1,16)];
-            app.addField(grid,1,"Preset","preset","dropdown",{'small','medium','custom'});
+            app.addField(grid,1,"Preset","preset","dropdown",{'small','medium','ring-sweep','custom'});
             app.Controls.preset.ValueChangedFcn=@(~,~)app.changePreset();
             app.addField(grid,2,"Number/range syntax","hint","label","8 16 or 8:8:32");
             app.addField(grid,3,"Array layouts","layouts","listbox",{'circular','multiple-ring','stacked-aligned','stacked-staggered'});
-            app.addField(grid,4,"Microphone counts","counts","text","");
+            app.addField(grid,4,"Total microphone counts","counts","text","");
             app.addField(grid,5,"Radial diameter (mm)","diameter","numeric",42.926);
-            app.addField(grid,6,"Stack rings","rings","numeric",2);
+            app.addField(grid,6,"Stack ring counts","rings","text","2");
             app.addField(grid,7,"Stack height (mm)","height","numeric",30);
             app.addField(grid,8,"Frequencies (Hz)","frequencies","text","");
             app.addField(grid,9,"Input SNRs (dB)","snrs","text","");
@@ -289,10 +289,10 @@ classdef ArrayComparisonApp < handle
             uibutton(actions,Text="Export direction CSV",ButtonPushedFcn=@(~,~)app.guard(@()app.chooseCSV("master")));
             uibutton(actions,Text="Export pooled CSV",ButtonPushedFcn=@(~,~)app.guard(@()app.chooseCSV("pooled")));
             uibutton(actions,Text="Export / open HTML",ButtonPushedFcn=@(~,~)app.guard(@()app.chooseHTML()));
-            filters=uigridlayout(grid,[2,6],RowHeight={22,28},Padding=[0,0,0,0],RowSpacing=5);
-            labels=["Microphones","Frequency (Hz)","Input SNR (dB)","Detector","Azimuth (deg)","Elevation (deg)"];
-            app.FilterControls=gobjects(1,6);
-            for k=1:6
+            filters=uigridlayout(grid,[2,7],RowHeight={22,28},Padding=[0,0,0,0],RowSpacing=5);
+            labels=["Total microphones","Frequency (Hz)","Input SNR (dB)","Detector","Azimuth (deg)","Elevation (deg)","Rings"];
+            app.FilterControls=gobjects(1,7);
+            for k=1:7
                 label=uilabel(filters,Text=labels(k));label.Layout.Row=1;label.Layout.Column=k;
                 control=uidropdown(filters,Items={'All'},ValueChangedFcn=@(~,~)app.refreshTables());
                 control.Layout.Row=2;control.Layout.Column=k;app.FilterControls(k)=control;
@@ -354,7 +354,7 @@ classdef ArrayComparisonApp < handle
                 end
                 ui.ColumnFormat=formats;
             end
-            geometry=unique(master(:,["configurationId","sensorCount","radialDiameter_m","axialHeight_m","aperture_m"]),"rows","stable");
+            geometry=unique(master(:,["configurationId","sensorCount","ringCount","radialDiameter_m","axialHeight_m","aperture_m"]),"rows","stable");
             lines="Active filters: ";
             for k=1:numel(app.FilterFields),lines=lines+app.FilterFields(k)+"="+string(app.FilterControls(k).Value)+"; ";end
             lines=[lines;"Calibration H0="+app.Results.configuration.monteCarlo.numCalibrationH0Trials+...
@@ -362,8 +362,8 @@ classdef ArrayComparisonApp < handle
                 "; H1 per direction="+app.Results.configuration.monteCarlo.numH1TrialsPerDirection+" (per block). H0 is shared."];
             if isempty(master),lines(end+1)="No rows match the direction filters; pooled rows ignore angle filters.";end
             for k=1:height(geometry)
-                lines(end+1)=sprintf('%s N=%d: diameter %.6g mm; height %.6g mm; aperture %.6g mm.',...
-                    geometry.configurationId(k),geometry.sensorCount(k),1000*geometry.radialDiameter_m(k),1000*geometry.axialHeight_m(k),1000*geometry.aperture_m(k)); %#ok<AGROW> compact summary
+                lines(end+1)=sprintf('%s N=%d K=%d: diameter %.6g mm; height %.6g mm; aperture %.6g mm.',...
+                    geometry.configurationId(k),geometry.sensorCount(k),geometry.ringCount(k),1000*geometry.radialDiameter_m(k),1000*geometry.axialHeight_m(k),1000*geometry.aperture_m(k)); %#ok<AGROW> compact summary
             end
             lines(end+1)="N/A = unavailable/undefined. Pooled angles have no single value; detected-only errors are N/A when no eligible finite estimates exist. Zero is a numeric result.";
             app.Controls.studySummary.Value=cellstr(lines);

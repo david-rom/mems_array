@@ -1,0 +1,17 @@
+{
+  "report_date": "2026-11-03",
+  "main_rows": 3888,
+  "stress_rows": 1296,
+  "new_conditions": 4320,
+  "baseline_reused": 864,
+  "duration_frequency_Hz": 1000,
+  "inputs": {
+    "D:\\01_Active\\Documents\\ChatGPT\\mems_array\\output\\water_observation_20261103\\main\\design_duration_summary.csv": "178f7b9426a1b1f49a68e2751282a654d537a9b1aab5f119551f25cf12665ec6",
+    "D:\\01_Active\\Documents\\ChatGPT\\mems_array\\output\\water_observation_20261103\\stress\\design_duration_summary.csv": "ec027e6c4d6712eedd2c4c13455749019a51fc3eb1826d09772829437b18d5f5",
+    "D:\\01_Active\\Documents\\ChatGPT\\mems_array\\output\\water_density_extension_16_32_20261103\\main\\design_sensor_summary.csv": "fc442a674e9f5028157e65d8e49de90f8661f74b11dc3636e4b172fccadd85d1",
+    "D:\\01_Active\\Documents\\ChatGPT\\mems_array\\output\\water_density_extension_16_32_20261103\\stress\\design_sensor_summary.csv": "53da484e2066719c330b97169aeea7532495ccff3b17881f58c16c01d65cda8d",
+    "D:\\01_Active\\Documents\\ChatGPT\\mems_array\\output\\water_observation_20261103\\output_audit.json": "df3409b59ca6ff1fdec5a5e1f4d634f819b28a4a8b2ac36db76f573162ecf523",
+    "D:\\01_Active\\Documents\\ChatGPT\\mems_array\\output\\water_density_extension_16_32_20261103\\geometry_summary.csv": "78ad0b98f6f5337b89334fcc48041e97b2043272030eaaeace76ccb5214d31b1"
+  },
+  "tex_sha256": "37e331e84a36a2af169dfd1693c1b91f42e60e72a232e6ed6acf2c14c97394c8"
+}

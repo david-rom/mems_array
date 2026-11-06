@@ -14,9 +14,18 @@ if height(identity)~=1
     error("memsArray:InvalidComparisonBlockIdentity","Expected one condition row.");
 end
 timer = tic;
-geometry = createComparisonGeometry(cfg,identity.configurationId,identity.sensorCount);
+if ~ismember("ringCount",string(identity.Properties.VariableNames))
+    geometry = createComparisonGeometry(cfg,identity.configurationId,identity.sensorCount);
+    identity.ringCount=geometry.ringCount;
+else
+    geometry = createComparisonGeometry(cfg,identity.configurationId,identity.sensorCount,identity.ringCount);
+end
 positions = geometry.sensorPositions_m;
 frequency_Hz = identity.frequency_Hz;
+localizationFrequency_Hz = NaN;
+if isfield(cfg,"localization") && cfg.localization.frequencySelection=="target"
+    localizationFrequency_Hz = frequency_Hz;
+end
 duration_s = max(cfg.signal.observationDuration_s,cfg.signal.minimumCycles/frequency_Hz);
 numSamples = round(duration_s*cfg.sampling.sampleRate_Hz);
 numDirections = numel(directions.azimuths_deg);
@@ -70,7 +79,7 @@ for observationIdx = 1:(numCalibration+numH0+numH1)
         [pressure,noise] = generateDetectionObservation(signal,noiseRms_Pa,"H1",seed,cfg.noise.model);
         localizationTimer = tic;
         [estimatedAz,estimatedEl,~,estimatedFrequency] = estimateDirectionDelayAndSum(positions,pressure,...
-            cfg.sampling.sampleRate_Hz,cfg.environment.speedOfSound_mps,cfg.detectors.directionGrid);
+            cfg.sampling.sampleRate_Hz,cfg.environment.speedOfSound_mps,cfg.detectors.directionGrid,localizationFrequency_Hz);
         errors = calculateDirectionErrors(estimatedAz,estimatedEl,az,el);
         localizationRuntime_s(h1Idx) = toc(localizationTimer);
     else

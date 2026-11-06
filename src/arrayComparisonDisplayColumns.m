@@ -4,7 +4,7 @@ arguments
     names (1,:) string
     mode (1,1) string {mustBeMember(mode,["Benchtop","Detection","All columns"])}
 end
-keys=["configurationId","sensorCount","frequency_Hz","inputSNR_dB","trueAzimuth_deg","trueElevation_deg"];
+keys=["configurationId","sensorCount","ringCount","frequency_Hz","inputSNR_dB","trueAzimuth_deg","trueElevation_deg"];
 if mode=="All columns", columns=names; return; end
 if mode=="Benchtop"
     keys=[keys,"allVerticalErrorMedian_deg","allVerticalErrorP95_deg",...

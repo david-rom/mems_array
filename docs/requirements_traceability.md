@@ -1,5 +1,16 @@
 # Customer requirements traceability
 
+> **Milestone 4 update (2026-11-02):** The table below preserves the September
+> report baseline. The supplied October 16 Milestone 4 report instead states
+> dynamic range >=80 dB, housing OD <=2 inches, and +/-15-degree accuracy in
+> BOTH azimuth and zenith. These are report-stated targets, not verified
+> customer acceptance criteria. Housing OD does not replace sensor aperture.
+> See [Milestone 4 simulation alignment](milestone4_simulation_alignment.md)
+> for the evidence, discrepancies, hardware-subset requirement and remaining
+> underwater-model limitations. Existing saved simulation results retain
+> their original assumptions and provenance.
+
+
 This document maps the September 11, 2026 Team 10 customer-requirements
 report to the idealized MATLAB benchmark. The report records that Halliburton
 had not yet signed the requirements. Implementation status therefore does not

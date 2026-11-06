@@ -13,6 +13,20 @@ physical leak, microphone, electronics, enclosure, tank or well performance.
 - [Verification](docs/validation.md): executed checks and remaining limits.
 - [Roadmap](docs/roadmap.md): elevation processing, helix and realistic recordings.
 
+## November 2026 water studies and saved results
+
+The [water observation report](docs/reports/water_observation/README.md) includes
+the latest illustrated PDF, standalone LaTeX, full-precision main/stress density
+and duration tables, and original provenance. The implemented additions include
+sensor-count comparisons, ring-count sweeps, hydrophone-recording inspection,
+nominal-water stack/helix comparisons, packing extensions and the stationary
+1 kHz observation-time study. See the corresponding method notes under `docs/`.
+
+The [November 5 snapshot release](https://github.com/david-rom/mems_array/releases/tag/snapshot-2026-11-05)
+preserves generated study data and checkpoint archives from the separate report
+workspace. These remain synthetic free-field studies. Differential beamforming,
+tank/tube reflections and spatial Fourier processing are future work, not part
+of this snapshot.
 ## Run studies
 
 Run from the repository root in MATLAB:
@@ -101,3 +115,13 @@ The snapshot was generated before publication; its original metadata is retained
 ![Detection probability](results/stacked_geometry/azimuth_only_smoke/descriptive_detection_stacked-circular_10000Hz.png)
 
 ![Azimuth localization](results/stacked_geometry/azimuth_only_smoke/descriptive_localization_stacked-circular_10000Hz.png)
+
+### Compare stacked-ring count and total microphones
+
+The app's **ring-sweep** preset varies total microphone count and stack ring
+count independently at fixed radial diameter and total stack height. It retains
+single-ring/concentric planar references and aligned/staggered stacks. Results,
+filters and charts keep ring counts separate. See
+[ring-count sweep instructions](docs/array_comparison_app.md#total-microphones-versus-stacked-ring-count).
+Run `simulations/runArrayRingSweep.m` for the small scripted baseline; use a new
+output folder for the updated checkpoint format.

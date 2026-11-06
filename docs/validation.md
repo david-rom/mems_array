@@ -287,3 +287,53 @@ Cleanup correctness and Analyzer results are recorded under
 See `results/cleanup_validation/file_integrity_report.json`,
 `software_correctness_checks.csv`, `code_analyzer_files.csv`,
 `unchanged_software_sha256.csv` and `verification.log` for exact evidence.
+
+
+### Total microphone / stacked-ring sweep (12 October 2026)
+
+The app and comparison runner now accept independent total microphone and stack
+ring-count axes at fixed stack diameter and overall height. Ring count is retained
+in block identity, calibration/trial/summary exports, table uniqueness, GUI/HTML
+filters and chart labels. Scalar-ring result readback remains supported.
+
+MATLAB R2026a verification: full suite 98 passed, zero failed/incomplete. The four
+ring-sweep regression tests passed again after final plotting and entry-point
+changes. Code Analyzer reported zero findings over src/config plus the new test
+and simulation entry point. Git whitespace checks passed.
+
+An end-to-end 48-block ring-sweep preset completed in a clean MATLAB process:
+N=16/32/64, K=2/4/8 for aligned and staggered stacks, plus planar references,
+10 kHz and -30/-15 dB. Saved verification results are in
+`results/array_comparison_3d/ring_sweep_v2`. Maps were regenerated from the saved
+numeric results after correcting white-background label contrast; scientific
+values were not altered. The native app loaded the result table successfully.
+A separate headless browser check verified eight layout/ring categories at a
+fixed count/condition, two rows after selecting K=8, and no page errors.
+
+These are small synthetic free-field workflow runs, not hardware validation or
+an array-selection decision. Forty calibration H0, forty evaluation H0 and four
+H1 trials per source direction retain coarse false-alarm and tail resolution.
+The scripted entry point uses a fresh timestamped folder for subsequent runs;
+old checkpoints are not rewritten to match updated source identities.
+
+### Pre-implementation GitHub snapshot (5 November 2026)
+
+The existing project was checked in MATLAB R2026b before publication: all 125
+unit/integration tests passed, with no failed or incomplete tests. Code Analyzer
+reported zero findings across all MATLAB files directly under src, config,
+simulations and tests. Git whitespace checks passed after removing an extra
+blank line at the end of requirements_traceability.md. No simulation algorithm
+or physical model was changed for publication.
+
+The latest water sensor/duration PDF, standalone LaTeX, four main/stress CSV
+summary tables and original report provenance are preserved under
+`docs/reports/water_observation/`. Reports, generated data, saved checkpoints,
+implementation snapshots and the repository results directory are archived in
+the November 5 GitHub release. Its manifest and SHA-256 inventory identify the
+assets. Python caches and transient report-rendering directories are excluded.
+Source-machine paths in historical provenance are retained, not runtime defaults.
+
+The proposed differential beamforming, tank/tube reflections, spatial Fourier
+analysis and tapered-ring comparison have not been implemented in this snapshot.
+The agreed future benchmark is localization from a pure 1 kHz signal, with any
+multi-frequency localization assessed separately.
