@@ -1,0 +1,235 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=0.8in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,booktabs,array,xcolor,fancyhdr,hyperref}
+\definecolor{accent}{RGB}{23,76,111}
+\definecolor{muted}{RGB}{80,90,100}
+\hypersetup{colorlinks=true,linkcolor=accent,urlcolor=accent,pdftitle={Underwater MEMS array: optimization and held-out findings},pdfauthor={MEMS Array Simulation Study}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{7pt}
+\setlength{\headheight}{14pt}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{muted}UNDERWATER MEMS ARRAY}
+\fancyhead[R]{\small\color{muted}November 6, 2026}
+\fancyfoot[L]{\small\color{muted}Simulation findings --- bounded study}
+\fancyfoot[R]{\thepage}
+\newcommand{\sect}[1]{\section*{\color{accent}#1}}
+\newcommand{\sub}[1]{\subsection*{#1}}
+\newcommand{\degmark}{^{\circ}}
+\newcommand{\note}[1]{\begin{quote}\small\textbf{Interpretation.} #1\end{quote}}
+\begin{document}
+{\LARGE\bfseries\color{accent}Underwater MEMS array\\[4pt]Optimization and held-out results}\par
+{\large Complete Fourier processing, constrained differential processing, and reflection sensitivity}\par
+\textbf{Study date:} November 6, 2026.\quad\textbf{Status:} Simulated, hypothetical hardware/tank conditions.
+
+\sect{1. What the results establish}
+The complete ring Fourier transform preserves the information available to conventional delay-and-sum (DAS) localization. The earlier poor Fourier result was associated with the particular three-mode processor, rather than a general failure of spatial Fourier analysis. In a replay of the original 60~kHz cylinder recordings, complete Fourier processing restored the same observed success as DAS.
+
+\begin{center}
+\begin{tabular}{lrrr}\toprule
+Original 60 kHz replay & DAS & Three-mode Fourier & Complete Fourier\\\midrule
+Cylinder &100.0\%&9.7\%&100.0\%\\
+Tapered rings &100.0\%&100.0\%&100.0\%\\\bottomrule
+\end{tabular}
+\end{center}
+\small Each row uses the original 144 signal-present trials, 5~ms window, directions, noise realizations and scan grid. Success requires both azimuth and elevation errors to be at most $15\degmark$.\normalsize
+
+The optimized differential variants showed small changes at 1~kHz, with no consistent improvement across angular error and localization success. For the tapered array, the selected constrained differential design reduces exactly to DAS. A valid optimization is allowed to retain the reference method.
+
+Reflections remain the main unresolved issue in the simulated stress cases. For the 1~kHz cylinder, mean DAS angular error increased from $7.18\degmark$ for the noisy direct point source to $31.89\degmark$ with the controlled echo and $20.04\degmark$ with first-order tank images.
+
+\note{These results support correcting the earlier broad conclusion about Fourier performance. They do not establish a consistently superior 1~kHz differential localizer, solve multipath, or establish an absolute detection limit.}
+
+\textbf{Verification:} 156 MATLAB tests passed; full Code Analyzer inspection reported zero findings. The bounded experiment contains 8 development datasets, 35 candidate settings and 48 held-out datasets. No new simulation was run to prepare this report.
+
+\newpage
+\sect{2. Physical model and evaluation protocol}
+\sub{Array, source and observation}
+Two geometries were compared: staggered cylindrical rings and staggered tapered rings. Both contain 64 sensors in eight rings of eight, retain a maximum sensor-position diameter of 42.926~mm and an active height of 100~mm. The tapered end-ring radius is half the maximum radius. The comparison therefore changes geometry without adding sensors or enlarging the maximum aperture.
+
+The water sound speed is 1480~m/s and the sample rate is 192~kHz. Pure 1~kHz localization is the primary benchmark; 60~kHz is evaluated separately. Higher-frequency information is never supplied to the 1~kHz estimate. The new bounded observations last 50~ms, at a configured source-reference input SNR of $-15$~dB except in the noiseless control. Point sources are placed 1~m from the array center. Carrier frequency and analysis timing are known.
+
+\sub{Development, freezing and held-out evaluation}
+\begin{center}\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.27\linewidth}>{\raggedright\arraybackslash}p{0.31\linewidth}>{\raggedright\arraybackslash}p{0.31\linewidth}}\toprule
+Quantity & Development & Held-out evaluation\\\midrule
+True azimuths & $22,112,202,292\degmark$ & $37,127,217,307\degmark$\\
+True elevations & $-65,0,65\degmark$ & $-75,0,75\degmark$\\
+Signal trials per direction & 16 & 64\\
+Device realizations & One (ID 1) & Two (IDs 2 and 3)\\
+Conditions per geometry/frequency & Two development cases & Six physical stages\\
+Common scan spacing & $5\degmark$ & $5\degmark$\\\bottomrule
+\end{tabular}\end{center}
+Each held-out dataset has 256 noise-only covariance-fit observations, 256 independent noise-only threshold-calibration observations, 512 independent evaluation noise-only observations, and 768 signal-present trials. These streams are separate. All algorithms within a dataset use identical recordings.
+
+Selection minimizes mean physical angular error over equally weighted development cases and directions, separately by geometry and frequency. Candidates within $0.05\degmark$ of the best development error are ranked by larger minimum white-noise gain, then fixed list order. Parameters are saved before any held-out recordings are generated. Evaluation background covariance may be estimated from independent noise-only data, but the selected regularization and mode counts remain frozen.
+
+\note{Optimization here is a finite accuracy/robustness search. It is not a global optimum or selection using held-out performance. The larger research profile was not run.}
+
+\newpage
+\sect{3. What changed in the processing}
+\sub{Complete Fourier basis and selectable mode count}
+For an eight-sensor ring, the complete unitary basis uses angular modes
+\[
+\{-4,-3,-2,-1,0,1,2,3\},\qquad T^{H}T=I.
+\]
+The even-ring Nyquist mode appears exactly once. If both the recording and steering response are transformed consistently, a complete change of basis preserves the scan response. Across all 48 held-out cases, the maximum relative discrepancy in the maximum raw scan statistic was at most $2.13\times10^{-15}$, and the selected directions were identical.
+
+Truncated candidates retain orders 0, 1, 2 or 3; the complete basis is also available. Truncation can suppress unwanted modes, but can also discard directional information. The complete transform by itself does not create a sharper physical aperture or add measurements.
+
+\sub{Noise-aware matching and regularization}
+Independent noise-only recordings estimate a covariance $R$. Loaded covariance uses
+\[
+R_{\lambda}=\frac{R+\lambda\,\operatorname{tr}(R)I/N}{1+\lambda},
+\qquad \lambda\in\{0.05,0.5,\infty\}.
+\]
+The $\lambda=\infty$ option explicitly means isotropic covariance. With observed features $z$ and predicted response $b(u)$, the noise-normalized scan is
+\[
+S(u)=\frac{|b(u)^H R_{\lambda}^{-1}z|^2}{b(u)^H R_{\lambda}^{-1}b(u)}.
+\]
+Linear systems are solved numerically. This score is dimensionless; the raw DAS power score is in Pa$^2$. Each detector has independent threshold calibration. The current complex-covariance model requires integer-cycle windows based on the actual sample count; unsupported windows are rejected.
+
+\sub{Differential noise constraints and gradient uncertainty}
+The constrained design blends distortionless gradient weights $w_G$ and DAS weights $w_D$:
+\[
+w=w_D+\alpha(w_G-w_D),\quad 0\leq\alpha\leq1,\qquad
+\|w\|^2=\frac{1}{N}+\alpha^2\|w_G-w_D\|^2.
+\]
+For unity response, white-noise gain is $1/\|w\|^2$. Floors of 0, 6, 12 and $10\log_{10}(64)=18.06$~dB constrain noise amplification at every direction. The last floor recovers DAS. Gradient ridge candidates are $10^{-5},10^{-3},0.1$.
+
+A separate gradient-likelihood method propagates covariance through a four-feature pressure/gradient fit and matches the exact transformed nominal response. Both gradient families require the declared small-aperture screen $k\max_i\|r_i\|\leq0.5$. They are ineligible at 60~kHz; this screen is an engineering assumption, not a universal theorem about differential arrays.
+
+\newpage
+\sect{4. Held-out 1 kHz cylinder results}
+The following values average two held-out device/noise realizations. Each realization and stage contains 768 signal-present trials across 12 true directions. ``Differential'' means the selected noise-constrained method; ``Gradient'' means covariance-aware gradient likelihood.
+
+\sub{Mean physical angular error (degrees)}
+\begin{center}\small
+\begin{tabular}{lrrr}\toprule
+Stage & DAS & Differential & Gradient\\\midrule
+Plane, noiseless & 1.012 & 1.012 & 1.012 \\
+Plane + white noise & 7.075 & 7.084 & 7.130 \\
+Point + white noise & 7.176 & 7.009 & 7.179 \\
+Channel errors + correlated noise & 6.306 & 6.099 & 6.265 \\
+Controlled echo & 31.892 & 31.458 & 32.033 \\
+First-order tank images & 20.044 & 20.003 & 20.133 \\
+\bottomrule\end{tabular}\end{center}
+
+\sub{Both-axis localization success (percent)}
+\begin{center}\small
+\begin{tabular}{lrrr}\toprule
+Stage & DAS & Differential & Gradient\\\midrule
+Plane, noiseless & 100.0 & 100.0 & 100.0 \\
+Plane + white noise & 62.6 & 61.8 & 62.0 \\
+Point + white noise & 65.2 & 64.8 & 64.4 \\
+Channel errors + correlated noise & 68.9 & 68.8 & 68.7 \\
+Controlled echo & 4.4 & 4.4 & 4.2 \\
+First-order tank images & 19.1 & 21.2 & 19.3 \\
+\bottomrule\end{tabular}\end{center}
+
+Physical angular error is the separation between the true and estimated unit direction vectors, $\cos^{-1}(\hat u\cdot u)$, with numerical clipping to $[-1,1]$. Both-axis success instead requires azimuth and elevation errors each to be at most $15\degmark$. These criteria differ, particularly near the vertical axis, where azimuth becomes poorly conditioned.
+
+The $1.012\degmark$ noiseless mean error comes from deliberately off-grid true directions, rather than sensor noise. On-grid noiseless unit tests recover the expected directions to numerical precision. A finer scan reduces discretization error but cannot manufacture directional information.
+
+The cylinder differential selection uses a 12~dB minimum white-noise gain and a $10^{-5}$ ridge. It modestly reduces mean error in several point-source cases, but does not consistently increase both-axis success. For example, the channel/correlated-noise case changes from $6.306\degmark$ to $6.099\degmark$, while both-axis success changes from 68.9\% to 68.8\%.
+
+\note{Small numerical differences are descriptive. They are not evidence of a robust general improvement or selection-adjusted statistical significance. The optimization objective was angular error; success and detection were reported separately.}
+
+\newpage
+\sect{5. Geometry, selected settings and the high-frequency check}
+\sub{Held-out 1 kHz tapered-ring mean error (degrees)}
+\begin{center}\small
+\begin{tabular}{lrrr}\toprule
+Stage & DAS & Differential & Gradient\\\midrule
+Plane, noiseless & 1.012 & 1.012 & 1.012 \\
+Plane + white noise & 8.640 & 8.640 & 8.642 \\
+Point + white noise & 8.720 & 8.720 & 8.743 \\
+Channel errors + correlated noise & 7.434 & 7.434 & 7.295 \\
+Controlled echo & 33.664 & 33.664 & 33.742 \\
+First-order tank images & 21.893 & 21.893 & 21.995 \\
+\bottomrule\end{tabular}\end{center}
+
+The tapered constrained differential selection uses the 18.06~dB gain floor, making it exactly DAS. Its equality with the reference is an expected design outcome, rather than an independently improved localizer. Geometry should be judged using the full set of stages and metrics; this experiment does not establish the tapered shape as universally preferable.
+
+\sub{Frozen development selections}
+\begin{center}\small
+\begin{tabular}{llp{0.30\linewidth}p{0.22\linewidth}}\toprule
+Geometry & Frequency & Selected Fourier processing & Differential gain floor\\\midrule
+Cylinder & 1 kHz & Complete modes; isotropic &12 dB\\
+Tapered & 1 kHz & Complete modes; isotropic &18.06 dB (DAS)\\
+Cylinder & 60 kHz & Complete modes; isotropic &Ineligible\\
+Tapered & 60 kHz & Complete modes; isotropic &Ineligible\\\bottomrule
+\end{tabular}\end{center}
+The sensor-space noise-aware family and eligible gradient-likelihood candidates also selected isotropic covariance. Finite covariance adaptation was offered during development but was not chosen. Thus the selected complete Fourier and sensor-space likelihood localizers reproduce the reference's angular estimates for these cases. This does not show that covariance adaptation could never help a different background.
+
+\sub{What 60 kHz does and does not establish}
+Eligible methods achieved 100\% observed both-axis success across the new 50~ms held-out 60~kHz cases. Gradient families have zero evaluated trials and NaN accuracy rates at this frequency; they are not scored as localization failures or silently replaced by DAS.
+
+The original 5~ms replay on page~1 is a separate controlled comparison. It keeps the original settings to isolate the Fourier truncation issue. Improvements between the earlier run and the new bounded study must not all be attributed to algorithm changes: the observation duration, scan spacing and trial plan also changed.
+
+\note{Successful 60~kHz simulation does not establish 1~kHz performance, an all-direction hardware guarantee, or a calibrated weak-signal operating limit. A pure 1~kHz source must be evaluated using its own data.}
+
+\newpage
+\sect{6. Detection and reflection sensitivity}
+Detection means the maximum scan statistic exceeds a calibrated threshold. Localization success does not require detection; joint success requires both detection and both-axis localization success. The nominal false-alarm target is 5\%. The table reports DAS device-average percentages at 1~kHz, using independent evaluation noise-only observations for false alarms.
+\begin{center}\small
+\begin{tabular}{llrrr}\toprule
+Geometry & Stage & $P_D$ & $P_{FA}$ & Joint\\\midrule
+Cylinder & Plane, noiseless & 100.0 & 0.0 & 100.0 \\
+Cylinder & Plane + white noise & 100.0 & 5.7 & 62.6 \\
+Cylinder & Point + white noise & 100.0 & 6.6 & 65.2 \\
+Cylinder & Channel errors + correlated noise & 100.0 & 5.7 & 68.9 \\
+Cylinder & Controlled echo & 100.0 & 6.0 & 4.4 \\
+Cylinder & First-order tank images & 100.0 & 6.2 & 19.1 \\
+Tapered & Plane, noiseless & 100.0 & 0.0 & 100.0 \\
+Tapered & Plane + white noise & 100.0 & 5.2 & 55.7 \\
+Tapered & Point + white noise & 100.0 & 4.3 & 56.1 \\
+Tapered & Channel errors + correlated noise & 100.0 & 4.7 & 61.7 \\
+Tapered & Controlled echo & 100.0 & 3.6 & 5.7 \\
+Tapered & First-order tank images & 100.0 & 5.3 & 12.2 \\
+\bottomrule\end{tabular}\end{center}
+Detection and correct localization are different tasks. A strong coherent reflection can produce a confident detection at an incorrect direction. A single source-reference SNR setting cannot define a minimum detectable SPL or a localization threshold versus level.
+
+\sub{Magnitude of the cylinder reflection effect}
+\begin{center}\small
+\begin{tabular}{l p{75mm} r}
+Plane, noiseless & {\color{accent}\rule{1.82mm}{3mm}} & 1.01 \\[5pt]
+Plane + white noise & {\color{accent}\rule{12.74mm}{3mm}} & 7.08 \\[5pt]
+Point + white noise & {\color{accent}\rule{12.92mm}{3mm}} & 7.18 \\[5pt]
+Channel errors + correlated noise & {\color{accent}\rule{11.35mm}{3mm}} & 6.31 \\[5pt]
+Controlled echo & {\color{accent}\rule{57.41mm}{3mm}} & 31.89 \\[5pt]
+First-order tank images & {\color{accent}\rule{36.08mm}{3mm}} & 20.04 \\[5pt]
+\end{tabular}\end{center}
+\small Bar length is proportional to mean DAS angular error, with a common 0--40 degree scale; numeric values are in degrees.\normalsize
+
+The six stages are separate controls and stress cases, not a cumulative sequence. The controlled echo uses a 10~ms delay, pressure ratio 0.5, azimuth offset $110\degmark$ and elevation $10\degmark$. The tank stage adds six first-order specular images. Its footprint is 15 by 10~m; 3~m depth and reflection coefficients are hypothetical. Side/bottom pressure coefficients are 0.8 and the surface coefficient is $-1$. The array center is at $(7.5,5,1.5)$~m in the model. No full reverberant field is simulated.
+
+\newpage
+\sect{7. Practical conclusions, limits and reproducibility}\small
+\sub{Why improved processing did not guarantee improved localization}
+At 1~kHz, the water wavelength is 1.48~m, much larger than the approximately 43~mm diameter. Directional differences across the aperture are small. Differential processing emphasizes small spatial differences and can amplify sensor noise and phase/gain mismatch. A white-noise gain constraint limits that penalty, but may also limit any extra directivity. Covariance weighting helps only when the estimated background model is useful and stable.
+
+A complete Fourier transform preserves the original information; gains require a useful additional operation such as mode selection or noise weighting. The present development cases preferred the complete basis and isotropic covariance. First-order gradient validity also depends on frequency and the whole aperture, including its height. These findings concern the implemented processors, not every possible differential or modal beamformer.
+
+\sub{Implications for the planned tank test}
+The next physical inputs are measured tank depth/boundaries, actual source and array positions, source spectrum and timing, submerged channel gain/phase response, and mounting/tube geometry. The array is intended to descend inside a vertical tube; tube/casing propagation is absent from this model and can change the response substantially. Waterproofing-related sensor response must be measured rather than inferred from the hypothetical channel-error distribution.
+
+Short bursts can isolate a direct arrival only when the retained gate precedes the first relevant reflection. The clean interval depends on source/receiver positions and path-length differences, $\Delta t=(L_{\rm reflected}-L_{\rm direct})/c$. The current 50~ms optimization study does not optimize burst duration or demonstrate automatic echo rejection. Gate duration, available cycles and detection/localization uncertainty must be studied together.
+
+\sub{Scope of the evidence}
+The two held-out device realizations and finite directions do not characterize a hardware population. Per-device tables contain conditional Wilson intervals; device-averaged values in this report are descriptive summaries, not pooled confidence intervals. Threshold uncertainty, model uncertainty and selection/multiple-comparison uncertainty are not included. No measured submerged MEMS validation, absolute minimum SPL, range estimator, motion, tube response or full tank reverberation is established.
+
+\sub{Saved evidence and verification}\begingroup\small\setlength{\parskip}{3pt}
+The following paths are relative to the MATLAB project root. Tables in this report were generated directly from the saved CSV values.
+{\small\raggedright
+Run directory: \path{results/water_optimization/bounded_20261106/}\par
+Results: \path{heldout_summary.csv}; \path{frozen_selection.csv}\par
+Checks: \path{full_basis_equivalence.csv}; \path{original_fourier_regression.csv}\par
+Protocol: \path{docs/water_optimization_study.md}\par
+Interpretation: \path{docs/water_optimization_findings.md}\par}
+
+
+The saved run retains source/config snapshots, frozen parameters, seeds and data checkpoints. Audit checks confirmed that all 48 evaluation datasets were generated after parameter freezing. Verification passed all 156 MATLAB tests with zero Code Analyzer findings. The earlier report remains a historical record; this report documents the newer implementation and corrects the broad interpretation of the original Fourier comparison.
+\endgroup\end{document}

@@ -1,0 +1,3 @@
+configurationId,frequency_Hz,duration_s,originalDelayAndSumRate,originalOrder1FourierRate,completeFourierRate,maximumRelativeStatisticDifference,referencePlanHash
+stacked-staggered,60000,0.005,1,0.0972222222222222,1,1.21175195203201e-15,f085c0ea880b6a593e0936537ebf858422559ab9717a1e6446f7abd45ae28716
+tapered-staggered,60000,0.005,1,1,1,1.45014725048943e-15,f085c0ea880b6a593e0936537ebf858422559ab9717a1e6446f7abd45ae28716

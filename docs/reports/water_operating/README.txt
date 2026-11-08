@@ -1,0 +1,1 @@
+Self-contained LaTeX report. Compile water_operating_findings.tex with pdflatex twice. Standard packages include pgfplots; no external figures are required. CSV files preserve the full timing and operating tables behind the report. All numerical values are synthetic simulation outputs.

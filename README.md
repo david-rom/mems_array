@@ -1,9 +1,26 @@
 # MATLAB MEMS microphone-array simulation
 
 This project compares ideal microphone arrays for acoustic detection and direction
-estimation, with horizontal legacy studies and an opt-in 3D comparison. It uses synthetic narrowband sources, spherical free-field
-propagation and independent Gaussian noise. It does not use k-Wave or validate
-physical leak, microphone, electronics, enclosure, tank or well performance.
+estimation, with horizontal legacy studies and an opt-in 3D comparison. Legacy
+studies use synthetic narrowband sources, spherical free-field propagation and
+independent Gaussian noise. A separate sensitivity study adds controlled echoes,
+first-order tank images and channel/noise imperfections. These simulations do not
+validate physical leak, microphone, electronics, enclosure, tank or well performance.
+
+## Latest saved snapshot - November 8, 2026
+
+The [latest snapshot release](https://github.com/david-rom/mems_array/releases/tag/snapshot-2026-11-08) preserves the reflection, frozen-method
+optimization and burst/source-level operating studies, with complete saved runs
+and SHA-256 manifests. Code, tests, method notes, compact CSV results and figures
+are available in the repository. MAT datasets/checkpoints are release assets.
+
+- [Robustness report](docs/reports/water_robustness/README.md) (historical prototype comparison)
+- [Optimization report](docs/reports/water_optimization/README.md) (complete Fourier correction and frozen comparisons)
+- [Operating report](docs/reports/water_operating/README.md) (burst/gate timing and fixed-noise level sweeps)
+- [Latest progress presentation](docs/presentations/README.md)
+
+All results remain simulated under documented assumptions. Broadband passive
+processing, matched-field localization, MVDR and MUSIC remain proposed work.
 
 ## Start here
 
@@ -27,6 +44,32 @@ preserves generated study data and checkpoint archives from the separate report
 workspace. These remain synthetic free-field studies. Differential beamforming,
 tank/tube reflections and spatial Fourier processing are future work, not part
 of this snapshot.
+## Opt-in burst and reflection study
+
+The new [water robustness study](docs/water_robustness_study.md) adds timed
+bursts, controlled echoes, first-order tank image paths, channel imperfections,
+correlated noise, first-order differential processing, ring Fourier processing
+and a matched tapered-ring candidate. It is separate from the archived studies.
+See [initial bounded results](docs/water_robustness_initial_results.md) and their
+limitations. The tank depth, boundary response and hardware errors are hypothetical.
+
+## Development-only method tuning
+
+The [method optimization workflow](docs/water_optimization_study.md) checks the
+complete eight-channel Fourier basis, tunes mode/noise settings and constrained
+differential designs on development cases, freezes them, and evaluates untouched
+staged cases. See the [held-out findings](docs/water_optimization_findings.md).
+This is separate from the original prototype comparison and its LaTeX report.
+
+## Burst timing and source-level operating curves
+
+The [operating study](docs/water_operating_study.md) adds an all-sensor clean-gate
+atlas and fixed-noise source-amplitude sweeps for pure 1 kHz localization. It
+reports detection, false alarms, angular error, joint success and conservative
+observed operating brackets. See the [bounded findings](docs/water_operating_findings.md). Timing is relative to known direct arrival and
+hardware/tank parameters remain hypothetical. Run
+`simulations/runWaterOperating.m` for a new bounded experiment.
+
 ## Run studies
 
 Run from the repository root in MATLAB:

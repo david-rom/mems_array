@@ -1,0 +1,6 @@
+      configurationId      frequency_Hz    duration_s    originalDelayAndSumRate    originalOrder1FourierRate    completeFourierRate    maximumRelativeStatisticDifference                            referencePlanHash                         
+    ___________________    ____________    __________    _______________________    _________________________    ___________________    __________________________________    __________________________________________________________________
+
+    "stacked-staggered"       60000          0.005                  1                       0.097222                      1                         1.2118e-15                "f085c0ea880b6a593e0936537ebf858422559ab9717a1e6446f7abd45ae28716"
+    "tapered-staggered"       60000          0.005                  1                              1                      1                         1.4501e-15                "f085c0ea880b6a593e0936537ebf858422559ab9717a1e6446f7abd45ae28716"
+

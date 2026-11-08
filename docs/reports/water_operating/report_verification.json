@@ -1,0 +1,9 @@
+{
+  "pages": 7,
+  "standalone_latex": true,
+  "compiler": "pdflatex; desktop compiler also confirmed success",
+  "latex_overflow_warnings": 0,
+  "source_tables": "saved bounded_20261107 CSV files",
+  "simulations_rerun": false,
+  "key_result_checks": "passed"
+}

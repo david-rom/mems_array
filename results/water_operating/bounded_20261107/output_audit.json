@@ -1,0 +1,18 @@
+{
+  "atlas_direction_rows": 4320,
+  "operating_summary_rows": 840,
+  "operating_limit_rows": 60,
+  "unique_noise_streams": 360,
+  "limit_status_counts": {
+    "bracketed-on-tested-grid": 43,
+    "not-demonstrated-on-tested-grid": 17
+  },
+  "minimum_observed_pfa": 0.025390625,
+  "maximum_observed_pfa": 0.0810546875,
+  "all_numeric_checks_passed": true,
+  "tests_passed": 164,
+  "tests_failed": 0,
+  "final_analyzer_findings": 0,
+  "native_cases_verified": 120,
+  "independent_manual_scans_verified": 6
+}

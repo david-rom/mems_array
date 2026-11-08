@@ -1,0 +1,13 @@
+{
+  "pages": 12,
+  "desktop_compiler": "success",
+  "local_pdf_export": "success",
+  "overfull_boxes": 0,
+  "underfull_boxes": 0,
+  "unresolved_references": false,
+  "all_pages_rendered": true,
+  "visual_review_passed": true,
+  "embedded_charts_and_tables": true,
+  "pdf_sha256": "53e43e2419c6f78f234eb6dc2460577323d0831d034d20b9ddb9190286a777ad",
+  "tex_sha256": "b8d596f1a8f8946646907740af6e37e6d8abaf8aa77dfdd12d962ae1e93bee49"
+}

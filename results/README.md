@@ -46,3 +46,30 @@ and recreate those folders when run. Historical saved paths and metadata were
 not rewritten. Use separate output locations when retaining a new study.
 
 Download the [complete results snapshot](https://github.com/david-rom/mems_array/releases/tag/snapshot-2026-10-02) and extract its `results/` directory into the project root to restore all listed data and reference files. The repository itself includes only this index, the reconstruction script and three representative figures.
+
+## Water robustness sensitivity runs (November 2026)
+
+`water_robustness/smoke_validated_20261105` holds the 24-condition pure 1 kHz run;
+`water_robustness/high-frequency_validated_20261105` holds the separate 16-condition
+10/60 kHz check. Both include three methods, checkpoints, trial/H0 statistics,
+source snapshots, exact path timing, modal diagnostics, CSV tables and figures.
+The earlier initial smoke directories preserve pre-final validation runs.
+See [interpretation](../docs/water_robustness_initial_results.md). All are local
+ignored generated outputs, not included in the pre-implementation GitHub snapshot.
+
+## Frozen method tuning (November 6, 2026)
+
+`water_optimization/bounded_20261106` preserves 8 development datasets, 35 search
+candidates, frozen per-geometry/frequency selections and 48 held-out staged cases.
+It includes data/result checkpoints, source/config snapshots, 288 method rows,
+paired/direction tables, complete-basis equivalence records, an original-settings
+60 kHz replay, audited summaries and vector/raster figures. These generated data
+remain local and ignored. See [findings](../docs/water_optimization_findings.md).
+
+## Water burst timing and operating curves
+
+`water_operating/` contains opt-in single-burst timing maps and fixed-noise
+source-level sweeps. Each run saves the prespecified plans, source/config
+snapshot, raw projected coefficients/noise, trials, timing atlas, operating
+summary and observed grid brackets. The assumptions and metric definitions are
+in [water_operating_study.md](../docs/water_operating_study.md).

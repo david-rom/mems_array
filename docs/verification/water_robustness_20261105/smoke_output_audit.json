@@ -1,0 +1,11 @@
+{
+  "profile": "smoke",
+  "conditions": 24,
+  "method_rows": 72,
+  "direction_rows": 432,
+  "checkpoint_count": 24,
+  "all_audits_passed": true,
+  "observed_pfa_min": 0.017578125,
+  "observed_pfa_max": 0.091796875,
+  "summary_sha256": "0891e3a6dad7ab49f3c97975962e68ed9e11f15d4f7751df06b45e81fb22c987"
+}

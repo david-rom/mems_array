@@ -39,3 +39,22 @@ The next research task is interpreting the bounded 3D comparison, then selecting
 a larger matrix based on its runtime and angular/aliasing limitations.
 Power accounting currently uses known synthetic components; unknown measured
 mixtures require a separate representation rather than invented clean/noise data.
+
+## Opt-in water robustness extension (November 2026)
+
+Timed bursts, prescribed echoes, six first-order tank image paths, fixed channel
+errors, projected correlated noise, a regularized first-order gradient processor,
+ring Fourier scanning and tapered-ring candidates are now implemented separately.
+See [methods](water_robustness_study.md) and [bounded results](water_robustness_initial_results.md).
+Tube/casing propagation, full tank reverberation, measured waterproofing transfer,
+automatic direct-arrival detection, adaptive echo suppression, source-distance
+estimation and calibrated hardware detection limits remain future work.
+
+## Development-only method tuning (November 6, 2026)
+
+Complete even-ring Fourier equivalence, frequency-specific mode selection,
+noise-only covariance fitting, differential WNG constraints, gradient likelihood
+and held-out staged evaluation are implemented. The bounded search is complete;
+see [protocol](water_optimization_study.md) and [findings](water_optimization_findings.md).
+The research profile, measured hardware/tank validation and dedicated multipath
+rejection remain separate future work. No gain is assumed from added complexity.

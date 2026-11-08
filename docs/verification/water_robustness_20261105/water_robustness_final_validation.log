@@ -1,0 +1,48 @@
+Running TestWaterRobustnessStudy
+.......... ....Water robustness 1/1: stacked-staggered baseline 1000 Hz 0.005 s -15 dB
+Water robustness 1/1: stacked-staggered baseline 1000 Hz 0.005 s -15 dB
+..
+Done TestWaterRobustnessStudy
+__________
+
+FINAL_FOCUSED_TESTS: 16; ANALYZER: 0
+Water robustness 1/24: stacked-staggered baseline 1000 Hz 0.005 s -15 dB
+Water robustness 2/24: stacked-staggered continuous-echo 1000 Hz 0.005 s -15 dB
+Water robustness 3/24: stacked-staggered burst-direct 1000 Hz 0.005 s -15 dB
+Water robustness 4/24: stacked-staggered burst-echo 1000 Hz 0.005 s -15 dB
+Water robustness 5/24: stacked-staggered tank-first-order 1000 Hz 0.005 s -15 dB
+Water robustness 6/24: stacked-staggered combined-echo-imperfections 1000 Hz 0.005 s -15 dB
+Water robustness 7/24: stacked-staggered baseline 1000 Hz 0.05 s -15 dB
+Water robustness 8/24: stacked-staggered continuous-echo 1000 Hz 0.05 s -15 dB
+Water robustness 9/24: stacked-staggered burst-direct 1000 Hz 0.05 s -15 dB
+Water robustness 10/24: stacked-staggered burst-echo 1000 Hz 0.05 s -15 dB
+Water robustness 11/24: stacked-staggered tank-first-order 1000 Hz 0.05 s -15 dB
+Water robustness 12/24: stacked-staggered combined-echo-imperfections 1000 Hz 0.05 s -15 dB
+Water robustness 13/24: tapered-staggered baseline 1000 Hz 0.005 s -15 dB
+Water robustness 14/24: tapered-staggered continuous-echo 1000 Hz 0.005 s -15 dB
+Water robustness 15/24: tapered-staggered burst-direct 1000 Hz 0.005 s -15 dB
+Water robustness 16/24: tapered-staggered burst-echo 1000 Hz 0.005 s -15 dB
+Water robustness 17/24: tapered-staggered tank-first-order 1000 Hz 0.005 s -15 dB
+Water robustness 18/24: tapered-staggered combined-echo-imperfections 1000 Hz 0.005 s -15 dB
+Water robustness 19/24: tapered-staggered baseline 1000 Hz 0.05 s -15 dB
+Water robustness 20/24: tapered-staggered continuous-echo 1000 Hz 0.05 s -15 dB
+Water robustness 21/24: tapered-staggered burst-direct 1000 Hz 0.05 s -15 dB
+Water robustness 22/24: tapered-staggered burst-echo 1000 Hz 0.05 s -15 dB
+Water robustness 23/24: tapered-staggered tank-first-order 1000 Hz 0.05 s -15 dB
+Water robustness 24/24: tapered-staggered combined-echo-imperfections 1000 Hz 0.05 s -15 dB
+Water robustness 1/16: stacked-staggered baseline 10000 Hz 0.005 s -15 dB
+Water robustness 2/16: stacked-staggered continuous-echo 10000 Hz 0.005 s -15 dB
+Water robustness 3/16: stacked-staggered tank-first-order 10000 Hz 0.005 s -15 dB
+Water robustness 4/16: stacked-staggered combined-echo-imperfections 10000 Hz 0.005 s -15 dB
+Water robustness 5/16: stacked-staggered baseline 60000 Hz 0.005 s -15 dB
+Water robustness 6/16: stacked-staggered continuous-echo 60000 Hz 0.005 s -15 dB
+Water robustness 7/16: stacked-staggered tank-first-order 60000 Hz 0.005 s -15 dB
+Water robustness 8/16: stacked-staggered combined-echo-imperfections 60000 Hz 0.005 s -15 dB
+Water robustness 9/16: tapered-staggered baseline 10000 Hz 0.005 s -15 dB
+Water robustness 10/16: tapered-staggered continuous-echo 10000 Hz 0.005 s -15 dB
+Water robustness 11/16: tapered-staggered tank-first-order 10000 Hz 0.005 s -15 dB
+Water robustness 12/16: tapered-staggered combined-echo-imperfections 10000 Hz 0.005 s -15 dB
+Water robustness 13/16: tapered-staggered baseline 60000 Hz 0.005 s -15 dB
+Water robustness 14/16: tapered-staggered continuous-echo 60000 Hz 0.005 s -15 dB
+Water robustness 15/16: tapered-staggered tank-first-order 60000 Hz 0.005 s -15 dB
+Water robustness 16/16: tapered-staggered combined-echo-imperfections 60000 Hz 0.005 s -15 dB

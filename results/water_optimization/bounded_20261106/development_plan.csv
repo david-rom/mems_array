@@ -1,0 +1,9 @@
+partition,datasetIndex,configurationId,frequency_Hz,stageId,stageIndex,hardwareId,noiseFitSeed,calibrationSeed,evaluationH0Seed,h1Seed
+development,1,stacked-staggered,1000,plane-white,1,1,31000000,31000001,31000002,31000003
+development,2,stacked-staggered,1000,point-mild-correlated,2,1,31000004,31000005,31000006,31000007
+development,3,stacked-staggered,60000,plane-white,1,1,31000008,31000009,31000010,31000011
+development,4,stacked-staggered,60000,point-mild-correlated,2,1,31000012,31000013,31000014,31000015
+development,5,tapered-staggered,1000,plane-white,1,1,31000016,31000017,31000018,31000019
+development,6,tapered-staggered,1000,point-mild-correlated,2,1,31000020,31000021,31000022,31000023
+development,7,tapered-staggered,60000,plane-white,1,1,31000024,31000025,31000026,31000027
+development,8,tapered-staggered,60000,point-mild-correlated,2,1,31000028,31000029,31000030,31000031

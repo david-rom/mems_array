@@ -1,0 +1,6 @@
+{
+  "source_file": "src/plotWaterOptimizationStudy.m",
+  "source_sha256": "7a23dd9c64d150273a189ef438f25694a2a594c4bfc48de7424dd3f5b80dd4a8",
+  "numerical_results_changed": false,
+  "note": "Shortened stage labels and distinct line styles; exported from completed MAT without retuning."
+}

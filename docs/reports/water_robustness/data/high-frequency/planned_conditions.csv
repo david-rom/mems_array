@@ -1,0 +1,17 @@
+blockIndex,configurationId,frequency_Hz,duration_s,inputSNR_dB,scenarioId,scenarioIndex,hardwareRealization,calibrationSeed
+1,stacked-staggered,10000,0.005,-15,baseline,1,1,7611000
+2,stacked-staggered,10000,0.005,-15,continuous-echo,2,1,7611003
+3,stacked-staggered,10000,0.005,-15,tank-first-order,3,1,7611006
+4,stacked-staggered,10000,0.005,-15,combined-echo-imperfections,4,1,7611009
+5,stacked-staggered,60000,0.005,-15,baseline,1,1,7611012
+6,stacked-staggered,60000,0.005,-15,continuous-echo,2,1,7611015
+7,stacked-staggered,60000,0.005,-15,tank-first-order,3,1,7611018
+8,stacked-staggered,60000,0.005,-15,combined-echo-imperfections,4,1,7611021
+9,tapered-staggered,10000,0.005,-15,baseline,1,1,7611024
+10,tapered-staggered,10000,0.005,-15,continuous-echo,2,1,7611027
+11,tapered-staggered,10000,0.005,-15,tank-first-order,3,1,7611030
+12,tapered-staggered,10000,0.005,-15,combined-echo-imperfections,4,1,7611033
+13,tapered-staggered,60000,0.005,-15,baseline,1,1,7611036
+14,tapered-staggered,60000,0.005,-15,continuous-echo,2,1,7611039
+15,tapered-staggered,60000,0.005,-15,tank-first-order,3,1,7611042
+16,tapered-staggered,60000,0.005,-15,combined-echo-imperfections,4,1,7611045

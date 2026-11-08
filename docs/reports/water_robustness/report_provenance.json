@@ -1,0 +1,25 @@
+{
+  "study_snapshot_date": "2026-11-05",
+  "report_type": "self-contained LaTeX derived from saved validated CSV files",
+  "physical_conditions": 40,
+  "method_rows": 120,
+  "full_tests_passed": 141,
+  "code_analyzer_findings": 0,
+  "inputs": {
+    "smoke/summary.csv": "0891e3a6dad7ab49f3c97975962e68ed9e11f15d4f7751df06b45e81fb22c987",
+    "smoke/direction_summary.csv": "869a96133ee738401f38f7f8bf675c76381b5ea12b95943ff2c3c162ab62a0ef",
+    "smoke/paired_comparisons.csv": "4cf362eceeebec980bc39bcf08d86c5b36259584046ca8ecbd9d629acd6c7fde",
+    "smoke/path_diagnostics.csv": "aefc71a0cb27826771ab75b9cc157c0c1a8cd9a4a926a2f32066223d555c3843",
+    "smoke/ring_mode_diagnostics.csv": "29c4949ba033a039560de2098cdb0ddf315d9355ae26a297234baf65cc68f41d",
+    "smoke/planned_conditions.csv": "8975b80ed61b9d4c6ed1e2989a775f7861094f9b3a03db8f4bdcbed813e52beb",
+    "smoke/output_audit.json": "ff4acb69e2b596f212b8fbb2c936aef53dac1e16964c18a24e0aa20a33c6b3cc",
+    "high-frequency/summary.csv": "9ed900882b46b558024c523fdc560b288a55222f84a118fbb4f070fb41d9ae4a",
+    "high-frequency/direction_summary.csv": "2538f09555fea7b5f105a092c7bad53943495b0bc4d9b1e5e4c0662bf41864a0",
+    "high-frequency/paired_comparisons.csv": "56155be7f262a17ad1a8e438309d157c6cb76efabb282d29cd87bbf0f33025fa",
+    "high-frequency/path_diagnostics.csv": "8fd55ce4deac58a2217a2f8de5239a4b1bee2c527088a28e0b13ac45c0a1b9da",
+    "high-frequency/ring_mode_diagnostics.csv": "6f39140d11bc827ef6f6c799a2589e00929bae9a6a401b589dfaa8f685d093ee",
+    "high-frequency/planned_conditions.csv": "4c5f9e3bd026f517d8de4ba8560fac193fa4ada5a3cccc6a8ef04b7f0805e4e8",
+    "high-frequency/output_audit.json": "465663680d2ef28cb90e81b52f884d6981fb8cfb511b37c06bd452ee9888ffba"
+  },
+  "report_tex_sha256": "b8d596f1a8f8946646907740af6e37e6d8abaf8aa77dfdd12d962ae1e93bee49"
+}

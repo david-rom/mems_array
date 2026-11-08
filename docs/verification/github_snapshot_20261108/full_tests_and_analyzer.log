@@ -1,0 +1,357 @@
+Running TestArrayComparison3D
+......3D comparison: 4 blocks, 2 H1 directions, 4 H1 trials per block; serial execution.
+Small H0 count: smoke false-alarm estimates have coarse resolution.
+Block 1/4: circular N=8 K=1 1000 Hz -10 dB; reused=0; estimated remaining 1.9 s
+Block 2/4: multiple-ring N=8 K=2 1000 Hz -10 dB; reused=0; estimated remaining 0.8 s
+Block 3/4: stacked-aligned N=8 K=2 1000 Hz -10 dB; reused=0; estimated remaining 0.3 s
+Block 4/4: stacked-staggered N=8 K=2 1000 Hz -10 dB; reused=0; estimated remaining 0.0 s
+3D comparison: 4 blocks, 2 H1 directions, 4 H1 trials per block; serial execution.
+Small H0 count: smoke false-alarm estimates have coarse resolution.
+Block 1/4: circular N=8 K=1 1000 Hz -10 dB; reused=1; estimated remaining NaN s
+Block 2/4: multiple-ring N=8 K=2 1000 Hz -10 dB; reused=1; estimated remaining NaN s
+Block 3/4: stacked-aligned N=8 K=2 1000 Hz -10 dB; reused=1; estimated remaining NaN s
+Block 4/4: stacked-staggered N=8 K=2 1000 Hz -10 dB; reused=1; estimated remaining NaN s
+3D comparison: 4 blocks, 2 H1 directions, 4 H1 trials per block; serial execution.
+Small H0 count: smoke false-alarm estimates have coarse resolution.
+Block 1/4: circular N=8 K=1 1000 Hz -10 dB; reused=1; estimated remaining NaN s
+Block 2/4: multiple-ring N=8 K=2 1000 Hz -10 dB; reused=0; estimated remaining 0.2 s
+Block 3/4: stacked-aligned N=8 K=2 1000 Hz -10 dB; reused=1; estimated remaining 0.1 s
+Block 4/4: stacked-staggered N=8 K=2 1000 Hz -10 dB; reused=1; estimated remaining 0.0 s
+3D comparison: 4 blocks, 2 H1 directions, 4 H1 trials per block; serial execution.
+Small H0 count: smoke false-alarm estimates have coarse resolution.
+3D comparison: 4 blocks, 2 H1 directions, 4 H1 trials per block; serial execution.
+Small H0 count: smoke false-alarm estimates have coarse resolution.
+3D comparison: 4 blocks, 2 H1 directions, 4 H1 trials per block; serial execution.
+Small H0 count: smoke false-alarm estimates have coarse resolution.
+...
+Done TestArrayComparison3D
+__________
+
+Running TestArrayComparisonApp
+...3D comparison: 4 blocks, 2 H1 directions, 4 H1 trials per block; serial execution.
+Small H0 count: smoke false-alarm estimates have coarse resolution.
+Block 1/4: circular N=8 K=1 1000 Hz -10 dB; reused=0; estimated remaining 0.5 s
+Block 2/4: multiple-ring N=8 K=2 1000 Hz -10 dB; reused=0; estimated remaining 0.5 s
+Block 3/4: stacked-aligned N=8 K=2 1000 Hz -10 dB; reused=0; estimated remaining 0.2 s
+Block 4/4: stacked-staggered N=8 K=2 1000 Hz -10 dB; reused=0; estimated remaining 0.0 s
+3D comparison: 4 blocks, 2 H1 directions, 4 H1 trials per block; serial execution.
+Small H0 count: smoke false-alarm estimates have coarse resolution.
+Block 1/4: circular N=8 K=1 1000 Hz -10 dB; reused=1; estimated remaining NaN s
+Block 2/4: multiple-ring N=8 K=2 1000 Hz -10 dB; reused=1; estimated remaining NaN s
+Block 3/4: stacked-aligned N=8 K=2 1000 Hz -10 dB; reused=1; estimated remaining NaN s
+Block 4/4: stacked-staggered N=8 K=2 1000 Hz -10 dB; reused=1; estimated remaining NaN s
+..3D comparison: 4 blocks, 2 H1 directions, 4 H1 trials per block; serial execution.
+Small H0 count: smoke false-alarm estimates have coarse resolution.
+Block 1/4: circular N=8 K=1 1000 Hz -10 dB; reused=0; estimated remaining 0.3 s
+3D comparison: 4 blocks, 2 H1 directions, 4 H1 trials per block; serial execution.
+Small H0 count: smoke false-alarm estimates have coarse resolution.
+Block 1/4: circular N=8 K=1 1000 Hz -10 dB; reused=1; estimated remaining NaN s
+Block 2/4: multiple-ring N=8 K=2 1000 Hz -10 dB; reused=0; estimated remaining 0.0 s
+Block 3/4: stacked-aligned N=8 K=2 1000 Hz -10 dB; reused=0; estimated remaining 0.0 s
+Block 4/4: stacked-staggered N=8 K=2 1000 Hz -10 dB; reused=0; estimated remaining 0.0 s
+..3D comparison: 4 blocks, 2 H1 directions, 4 H1 trials per block; serial execution.
+Small H0 count: smoke false-alarm estimates have coarse resolution.
+.
+Done TestArrayComparisonApp
+__________
+
+Running TestArrayRingSweep
+...3D comparison: 4 blocks, 2 H1 directions, 4 H1 trials per block; serial execution.
+Small H0 count: smoke false-alarm estimates have coarse resolution.
+Block 1/4: stacked-staggered N=8 K=2 1000 Hz -10 dB; reused=0; estimated remaining 0.1 s
+Block 2/4: stacked-staggered N=8 K=4 1000 Hz -10 dB; reused=0; estimated remaining 0.1 s
+Block 3/4: stacked-staggered N=12 K=2 1000 Hz -10 dB; reused=0; estimated remaining 0.0 s
+Block 4/4: stacked-staggered N=12 K=4 1000 Hz -10 dB; reused=0; estimated remaining 0.0 s
+3D comparison: 4 blocks, 2 H1 directions, 4 H1 trials per block; serial execution.
+Small H0 count: smoke false-alarm estimates have coarse resolution.
+Block 1/4: stacked-staggered N=8 K=2 1000 Hz -10 dB; reused=1; estimated remaining NaN s
+Block 2/4: stacked-staggered N=8 K=4 1000 Hz -10 dB; reused=1; estimated remaining NaN s
+Block 3/4: stacked-staggered N=12 K=2 1000 Hz -10 dB; reused=1; estimated remaining NaN s
+Block 4/4: stacked-staggered N=12 K=4 1000 Hz -10 dB; reused=1; estimated remaining NaN s
+.
+Done TestArrayRingSweep
+__________
+
+Running TestBaselineModel
+......
+Done TestBaselineModel
+__________
+
+Running TestCustomerBenchmark
+.......... ..
+Done TestCustomerBenchmark
+__________
+
+Running TestDescriptivePerformance
+........
+Done TestDescriptivePerformance
+__________
+
+Running TestDesignStudy
+......
+Done TestDesignStudy
+__________
+
+Running TestDetectionStudy
+.......... .Detection-study false-alarm resolution before execution:
+        dataset        numTrials    targetFalseAlarmProbability    expectedFalseAlarms    minimumResolvableProbability    isAdequate
+    _______________    _________    ___________________________    ___________________    ____________________________    __________
+
+    "calibration"         20                   0.05                         1                         0.05                  false   
+    "H0 evaluation"       20                   0.05                         1                         0.05                  false   
+
+WARNING: the configured H0 trial count gives fewer than 10 expected false alarms at the target operating point.
+Detection-study false-alarm resolution before execution:
+        dataset        numTrials    targetFalseAlarmProbability    expectedFalseAlarms    minimumResolvableProbability    isAdequate
+    _______________    _________    ___________________________    ___________________    ____________________________    __________
+
+    "calibration"         20                   0.05                         1                         0.05                  false   
+    "H0 evaluation"       20                   0.05                         1                         0.05                  false   
+
+WARNING: the configured H0 trial count gives fewer than 10 expected false alarms at the target operating point.
+.Detection-study false-alarm resolution before execution:
+        dataset        numTrials    targetFalseAlarmProbability    expectedFalseAlarms    minimumResolvableProbability    isAdequate
+    _______________    _________    ___________________________    ___________________    ____________________________    __________
+
+    "calibration"         20                   0.05                         1                         0.05                  false   
+    "H0 evaluation"       20                   0.05                         1                         0.05                  false   
+
+WARNING: the configured H0 trial count gives fewer than 10 expected false alarms at the target operating point.
+Detection-study false-alarm resolution before execution:
+        dataset        numTrials    targetFalseAlarmProbability    expectedFalseAlarms    minimumResolvableProbability    isAdequate
+    _______________    _________    ___________________________    ___________________    ____________________________    __________
+
+    "calibration"         20                   0.05                         1                         0.05                  false   
+    "H0 evaluation"       20                   0.05                         1                         0.05                  false   
+
+WARNING: the configured H0 trial count gives fewer than 10 expected false alarms at the target operating point.
+.
+Done TestDetectionStudy
+__________
+
+Running TestExpandedScreening
+WARNING: package com.sun.awt not in java.desktop
+WARNING: package com.sun.awt not in java.desktop
+...Expanded screening: 40 conditions, 10 cases; independent main/stress outputs.
+Condition 1/40: main linear N=8 1000 Hz -25 dB; reused=0; elapsed 0.3 s
+Condition 2/40: main linear N=8 1000 Hz 0 dB; reused=0; elapsed 0.3 s
+Condition 3/40: stress linear N=8 1000 Hz -35 dB; reused=0; elapsed 0.3 s
+Condition 4/40: stress linear N=8 1000 Hz -30 dB; reused=0; elapsed 0.3 s
+Condition 5/40: main linear N=16 1000 Hz -25 dB; reused=0; elapsed 0.4 s
+Condition 6/40: main linear N=16 1000 Hz 0 dB; reused=0; elapsed 0.4 s
+Condition 7/40: stress linear N=16 1000 Hz -35 dB; reused=0; elapsed 0.5 s
+Condition 8/40: stress linear N=16 1000 Hz -30 dB; reused=0; elapsed 0.5 s
+Condition 9/40: main circular N=8 1000 Hz -25 dB; reused=0; elapsed 0.5 s
+Condition 10/40: main circular N=8 1000 Hz 0 dB; reused=0; elapsed 0.5 s
+Condition 11/40: stress circular N=8 1000 Hz -35 dB; reused=0; elapsed 0.5 s
+Condition 12/40: stress circular N=8 1000 Hz -30 dB; reused=0; elapsed 0.5 s
+Condition 13/40: main circular N=16 1000 Hz -25 dB; reused=0; elapsed 0.6 s
+Condition 14/40: main circular N=16 1000 Hz 0 dB; reused=0; elapsed 0.6 s
+Condition 15/40: stress circular N=16 1000 Hz -35 dB; reused=0; elapsed 0.6 s
+Condition 16/40: stress circular N=16 1000 Hz -30 dB; reused=0; elapsed 0.6 s
+Condition 17/40: main multiple-ring N=8 1000 Hz -25 dB; reused=0; elapsed 0.7 s
+Condition 18/40: main multiple-ring N=8 1000 Hz 0 dB; reused=0; elapsed 0.7 s
+Condition 19/40: stress multiple-ring N=8 1000 Hz -35 dB; reused=0; elapsed 0.7 s
+Condition 20/40: stress multiple-ring N=8 1000 Hz -30 dB; reused=0; elapsed 0.7 s
+Condition 21/40: main multiple-ring N=16 1000 Hz -25 dB; reused=0; elapsed 0.7 s
+Condition 22/40: main multiple-ring N=16 1000 Hz 0 dB; reused=0; elapsed 0.8 s
+Condition 23/40: stress multiple-ring N=16 1000 Hz -35 dB; reused=0; elapsed 0.8 s
+Condition 24/40: stress multiple-ring N=16 1000 Hz -30 dB; reused=0; elapsed 0.8 s
+Condition 25/40: main stacked-aligned N=8 1000 Hz -25 dB; reused=0; elapsed 0.8 s
+Condition 26/40: main stacked-aligned N=8 1000 Hz 0 dB; reused=0; elapsed 0.8 s
+Condition 27/40: stress stacked-aligned N=8 1000 Hz -35 dB; reused=0; elapsed 0.9 s
+Condition 28/40: stress stacked-aligned N=8 1000 Hz -30 dB; reused=0; elapsed 0.9 s
+Condition 29/40: main stacked-aligned N=16 1000 Hz -25 dB; reused=0; elapsed 0.9 s
+Condition 30/40: main stacked-aligned N=16 1000 Hz 0 dB; reused=0; elapsed 0.9 s
+Condition 31/40: stress stacked-aligned N=16 1000 Hz -35 dB; reused=0; elapsed 0.9 s
+Condition 32/40: stress stacked-aligned N=16 1000 Hz -30 dB; reused=0; elapsed 0.9 s
+Condition 33/40: main stacked-staggered N=8 1000 Hz -25 dB; reused=0; elapsed 1.0 s
+Condition 34/40: main stacked-staggered N=8 1000 Hz 0 dB; reused=0; elapsed 1.0 s
+Condition 35/40: stress stacked-staggered N=8 1000 Hz -35 dB; reused=0; elapsed 1.0 s
+Condition 36/40: stress stacked-staggered N=8 1000 Hz -30 dB; reused=0; elapsed 1.0 s
+Condition 37/40: main stacked-staggered N=16 1000 Hz -25 dB; reused=0; elapsed 1.0 s
+Condition 38/40: main stacked-staggered N=16 1000 Hz 0 dB; reused=0; elapsed 1.0 s
+Condition 39/40: stress stacked-staggered N=16 1000 Hz -35 dB; reused=0; elapsed 1.0 s
+Condition 40/40: stress stacked-staggered N=16 1000 Hz -30 dB; reused=0; elapsed 1.1 s
+EXPANDED SCREENING COMPLETE: 20 main rows; 20 stress rows. Output D:\03_Local\Temp\tp5cfd20ed_e3d0_4388_ab0b_075e8da628b2
+Expanded screening: 40 conditions, 10 cases; independent main/stress outputs.
+Condition 1/40: main linear N=8 1000 Hz -25 dB; reused=1; elapsed 0.0 s
+Condition 2/40: main linear N=8 1000 Hz 0 dB; reused=1; elapsed 0.1 s
+Condition 3/40: stress linear N=8 1000 Hz -35 dB; reused=1; elapsed 0.1 s
+Condition 4/40: stress linear N=8 1000 Hz -30 dB; reused=1; elapsed 0.1 s
+Condition 5/40: main linear N=16 1000 Hz -25 dB; reused=1; elapsed 0.1 s
+Condition 6/40: main linear N=16 1000 Hz 0 dB; reused=1; elapsed 0.1 s
+Condition 7/40: stress linear N=16 1000 Hz -35 dB; reused=1; elapsed 0.1 s
+Condition 8/40: stress linear N=16 1000 Hz -30 dB; reused=1; elapsed 0.1 s
+Condition 9/40: main circular N=8 1000 Hz -25 dB; reused=1; elapsed 0.1 s
+Condition 10/40: main circular N=8 1000 Hz 0 dB; reused=1; elapsed 0.1 s
+Condition 11/40: stress circular N=8 1000 Hz -35 dB; reused=1; elapsed 0.1 s
+Condition 12/40: stress circular N=8 1000 Hz -30 dB; reused=1; elapsed 0.1 s
+Condition 13/40: main circular N=16 1000 Hz -25 dB; reused=1; elapsed 0.2 s
+Condition 14/40: main circular N=16 1000 Hz 0 dB; reused=1; elapsed 0.2 s
+Condition 15/40: stress circular N=16 1000 Hz -35 dB; reused=1; elapsed 0.2 s
+Condition 16/40: stress circular N=16 1000 Hz -30 dB; reused=1; elapsed 0.2 s
+Condition 17/40: main multiple-ring N=8 1000 Hz -25 dB; reused=1; elapsed 0.2 s
+Condition 18/40: main multiple-ring N=8 1000 Hz 0 dB; reused=1; elapsed 0.2 s
+Condition 19/40: stress multiple-ring N=8 1000 Hz -35 dB; reused=1; elapsed 0.2 s
+Condition 20/40: stress multiple-ring N=8 1000 Hz -30 dB; reused=1; elapsed 0.2 s
+Condition 21/40: main multiple-ring N=16 1000 Hz -25 dB; reused=1; elapsed 0.2 s
+Condition 22/40: main multiple-ring N=16 1000 Hz 0 dB; reused=1; elapsed 0.2 s
+Condition 23/40: stress multiple-ring N=16 1000 Hz -35 dB; reused=1; elapsed 0.2 s
+Condition 24/40: stress multiple-ring N=16 1000 Hz -30 dB; reused=1; elapsed 0.2 s
+Condition 25/40: main stacked-aligned N=8 1000 Hz -25 dB; reused=1; elapsed 0.3 s
+Condition 26/40: main stacked-aligned N=8 1000 Hz 0 dB; reused=1; elapsed 0.3 s
+Condition 27/40: stress stacked-aligned N=8 1000 Hz -35 dB; reused=1; elapsed 0.3 s
+Condition 28/40: stress stacked-aligned N=8 1000 Hz -30 dB; reused=1; elapsed 0.3 s
+Condition 29/40: main stacked-aligned N=16 1000 Hz -25 dB; reused=1; elapsed 0.3 s
+Condition 30/40: main stacked-aligned N=16 1000 Hz 0 dB; reused=1; elapsed 0.3 s
+Condition 31/40: stress stacked-aligned N=16 1000 Hz -35 dB; reused=1; elapsed 0.3 s
+Condition 32/40: stress stacked-aligned N=16 1000 Hz -30 dB; reused=1; elapsed 0.3 s
+Condition 33/40: main stacked-staggered N=8 1000 Hz -25 dB; reused=1; elapsed 0.3 s
+Condition 34/40: main stacked-staggered N=8 1000 Hz 0 dB; reused=1; elapsed 0.3 s
+Condition 35/40: stress stacked-staggered N=8 1000 Hz -35 dB; reused=1; elapsed 0.3 s
+Condition 36/40: stress stacked-staggered N=8 1000 Hz -30 dB; reused=1; elapsed 0.3 s
+Condition 37/40: main stacked-staggered N=16 1000 Hz -25 dB; reused=1; elapsed 0.4 s
+Condition 38/40: main stacked-staggered N=16 1000 Hz 0 dB; reused=1; elapsed 0.4 s
+Condition 39/40: stress stacked-staggered N=16 1000 Hz -35 dB; reused=1; elapsed 0.4 s
+Condition 40/40: stress stacked-staggered N=16 1000 Hz -30 dB; reused=1; elapsed 0.4 s
+EXPANDED SCREENING COMPLETE: 20 main rows; 20 stress rows. Output D:\03_Local\Temp\tp5cfd20ed_e3d0_4388_ab0b_075e8da628b2
+.
+Done TestExpandedScreening
+__________
+
+Running TestHydrophoneWorkflow
+Inspected hydrophone 1/2: 2 acquisitions.
+Inspected hydrophone 2/2: 2 acquisitions.
+....3D comparison: 1 blocks, 2 H1 directions, 4 H1 trials per block; serial execution.
+Small H0 count: smoke false-alarm estimates have coarse resolution.
+Block 1/1: stacked-staggered N=8 K=2 1000 Hz -10 dB; reused=0; estimated remaining 0.0 s
+3D comparison: 1 blocks, 2 H1 directions, 4 H1 trials per block; serial execution.
+Small H0 count: smoke false-alarm estimates have coarse resolution.
+Block 1/1: stacked-staggered N=8 K=2 1000 Hz -10 dB; reused=0; estimated remaining 0.0 s
+.
+Done TestHydrophoneWorkflow
+__________
+
+Running TestPowerAccounting
+......Detection-study false-alarm resolution before execution:
+        dataset        numTrials    targetFalseAlarmProbability    expectedFalseAlarms    minimumResolvableProbability    isAdequate
+    _______________    _________    ___________________________    ___________________    ____________________________    __________
+
+    "calibration"          4                   0.05                        0.2                        0.25                  false   
+    "H0 evaluation"        4                   0.05                        0.2                        0.25                  false   
+
+WARNING: the configured H0 trial count gives fewer than 10 expected false alarms at the target operating point.
+.
+Done TestPowerAccounting
+__________
+
+Running TestProjectCompliance
+.....
+Done TestProjectCompliance
+__________
+
+Running TestSensorCountComparison
+..Sensor-count comparison: 12 blocks, 240 observations.
+3D comparison: 12 blocks, 2 H1 directions, 4 H1 trials per block; serial execution.
+Small H0 count: smoke false-alarm estimates have coarse resolution.
+Block 1/12: circular N=8 K=1 1000 Hz -10 dB; reused=0; estimated remaining 0.7 s
+Block 2/12: circular N=16 K=1 1000 Hz -10 dB; reused=0; estimated remaining 0.5 s
+Block 3/12: multiple-ring N=8 K=2 1000 Hz -10 dB; reused=0; estimated remaining 0.4 s
+Block 4/12: multiple-ring N=16 K=2 1000 Hz -10 dB; reused=0; estimated remaining 0.3 s
+Block 5/12: stacked-aligned N=8 K=2 1000 Hz -10 dB; reused=0; estimated remaining 0.2 s
+Block 6/12: stacked-aligned N=8 K=4 1000 Hz -10 dB; reused=0; estimated remaining 0.2 s
+Block 7/12: stacked-aligned N=16 K=2 1000 Hz -10 dB; reused=0; estimated remaining 0.2 s
+Block 8/12: stacked-aligned N=16 K=4 1000 Hz -10 dB; reused=0; estimated remaining 0.1 s
+Block 9/12: stacked-staggered N=8 K=2 1000 Hz -10 dB; reused=0; estimated remaining 0.1 s
+Block 10/12: stacked-staggered N=8 K=4 1000 Hz -10 dB; reused=0; estimated remaining 0.1 s
+Block 11/12: stacked-staggered N=16 K=2 1000 Hz -10 dB; reused=0; estimated remaining 0.0 s
+Block 12/12: stacked-staggered N=16 K=4 1000 Hz -10 dB; reused=0; estimated remaining 0.0 s
+Hardware handoff written to D:\03_Local\Temp\tpe4fe0c57_e73f_4008_a1f0_07629f8c0e64\hardware_handoff
+.
+Done TestSensorCountComparison
+__________
+
+Running TestSharedProcessing
+.........
+Done TestSharedProcessing
+__________
+
+Running TestStackedCircularGeometry
+.......... Detection-study false-alarm resolution before execution:
+        dataset        numTrials    targetFalseAlarmProbability    expectedFalseAlarms    minimumResolvableProbability    isAdequate
+    _______________    _________    ___________________________    ___________________    ____________________________    __________
+
+    "calibration"          4                   0.05                        0.2                        0.25                  false   
+    "H0 evaluation"        4                   0.05                        0.2                        0.25                  false   
+
+WARNING: the configured H0 trial count gives fewer than 10 expected false alarms at the target operating point.
+.
+Done TestStackedCircularGeometry
+__________
+
+Running TestWaterHelixStudy
+.......Expanded screening: 8 conditions, 4 cases; independent main/stress outputs.
+Condition 1/8: main stacked-aligned N=16 1000 Hz -25 dB; reused=0; elapsed 0.1 s
+Condition 2/8: stress stacked-aligned N=16 1000 Hz -35 dB; reused=0; elapsed 0.1 s
+Condition 3/8: main stacked-staggered N=16 1000 Hz -25 dB; reused=0; elapsed 0.2 s
+Condition 4/8: stress stacked-staggered N=16 1000 Hz -35 dB; reused=0; elapsed 0.2 s
+Condition 5/8: main single-helix N=16 1000 Hz -25 dB; reused=0; elapsed 0.2 s
+Condition 6/8: stress single-helix N=16 1000 Hz -35 dB; reused=0; elapsed 0.2 s
+Condition 7/8: main double-helix N=16 1000 Hz -25 dB; reused=0; elapsed 0.3 s
+Condition 8/8: stress double-helix N=16 1000 Hz -35 dB; reused=0; elapsed 0.3 s
+EXPANDED SCREENING COMPLETE: 4 main rows; 4 stress rows. Output D:\03_Local\Temp\tpfdb38c35_148e_4348_90fe_505b9a8dc0c5
+Expanded screening: 8 conditions, 4 cases; independent main/stress outputs.
+Condition 1/8: main stacked-aligned N=16 1000 Hz -25 dB; reused=1; elapsed 0.0 s
+Condition 2/8: stress stacked-aligned N=16 1000 Hz -35 dB; reused=1; elapsed 0.1 s
+Condition 3/8: main stacked-staggered N=16 1000 Hz -25 dB; reused=1; elapsed 0.1 s
+Condition 4/8: stress stacked-staggered N=16 1000 Hz -35 dB; reused=1; elapsed 0.1 s
+Condition 5/8: main single-helix N=16 1000 Hz -25 dB; reused=1; elapsed 0.1 s
+Condition 6/8: stress single-helix N=16 1000 Hz -35 dB; reused=1; elapsed 0.1 s
+Condition 7/8: main double-helix N=16 1000 Hz -25 dB; reused=1; elapsed 0.2 s
+Condition 8/8: stress double-helix N=16 1000 Hz -35 dB; reused=1; elapsed 0.2 s
+EXPANDED SCREENING COMPLETE: 4 main rows; 4 stress rows. Output D:\03_Local\Temp\tpfdb38c35_148e_4348_90fe_505b9a8dc0c5
+.
+Done TestWaterHelixStudy
+__________
+
+Running TestWaterObservationStudy
+...
+Done TestWaterObservationStudy
+__________
+
+Running TestWaterOperating
+.......Timing atlas 1/1
+Operating sweep 1/1: stacked-staggered direct-r1 burst 5.0 ms gate 0.8 ms replicate 1
+Timing atlas 1/1
+Operating sweep 1/1: stacked-staggered direct-r1 burst 5.0 ms gate 0.8 ms replicate 1
+.
+Done TestWaterOperating
+__________
+
+Running TestWaterOptimization
+.......... ....Development 1/2: stacked-staggered 1000 Hz plane-white
+Development 2/2: stacked-staggered 1000 Hz point-mild-correlated
+SELECTION FROZEN. Held-out generation begins only after this point.
+Held-out 1/2: stacked-staggered 1000 Hz plane-noiseless hardware 2
+Held-out 2/2: stacked-staggered 1000 Hz plane-white hardware 2
+Held-out 1/2: stacked-staggered 1000 Hz plane-noiseless hardware 2
+Held-out 2/2: stacked-staggered 1000 Hz plane-white hardware 2
+.
+Done TestWaterOptimization
+__________
+
+Running TestWaterPacking16
+....
+Done TestWaterPacking16
+__________
+
+Running TestWaterRobustnessStudy
+.......... ....Water robustness 1/1: stacked-staggered baseline 1000 Hz 0.005 s -15 dB
+Water robustness 1/1: stacked-staggered baseline 1000 Hz 0.005 s -15 dB
+..
+Done TestWaterRobustnessStudy
+__________
+
+GITHUB_SNAPSHOT_TESTS_PASSED: 164
+GITHUB_SNAPSHOT_ANALYZER_FINDINGS: 0

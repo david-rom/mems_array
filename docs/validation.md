@@ -337,3 +337,118 @@ The proposed differential beamforming, tank/tube reflections, spatial Fourier
 analysis and tapered-ring comparison have not been implemented in this snapshot.
 The agreed future benchmark is localization from a pure 1 kHz signal, with any
 multi-frequency localization assessed separately.
+
+### Water robustness extension (5 November 2026)
+
+The separate opt-in waterRobustnessConfig/runWaterRobustnessStudy path adds
+explicit gated carriers and fractional arrival times, controlled echoes, six
+single-bounce tank image paths, hypothetical fixed hardware errors, projected
+correlated noise, a ridge first-order gradient processor, circular ring-mode
+processing and matched tapered rings. Legacy source/config entry points and
+saved reference numerical results are unchanged. No new toolbox is required.
+
+Final MATLAB R2026b full verification: 141 tests passed, zero failed/incomplete;
+Code Analyzer reported zero findings across src/config/simulations/tests.
+Sixteen new tests cover analytic phase/amplitude and timing, pre-echo causality,
+burst repetition, zero-reflection limits, image distances and surface pressure
+sign, noninteger-window noise covariance, correlated-noise limits, private RNG,
+existing scan equivalence, differential validity flags, complete Fourier-basis
+equivalence, angular modes, poles and compatible/incompatible checkpoint resume.
+A normalized 1 kHz channel regression matches the legacy linear-interpolation
+reference within its declared interpolation-error bound.
+
+Executed bounded profiles: 24 pure 1 kHz conditions and 16 separate 10/60 kHz
+conditions, each with three processing methods and six directions. Audits checked
+all 120 method rows, 720 direction rows, condition uniqueness, probability/interval
+bounds, joint-rate consistency, checkpoint counts, pre-echo timing and high-frequency
+differential validity flags. Saved summary checksums and console logs are under
+verification/water_robustness_20261105. Final figures were visually inspected and
+use explicit light backgrounds and contrasting labels. Numerical data were not
+changed during figure styling.
+
+See water_robustness_study.md for equations, assumptions and entry points, and
+water_robustness_initial_results.md for findings. These small synthetic profiles
+are not hardware qualification. The 11,070-condition research matrix was previewed
+only, not executed. Actual tank depth, boundary and waterproofing response are
+unknown; tube/casing and full reverberation remain unmodeled. New work and results
+are local and are not included in the earlier pre-implementation GitHub snapshot.
+
+### Frozen method tuning and held-out evaluation (6 November 2026)
+
+The separate waterOptimizationConfig/runWaterOptimizationStudy workflow now
+retains the complete even-ring Fourier basis, including the eighth/Nyquist mode;
+searches frequency-specific mode sets and covariance loading on development data;
+enforces differential WNG floors; and compares covariance-aware gradient features.
+It preserves the earlier robustness entry points and saved numerical results.
+
+Final MATLAB R2026b full suite: 156 passed, zero failed/incomplete. Code Analyzer
+reported zero findings across source, config, tests and simulations. Fifteen new
+checks cover full-basis reconstruction and raw/whitened scan equivalence, Nyquist
+retention, every-direction WNG bounds, reference fallbacks, out-of-range exclusion,
+plane controls, independent noise/private streams, development-only selection,
+partition leakage rejection, sample-rounded cycle validation, gradient-coordinate
+invariance and compatible/incompatible pipeline resume.
+
+The completed bounded study has 8 development datasets, 35 candidates and 48
+held-out datasets. Its 288 method rows contain 240 eligible rows and 48 explicitly
+ineligible high-frequency gradient rows. Settings were frozen before generating
+held-out recordings; an independent audit verified timestamps and all four data
+stream seeds/counts for every evaluation dataset. Full-basis maximum scan statistics
+match the reference to 2.13e-15 or better and selected directions match in all 48
+cases. A replay of the original 60 kHz/5 ms cylinder recordings gives 100% both-axis
+success with the complete basis versus the original three-mode result of 9.7%,
+with every original source/grid/window/noise setting retained.
+
+Output audits, the replay table and final test/freeze/figure logs are preserved
+under verification/water_optimization_20261106. Only chart labels/styles changed
+following numerical execution; a separate figure-export source checksum records
+that cosmetic re-export. The final integer-cycle guard uses rounded sample count;
+the completed 50 ms runs satisfy the stricter check and numerical results are
+unchanged. As before, conservative all-source hashing requires a fresh scientific
+run directory after any code changes; saved MAT files can be replotted directly.
+
+See water_optimization_study.md and water_optimization_findings.md for protocol,
+selected settings and held-out findings. The search often retained full modes
+and isotropic covariance; no broad differential improvement was established.
+The research profile was not run. Measured waterproofing/tank responses, tube
+physics, automatic multipath rejection and minimum detectable SPL remain outside
+this synthetic comparison. New work and generated results remain local.
+
+
+## November 7, 2026 - burst timing and fixed-noise operating study
+
+Implemented the opt-in `waterOperatingConfig`, single-burst support diagnostics,
+fixed atlas/sweep manifests, saved source/config/seed checkpoints, per-level
+metrics, conservative sustained grid brackets, and separate plots. The older
+studies and report are unchanged. The bounded run completed 360 timing cases
+(4320 direction rows), 120 independently seeded recording cases, 840 level rows
+and 60 bracket rows. All 164 MATLAB tests passed, including eight new physics,
+noise projection, amplitude-scaling, stream, limit-status and resume checks.
+Initial full static analysis found one plot keyword-alignment issue. That was
+corrected with explicit figure contrast and line styles; final full Code Analyzer
+inspection found zero issues. No numerical processing changed after the run.
+
+Independent CSV audits passed row counts, stream uniqueness, source/noise units,
+rate/interval bounds, event containment, fixed H0 behavior across levels and all
+bracket statuses. A native audit verified every saved recording case and trial
+flags, plus six representative scans reconstructed directly from stored clean
+coefficients and noise using explicit DAS weights. Plots were visually reviewed.
+The conservative source hash includes plot code; plotting-only revisions require
+saved-MAT re-export or a fresh folder for new scientific generation. Numeric and
+figure provenance are retained separately.
+
+Logs, audit code and provenance are under `docs/verification/water_operating_20261107/`.
+Results are under `results/water_operating/bounded_20261107/`. Limitations: known
+carrier/arrival and fixed source phase, nominal channels, hypothetical tank,
+first-order images, no tube/full reverberation, and no calibrated absolute SPL
+limit. The larger research profile was not run.
+
+
+## November 8, 2026 - GitHub snapshot verification
+
+Before publishing the latest code, reports, presentations and saved-data
+snapshot, the complete MATLAB test suite passed all 164 tests. Full Code
+Analyzer inspection reported zero findings. Scientific experiments were not
+rerun or retuned for the backup. The numerical archives preserve the saved
+source/config snapshots and study seeds. The fresh regression record is under
+`docs/verification/github_snapshot_20261108/`.

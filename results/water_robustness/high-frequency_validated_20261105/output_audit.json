@@ -1,0 +1,11 @@
+{
+  "profile": "high-frequency",
+  "conditions": 16,
+  "method_rows": 48,
+  "direction_rows": 288,
+  "checkpoint_count": 16,
+  "all_audits_passed": true,
+  "observed_pfa_min": 0.0234375,
+  "observed_pfa_max": 0.0859375,
+  "summary_sha256": "9ed900882b46b558024c523fdc560b288a55222f84a118fbb4f070fb41d9ae4a"
+}

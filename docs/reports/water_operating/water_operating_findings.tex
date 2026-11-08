@@ -1,0 +1,259 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=0.78in]{geometry}
+\usepackage[T1]{fontenc}\usepackage{lmodern}\usepackage{microtype}
+\usepackage{amsmath,amssymb,booktabs,array,xcolor,fancyhdr,hyperref,pgfplots}
+\pgfplotsset{compat=1.18}
+\definecolor{accent}{RGB}{23,76,111}
+\definecolor{muted}{RGB}{80,90,100}
+\definecolor{bluecurve}{RGB}{0,89,166}\definecolor{redcurve}{RGB}{204,64,13}\definecolor{greencurve}{RGB}{26,128,64}
+\hypersetup{colorlinks=true,linkcolor=accent,urlcolor=accent,pdftitle={Underwater MEMS array: burst timing and signal-level findings},pdfauthor={MEMS Array Simulation Study}}
+\setlength{\parindent}{0pt}\setlength{\parskip}{6pt}\setlength{\headheight}{14pt}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{muted}UNDERWATER MEMS ARRAY}
+\fancyhead[R]{\small\color{muted}November 7, 2026}
+\fancyfoot[L]{\small\color{muted}Burst timing and source-level study | Simulated}
+\fancyfoot[R]{\thepage}
+\newcommand{\sect}[1]{\section*{\color{accent}#1}}
+\newcommand{\sub}[1]{\subsection*{#1}}
+\newcommand{\note}[1]{\begin{quote}\small\textbf{Interpretation.} #1\end{quote}}
+\begin{document}
+{\LARGE\bfseries\color{accent}Underwater MEMS array\\[4pt]Burst timing and signal-level findings}\par
+{\large Clean arrival windows, reflection bias, and conditional operating brackets}\par
+\textbf{Study date:} November 7, 2026.\quad\textbf{Primary benchmark:} Pure 1 kHz localization.
+
+\sect{1. Main findings}
+This report uses saved results; no simulations were rerun. Both requested additions were implemented and evaluated: a burst/gate timing atlas and source-level sweeps with fixed noise. The study uses conventional delay-and-sum (DAS) processing so that timing and level effects can be assessed separately from beamformer tuning. Earlier results and the November 6 optimization report remain historical records of their respective experiments.
+
+\sub{Short gates exclude echoes but reduce information}
+A short gate can isolate direct sound, yet contain too little coherent observation time for accurate 1 kHz localization at a given noise level. In the cylindrical direct-sound example at source-reference SNR $-15$ dB, joint detection/localization success rises from 10.7\% with a 1 ms gate to 64.5\% with a 20 ms gate, for a 20 ms burst.
+
+\sub{Long gates can become confidently wrong}
+Longer integration helps against noise only while the retained waveform remains useful for the target direction. When coherent echoes enter the gate, localization can become biased. Increasing source level can make detection nearly certain without correcting that directional error. In the 2 ms echo example, the longer gates do not demonstrate a usable sustained operating bracket over the tested levels.
+
+\sub{Some modeled tank positions leave less than one clean cycle}
+For the cylindrical array at the 1.4 m source range in the hypothetical tank, the all-sensor direct interval before the earliest reflection ranges from 0.278 to 1.239 ms across the prescribed source directions. One 1 kHz cycle lasts 1 ms. Only 4 of 12 directions have a fully clean early 1 ms gate in this case.
+
+\note{There is no universal best gate in these results. Gate placement, direct-pulse support, source position, signal level and reflection timing must be evaluated together. A signal detection is not automatically a correct localization.}
+
+\textbf{Coverage:} 360 timing cases (4320 direction rows); 120 noise-recording cases at seven source levels (840 metric rows); 60 fixed-condition operating classifications. Of those 60, 43 demonstrate a sustained grid crossing and 17 do not. All 164 MATLAB tests passed; final static analysis found zero issues.
+
+\newpage
+\sect{2. Model, timing and level conventions}
+\sub{Physical and processing assumptions}
+Both arrays have 64 sensors in eight staggered rings of eight, a maximum sensor-position diameter of 42.926 mm and active height of 100 mm. The tapered array changes ring radii while retaining sensor count, maximum diameter and height. Water sound speed is 1480 m/s and sampling is at 192 kHz. The carrier is a pure 1 kHz tone, with known frequency and fixed source phase zero. All methods use the same $5^{\circ}$ direction scan.
+
+The source directions are azimuths $37,127,217,307^{\circ}$ crossed with elevations $-60,0,60^{\circ}$. Conditions are direct sound at 1 m; controlled echoes at 1 m with 2 or 10 ms additional delay and pressure ratio 0.5; and six first-order tank image paths at source ranges 0.5 and 1.4 m. The nominal tank is $15\times10\times3$ m with array center $(7.5,5,1.5)$ m. The 3 m depth and boundary coefficients are hypothetical, not facility measurements. Side/bottom pressure coefficients are 0.8 and the surface coefficient is $-1$.
+
+\sub{Burst and gate design}
+\begin{center}\small
+\begin{tabular}{p{.26\linewidth}p{.31\linewidth}p{.31\linewidth}}\toprule
+Quantity & Timing atlas & Signal-level sweep\\\midrule
+Single-burst duration & 1, 5, 20 ms & 5, 20 ms\\
+Gate duration & 0.5, 1, 2, 5, 10, 20 ms & 1, 5, 20 ms\\
+Gate start after center arrival & 0.1, 2 ms & 0.1 ms\\
+Geometries / conditions & Two / five & Two / five\\
+Noise realizations per case & None (analytic support) & Two independent replicates\\\bottomrule
+\end{tabular}\end{center}
+Arrival timing is known in this sensitivity study. It is not estimated from the noisy recording. Gates contain $\operatorname{round}(f_sT)$ actual samples; path delays remain fractional seconds. A rectangular, mean-removed target-frequency projection is used. Subcycle gates retain the exact projected real/imaginary noise covariance, without assuming circular complex noise.
+
+\sub{Source-reference SNR and independent observations}
+Broadband time-domain noise RMS stays fixed at $\sigma_n=10^{15/20}$ Pa in the synthetic normalization. For requested source-reference SNR $s$,
+\[
+p_{\mathrm{source,RMS}}(1\,\mathrm m)=\sigma_n10^{s/20},
+\qquad s\in\{-45,-35,-25,-15,-5,5,15\}\ \mathrm{dB}.
+\]
+Direct and reflected coefficients scale together; noise does not scale. This is not received SNR after range loss, projected-bin SNR or calibrated hardware SPL. Each recording case uses 512 calibration noise-only observations, 1024 separate evaluation noise-only observations, and 384 signal-present trials (32 per direction). Levels within a case share the same noise, producing paired curves. Calibration, evaluation-noise and signal-present noise streams remain separate.
+
+\newpage
+\sect{3. How much clean direct sound is available?}
+For direct-channel delays $d_i$ and a single burst of duration $B$, direct sound is present on every sensor only within
+\[
+[\max_i d_i,\ \min_i d_i+B).
+\]
+The conservative clean interval before the first reflected arrival ends at the smaller of $\min_i d_i+B$ and the earliest reflection at any sensor. The atlas also checks actual sample activity: a clean sample requires direct sound on \emph{every} sensor and reflected sound on \emph{none}. This prevents an echo-only or silent gate from being called clean.
+
+\begin{center}\small
+\begin{tabular}{lrr}\toprule
+Cylinder condition, 20 ms burst & Clean interval (ms) & Fully clean 1 ms gate\\\midrule
+Direct, 1 m & 19.927--19.970 & 12/12 \\
+Echo, 2 ms delay & 1.944--1.965 & 12/12 \\
+Echo, 10 ms delay & 9.944--9.965 & 12/12 \\
+Tank, 0.5 m range & 1.333--1.666 & 12/12 \\
+Tank, 1.4 m range & 0.278--1.239 & 4/12 \\
+\bottomrule\end{tabular}\end{center}
+\small Gate start is 0.1 ms after direct center arrival. Interval ranges cover all 12 source directions; the interval itself starts at the latest direct-channel arrival.\normalsize
+
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=.95\linewidth,height=2.35in,xmin=.7,xmax=12.3,ymin=0,ymax=1.9,
+xlabel={Prescribed source direction index},ylabel={Available clean interval (ms)},xtick={1,...,12},
+grid=major,grid style={gray!18},legend style={at={(.5,1.03)},anchor=south,legend columns=2,font=\small},
+tick label style={font=\small},label style={font=\small}]
+\addplot[bluecurve,mark=square*,thick] coordinates {(1,1.33351397) (2,1.33351397) (3,1.33351397) (4,1.33351397) (5,1.66550059) (6,1.66550059) (7,1.66550059) (8,1.66550059) (9,1.33340090) (10,1.33340090) (11,1.33340090) (12,1.33340090)};
+\addplot[redcurve,mark=triangle*,thick] coordinates {(1,0.27818503) (2,0.27818503) (3,0.27818503) (4,0.27818503) (5,1.23929546) (6,1.23929546) (7,1.23929546) (8,1.23929546) (9,0.27815094) (10,0.27815094) (11,0.27815094) (12,0.27815094)};
+\legend{Tank: 0.5 m range,Tank: 1.4 m range}
+\end{axis}\end{tikzpicture}
+\end{center}
+\small\textbf{Figure 1.} Simulated clean intervals for the cylindrical array, 20 ms burst. Indices 1--4 have elevation $-60^{\circ}$, 5--8 have $0^{\circ}$, and 9--12 have $60^{\circ}$; azimuth advances 37/127/217/307 degrees within each group. A 1 ms interval corresponds to one 1 kHz cycle.\normalsize
+
+The geometry matters: tank paths depend on source position, while the controlled echoes impose a specified extra delay. Shortening the burst does not delay the \emph{first} reflected arrival. It can separate later portions of direct and reflected pulses, provided the gate is placed correctly.
+
+The gate must also fit within the direct pulse. A 20 ms gate starting 0.1 ms after center arrival extends slightly past a 20 ms burst on some channels. A 20 ms gate applied to a 5 ms burst includes a much longer interval without direct sound. The saved atlas records these losses explicitly rather than treating nominal gate length as usable direct integration time.
+
+\newpage
+\sect{4. Signal-level curves: why gate length changes the result}
+The following cylindrical-array examples use a 20 ms burst and a gate starting 0.1 ms after known center arrival. Joint success requires detection \emph{and} azimuth/elevation errors each at most $15^{\circ}$. Lines average two noise replicates; vertical bars show their min/max range, not confidence intervals. Full tables include both geometries, both sweep burst lengths and all five conditions.
+
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=.96\linewidth,height=1.97in,title={Direct sound, 1 m range},
+xmin=-45,xmax=15,ymin=0,ymax=1.03,xtick={-45,-35,-25,-15,-5,5,15},ytick={0,.25,.5,.75,1},
+grid=major,grid style={gray!18},ylabel={Joint success},xlabel={Source-reference SNR at 1 m (dB)},
+legend style={font=\scriptsize,at={(.02,.98)},anchor=north west,draw=gray!30},
+tick label style={font=\small},label style={font=\small},title style={font=\small\bfseries}]
+\addplot[bluecurve,mark=o,solid,thick,error bars/.cd,y dir=both,y explicit] coordinates {(-45,0.000000000) += (0,0.000000000) -= (0,0.000000000) (-35,0.010416667) += (0,0.000000000) -= (0,0.000000000) (-25,0.035156250) += (0,0.001302083) -= (0,0.001302083) (-15,0.106770833) += (0,0.005208333) -= (0,0.005208333) (-5,0.468750000) += (0,0.005208333) -= (0,0.005208333) (5,0.917968750) += (0,0.016927083) -= (0,0.016927083) (15,1.000000000) += (0,0.000000000) -= (0,0.000000000)};
+\addlegendentry{1 ms gate}
+\addplot[redcurve,mark=square,dashed,thick,error bars/.cd,y dir=both,y explicit] coordinates {(-45,0.000000000) += (0,0.000000000) -= (0,0.000000000) (-35,0.037760417) += (0,0.006510417) -= (0,0.006510417) (-25,0.074218750) += (0,0.003906250) -= (0,0.003906250) (-15,0.300781250) += (0,0.014322917) -= (0,0.014322917) (-5,0.822916667) += (0,0.028645833) -= (0,0.028645833) (5,0.998697917) += (0,0.001302083) -= (0,0.001302083) (15,1.000000000) += (0,0.000000000) -= (0,0.000000000)};
+\addlegendentry{5 ms gate}
+\addplot[greencurve,mark=triangle,dotted,thick,error bars/.cd,y dir=both,y explicit] coordinates {(-45,0.020833333) += (0,0.007812500) -= (0,0.007812500) (-35,0.045572917) += (0,0.009114583) -= (0,0.009114583) (-25,0.178385417) += (0,0.009114583) -= (0,0.009114583) (-15,0.644531250) += (0,0.019531250) -= (0,0.019531250) (-5,0.988281250) += (0,0.001302083) -= (0,0.001302083) (5,1.000000000) += (0,0.000000000) -= (0,0.000000000) (15,1.000000000) += (0,0.000000000) -= (0,0.000000000)};
+\addlegendentry{20 ms gate}
+\end{axis}\end{tikzpicture}
+
+\begin{tikzpicture}
+\begin{axis}[width=.96\linewidth,height=1.97in,title={Controlled echo: 2 ms additional delay},
+xmin=-45,xmax=15,ymin=0,ymax=1.03,xtick={-45,-35,-25,-15,-5,5,15},ytick={0,.25,.5,.75,1},
+grid=major,grid style={gray!18},ylabel={Joint success},xlabel={Source-reference SNR at 1 m (dB)},
+legend style={font=\scriptsize,at={(.02,.98)},anchor=north west,draw=gray!30},
+tick label style={font=\small},label style={font=\small},title style={font=\small\bfseries}]
+\addplot[bluecurve,mark=o,solid,thick,error bars/.cd,y dir=both,y explicit] coordinates {(-45,0.001302083) += (0,0.001302083) -= (0,0.001302083) (-35,0.007812500) += (0,0.002604167) -= (0,0.002604167) (-25,0.031250000) += (0,0.007812500) -= (0,0.007812500) (-15,0.109375000) += (0,0.015625000) -= (0,0.015625000) (-5,0.449218750) += (0,0.040364583) -= (0,0.040364583) (5,0.927083333) += (0,0.023437500) -= (0,0.023437500) (15,1.000000000) += (0,0.000000000) -= (0,0.000000000)};
+\addlegendentry{1 ms gate}
+\addplot[redcurve,mark=square,dashed,thick,error bars/.cd,y dir=both,y explicit] coordinates {(-45,0.006510417) += (0,0.001302083) -= (0,0.001302083) (-35,0.033854167) += (0,0.000000000) -= (0,0.000000000) (-25,0.074218750) += (0,0.006510417) -= (0,0.006510417) (-15,0.180989583) += (0,0.011718750) -= (0,0.011718750) (-5,0.170572917) += (0,0.011718750) -= (0,0.011718750) (5,0.065104167) += (0,0.007812500) -= (0,0.007812500) (15,0.001302083) += (0,0.001302083) -= (0,0.001302083)};
+\addlegendentry{5 ms gate}
+\addplot[greencurve,mark=triangle,dotted,thick,error bars/.cd,y dir=both,y explicit] coordinates {(-45,0.013020833) += (0,0.005208333) -= (0,0.005208333) (-35,0.035156250) += (0,0.001302083) -= (0,0.001302083) (-25,0.087239583) += (0,0.001302083) -= (0,0.001302083) (-15,0.067708333) += (0,0.002604167) -= (0,0.002604167) (-5,0.000000000) += (0,0.000000000) -= (0,0.000000000) (5,0.000000000) += (0,0.000000000) -= (0,0.000000000) (15,0.000000000) += (0,0.000000000) -= (0,0.000000000)};
+\addlegendentry{20 ms gate}
+\end{axis}\end{tikzpicture}
+
+\begin{tikzpicture}
+\begin{axis}[width=.96\linewidth,height=1.97in,title={First-order tank images: 1.4 m source range},
+xmin=-45,xmax=15,ymin=0,ymax=1.03,xtick={-45,-35,-25,-15,-5,5,15},ytick={0,.25,.5,.75,1},
+grid=major,grid style={gray!18},ylabel={Joint success},xlabel={Source-reference SNR at 1 m (dB)},
+legend style={font=\scriptsize,at={(.02,.98)},anchor=north west,draw=gray!30},
+tick label style={font=\small},label style={font=\small},title style={font=\small\bfseries}]
+\addplot[bluecurve,mark=o,solid,thick,error bars/.cd,y dir=both,y explicit] coordinates {(-45,0.001302083) += (0,0.001302083) -= (0,0.001302083) (-35,0.014322917) += (0,0.001302083) -= (0,0.001302083) (-25,0.037760417) += (0,0.006510417) -= (0,0.006510417) (-15,0.087239583) += (0,0.006510417) -= (0,0.006510417) (-5,0.355468750) += (0,0.024739583) -= (0,0.024739583) (5,0.851562500) += (0,0.015625000) -= (0,0.015625000) (15,0.998697917) += (0,0.001302083) -= (0,0.001302083)};
+\addlegendentry{1 ms gate}
+\addplot[redcurve,mark=square,dashed,thick,error bars/.cd,y dir=both,y explicit] coordinates {(-45,0.002604167) += (0,0.002604167) -= (0,0.002604167) (-35,0.022135417) += (0,0.001302083) -= (0,0.001302083) (-25,0.062500000) += (0,0.002604167) -= (0,0.002604167) (-15,0.217447917) += (0,0.029947917) -= (0,0.029947917) (-5,0.673177083) += (0,0.009114583) -= (0,0.009114583) (5,0.983072917) += (0,0.003906250) -= (0,0.003906250) (15,1.000000000) += (0,0.000000000) -= (0,0.000000000)};
+\addlegendentry{5 ms gate}
+\addplot[greencurve,mark=triangle,dotted,thick,error bars/.cd,y dir=both,y explicit] coordinates {(-45,0.005208333) += (0,0.000000000) -= (0,0.000000000) (-35,0.028645833) += (0,0.000000000) -= (0,0.000000000) (-25,0.105468750) += (0,0.003906250) -= (0,0.003906250) (-15,0.342447917) += (0,0.014322917) -= (0,0.014322917) (-5,0.671875000) += (0,0.018229167) -= (0,0.018229167) (5,0.733072917) += (0,0.006510417) -= (0,0.006510417) (15,0.733072917) += (0,0.001302083) -= (0,0.001302083)};
+\addlegendentry{20 ms gate}
+\end{axis}\end{tikzpicture}
+\end{center}
+\small\textbf{Figure 2.} Direct sound benefits from longer observation. The 2 ms echo biases longer gates even at high source levels. In the 1.4 m tank case, the 20 ms curve saturates below the joint-performance target; shorter gates eventually achieve higher localization success. Lines connect tested points and do not define interpolated operating thresholds.\normalsize
+
+\newpage
+\sect{5. Quantitative comparison at $-15$ dB}
+These results use a 20 ms burst and the early 0.1 ms gate start. Each entry averages two noise realizations with 384 signal-present trials each. ``Error'' is mean physical angular separation in degrees; ``joint'' is detection plus both-axis success in percent. Observed detection was 100\% for every entry in this table, so joint success equals localization success here.
+
+\begin{center}\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{lrrrrr}\toprule
+& & \multicolumn{2}{c}{Cylinder} & \multicolumn{2}{c}{Tapered}\\
+Condition & Gate (ms) & Error & Joint (\%) & Error & Joint (\%)\\\midrule
+Direct, 1 m & 1 & 41.28 & 10.7 & 45.25 & 10.3 \\
+Direct, 1 m & 5 & 21.78 & 30.1 & 24.58 & 25.1 \\
+Direct, 1 m & 20 & 10.76 & 64.5 & 12.49 & 56.8 \\
+\addlinespace[3pt]
+Echo, 2 ms delay & 1 & 41.89 & 10.9 & 45.89 & 9.5 \\
+Echo, 2 ms delay & 5 & 29.98 & 18.1 & 33.61 & 16.7 \\
+Echo, 2 ms delay & 20 & 32.80 & 6.8 & 34.33 & 9.4 \\
+\addlinespace[3pt]
+Echo, 10 ms delay & 1 & 41.57 & 10.3 & 43.16 & 12.0 \\
+Echo, 10 ms delay & 5 & 21.03 & 32.8 & 26.11 & 24.3 \\
+Echo, 10 ms delay & 20 & 20.01 & 34.4 & 22.17 & 30.9 \\
+\addlinespace[3pt]
+Tank, 0.5 m range & 1 & 23.10 & 30.6 & 26.35 & 23.3 \\
+Tank, 0.5 m range & 5 & 12.38 & 59.9 & 14.22 & 54.4 \\
+Tank, 0.5 m range & 20 & 10.03 & 89.5 & 12.06 & 74.6 \\
+\addlinespace[3pt]
+Tank, 1.4 m range & 1 & 48.06 & 8.7 & 54.41 & 5.1 \\
+Tank, 1.4 m range & 5 & 27.63 & 21.7 & 33.36 & 14.6 \\
+Tank, 1.4 m range & 20 & 20.01 & 34.2 & 22.56 & 28.9 \\
+\addlinespace[3pt]
+\bottomrule\end{tabular}\end{center}
+
+For direct sound, longer gates reduce noise-driven directional error at this level. With the 2 ms echo, 5 and 20 ms gates include reflected arrivals; their high-level curves show that greater source strength does not resolve the directional bias. In the 10 ms echo case, a 5 ms gate can retain several direct cycles before reflection onset, while a 20 ms gate includes the echo.
+
+The 0.5 m tank source has stronger received direct sound at the same source-reference SNR than the 1.4 m source, because propagation includes $1/r$ pressure spreading. Source range also changes image-path delays and relative amplitudes. Therefore, differences between those tank rows must not be attributed solely to reflection timing.
+
+\note{The comparison supports evaluating timing and level together. It does not establish one geometry as universally superior or show that the best-looking gate is independently validated. No gate was selected using these results and then presented as an untouched test.}
+
+\newpage
+\sect{6. Observed operating brackets}
+The nominal calibration false-alarm probability is 0.05. A tested level passes only when \emph{each} noise replicate satisfies all three conditional interval criteria:
+\[
+P_{D,\mathrm{lower95}}\geq0.90,\qquad
+P_{\mathrm{joint,lower95}}\geq0.80,\qquad
+P_{FA,\mathrm{upper95}}\leq0.10.
+\]
+The 0.10 ceiling is an explicit finite-sample validation budget; it does not replace the nominal 0.05 calibration target. A sustained crossing must pass at that and every higher tested level. Nonmonotonic pass patterns are flagged in the saved tables.
+
+\begin{center}\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrrr}\toprule
+& & \multicolumn{2}{c}{Cylinder burst} & \multicolumn{2}{c}{Tapered burst}\\
+Condition & Gate (ms) & 5 ms & 20 ms & 5 ms & 20 ms\\\midrule
+Direct, 1 m & 1 & $(-5, 5]$ & $(-5, 5]$ & $(-5, 5]$ & $(-5, 5]$ \\
+Direct, 1 m & 5 & $(-5, 5]$ & $(-5, 5]$ & $(-5, 5]$ & $(-5, 5]$ \\
+Direct, 1 m & 20 & $(-5, 5]$ & $(-15, -5]$ & $(-5, 5]$ & $(-15, -5]$ \\
+\addlinespace[3pt]
+Echo, 2 ms delay & 1 & $(-5, 5]$ & $(-5, 5]$ & $(-5, 5]$ & $(-5, 5]$ \\
+Echo, 2 ms delay & 5 & ND & ND & ND & ND \\
+Echo, 2 ms delay & 20 & ND & ND & ND & ND \\
+\addlinespace[3pt]
+Echo, 10 ms delay & 1 & $(-5, 5]$ & $(-5, 5]$ & $(-5, 5]$ & $(-5, 5]$ \\
+Echo, 10 ms delay & 5 & $(-5, 5]$ & $(-5, 5]$ & $(-5, 5]$ & $(-5, 5]$ \\
+Echo, 10 ms delay & 20 & ND & ND & ND & ND \\
+\addlinespace[3pt]
+Tank, 0.5 m range & 1 & $(-5, 5]$ & $(-5, 5]$ & $(-5, 5]$ & $(-5, 5]$ \\
+Tank, 0.5 m range & 5 & $(-15, -5]$ & $(-15, -5]$ & $(-15, -5]$ & $(-15, -5]$ \\
+Tank, 0.5 m range & 20 & $(-5, 5]$ & $(-25, -15]$ & ND & $(-15, -5]$ \\
+\addlinespace[3pt]
+Tank, 1.4 m range & 1 & $(5, 15]$ & $(5, 15]$ & $(5, 15]$ & $(5, 15]$ \\
+Tank, 1.4 m range & 5 & $(-5, 5]$ & $(-5, 5]$ & $(-5, 5]$ & $(-5, 5]$ \\
+Tank, 1.4 m range & 20 & ND & ND & ND & ND \\
+\addlinespace[3pt]
+\bottomrule\end{tabular}\end{center}
+\small\textbf{Table convention.} Entries are source-reference SNR grid brackets in dB. $(L,U]$ identifies adjacent tested levels surrounding the first sustained pass. ND means no operating bracket was demonstrated on the tested grid. Every gate starts at 0.1 ms.\normalsize
+
+Across all 60 fixed combinations, 43 have bracketed crossings and 17 have no demonstrated bracket. None met the criterion at the lowest tested level. A bracket is neither an interpolated physical threshold nor a confidence interval on a threshold. ND does not prove that localization is impossible under all conditions; it records failure to demonstrate the declared operating criterion here.
+
+Observed false-alarm rates range from 2.54\% to 8.11\% across recording cases. Each case retains the same calibration threshold and evaluation-noise observations across source levels, so its false-alarm rate is constant along that level curve. Thresholds are recalibrated when the gate changes.
+
+The rate bounds are conditional Wilson intervals for each noise replicate. They do not include calibration-threshold uncertainty, model uncertainty, hardware-population uncertainty or multiple-comparison uncertainty; they are approximate for the prescribed stratified direction mixture. Device-averaged or replicate-range plots must not be read as pooled binomial confidence intervals.
+
+\newpage
+\sect{7. What this changes for the planned tank test}
+\sub{Use timing measurements to design the experiment}
+The planned burst approach is physically reasonable when the direct gate closes before the first important reflection and still retains enough signal. The available interval depends on actual source and receiver positions. For path lengths $L_r$ and $L_d$, the center-arrival difference is
+\[
+\Delta t=\frac{L_r-L_d}{c}.
+\]
+The array-wide clean interval is more restrictive because different sensors receive both paths at different times. Measure the actual tank impulse response or arrival timing at representative source positions before settling on a burst/gate combination. The simulation's known-arrival timing is an optimistic operating assumption.
+
+\sub{Treat detection and localization as separate requirements}
+The array can detect a tone while pointing toward a biased combination of direct and reflected paths. A stronger source may improve detection without fixing this error. The experiment should retain noise-only records, direct-arrival recordings when possible, and reflected cases with known source positions. Evaluate false alarms and angular accuracy alongside detection probability, rather than choosing source level from detection alone.
+
+\sub{What remains unverified}
+The tank footprint was reported as approximately 15 by 10 m; depth, boundary coefficients and exact positions remain hypothetical. The model contains only direct propagation and six first-order specular image paths, or a controlled echo. It does not include full reverberation, scattering, tube/casing propagation, waterproofed MEMS response, motion, unknown-carrier search or automatic echo removal. Nominal channel responses and fixed source phase were used. No calibrated absolute minimum detectable SPL or hardware qualification follows from these simulations.
+
+\sub{Verification and reproducibility}
+All 164 MATLAB tests passed, including eight new tests covering clean-gate support, echo-only rejection, sample rounding, subcycle projected-noise covariance, source scaling, stream independence, operating classifications and resume protection. Final Code Analyzer inspection found zero issues. Independent audits checked CSV counts and bounds, every operating-bracket classification, all 120 saved recording cases, and six scans reconstructed directly from stored clean coefficients and noise.
+
+Source/config snapshots, explicit seeds, MATLAB/platform/Git metadata, paths, projected coefficients, noise and trial metrics are preserved in the numerical run. Plot-only contrast/style/alignment changes were followed by re-export from saved data; numerical results were unchanged. The source hash conservatively includes plot code, so new numerical generation with changed plotting source requires a fresh directory.
+
+{\small\raggedright
+\textbf{Evidence files.} Project-relative run directory:\par
+\path{results/water_operating/bounded_20261107/}\par
+Numerical tables: \path{gate_timing_atlas.csv}, \path{operating_summary.csv}, \path{operating_limits.csv}.\par
+Methods: \path{docs/water_operating_study.md}. Verification: \path{docs/verification/water_operating_20261107/}.\par
+}
+\end{document}

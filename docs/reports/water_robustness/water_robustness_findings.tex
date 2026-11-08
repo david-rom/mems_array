@@ -1,0 +1,547 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=.75in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,booktabs,tabularx,array,amsmath,amssymb,xcolor,enumitem,tikz,pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage[colorlinks=true,linkcolor=blue!45!black,urlcolor=blue!45!black]{hyperref}
+\hypersetup{pdftitle={MEMS water-array simulation: changes and findings},pdfsubject={Pure 1 kHz localization, bursts, reflections and processing comparisons}}
+\usepackage{fancyhdr}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small MEMS array: changes and findings}
+\fancyhead[R]{\small Simulated water-array study}
+\fancyfoot[C]{\thepage}
+\setlength{\headheight}{14pt}
+\setlength{\parindent}{0pt}\setlength{\parskip}{6pt}
+\setlist[itemize]{leftmargin=*,itemsep=3pt,topsep=3pt}
+\setlist[enumerate]{leftmargin=*,itemsep=3pt,topsep=3pt}
+\renewcommand{\arraystretch}{1.15}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\definecolor{blueA}{RGB}{0,85,155}
+\definecolor{orangeA}{RGB}{190,65,15}
+\definecolor{greenA}{RGB}{15,120,70}
+\definecolor{pale}{RGB}{237,244,249}
+\newcommand{\finding}[1]{\par\smallskip\noindent\colorbox{pale}{\parbox{\dimexpr\linewidth-2\fboxsep}{#1}}\par\smallskip}
+\newcommand{\newpagechapter}[1]{\clearpage\section{#1}}
+\newcommand{\pct}{\%}
+\begin{document}
+{\large Dense MEMS acoustic array\par}
+\vspace{.15in}
+{\LARGE\bfseries Water-array simulation:\\changes, findings and implications\par}
+\vspace{.12in}
+{\large Pure 1 kHz localization, bursts, reflections and processing comparisons\par}
+\textbf{Study snapshot: November 5, 2026.}\quad Prepared for design discussion.
+
+\finding{\textbf{Main result.} The new simulations show that observation time must be chosen together with burst duration and reflected-arrival timing. A longer recording can improve a steady direct tone, but it can also include a biased echo or add noise after a short burst has ended.}
+
+\section*{What was added}
+A separate experiment now includes explicit burst waveforms; a controlled echo;
+six first-order rectangular-tank reflections; hypothetical channel errors and
+correlated noise; first-order differential processing; circular ring Fourier
+processing; and a tapered-ring candidate matched to the cylindrical array's
+sensor count and maximum dimensions. The previous 1 kHz reference remains intact.
+
+\section*{What the first runs establish}
+\begin{itemize}
+\item \textbf{1 kHz remains the primary localization benchmark.} It is processed alone; the 10 and 60 kHz checks are separate experiments. Accurate weak-signal 100 Hz localization remains a practical limitation for this design; it was not re-tested here.
+\item \textbf{No consistent differential advantage was demonstrated.} Its directional construction also has substantially lower nominal white-noise gain at 1 kHz.
+\item \textbf{Low-order ring Fourier processing closely follows the existing method at 1 kHz.} Its high-frequency behavior depends strongly on geometry and retained modes.
+\item \textbf{Tapering is a candidate, not an established improvement.} The small 1 kHz run does not demonstrate a gain; an important interaction appears at 60 kHz.
+\end{itemize}
+
+\section*{Evidence and boundaries}
+The completed runs contain \textbf{40 physical conditions and 120 method rows},
+with saved trials, calibration/evaluation statistics, path timing and source
+snapshots. \textbf{All 141 MATLAB tests passed}; Code Analyzer reported zero
+findings. These verify software behavior under stated assumptions, not submerged
+MEMS hardware performance.
+
+The tank depth, wall coefficients and waterproofing-related error magnitudes are
+unmeasured assumptions. Tube/casing transmission, full reverberation and automatic
+echo rejection are not implemented. The large research matrix was previewed only.
+
+\newpagechapter{What each change does}
+\small
+\begin{tabularx}{\linewidth}{@{}p{.25\linewidth}Y@{}}
+\toprule
+Change & What it enables and how to interpret it \\
+\midrule
+Explicit burst timing & Represents when sound starts and ends at each sensor. A longer window no longer automatically means more useful signal. Repeated bursts are configurable. \\
+Controlled echo & Separately varies echo delay, signed pressure ratio and arrival direction. It isolates a reflection mechanism without claiming a particular wall produced it. \\
+First-order tank images & Adds six specular single-bounce paths with geometric travel times and spreading. It is an initial sensitivity model, not a measured facility model. \\
+Channel imperfections & Adds fixed gain, phase, timing and position errors for each hypothetical device realization. Propagation uses actual positions; processing keeps nominal positions. \\
+Correlated noise & Represents common or isotropic diffuse narrowband ambient coherence, plus independent sensor noise. This relaxes the previous independent-noise assumption. \\
+Differential processor & Fits pressure and three spatial-gradient components, then forms a first-order steered response. Regularization and approximation flags make its limits explicit. \\
+Ring Fourier processor & Retains selected angular modes on each ring and scans their predicted response. It is a circular transform, not a requirement for a spherical array. \\
+Tapered rings & Tests smaller end rings and larger central rings while fixing count, maximum diameter and active height. Radius reduction also changes horizontal sensitivity. \\
+Independent thresholds & Calibrates each method's scanned-power detector separately. A processor that amplifies noise does not receive an artificially favorable shared threshold. \\
+Expanded records & Saves direction errors, near-axis results, paired method differences, modal SNR, white-noise gain, spatial sampling, exact path timing and resumable provenance. \\
+\bottomrule
+\end{tabularx}
+\normalsize
+
+\subsection*{Implemented is different from fully evaluated}
+The bounded runs exercise the main pipeline and selected combined cases. The
+larger delay/strength/burst matrix, separate one-factor hardware sweeps, repeated
+bursts, longer windows and additional device realizations are configured for
+research but were not fully run. Merely adding a model does not establish the
+size of its real-world effect.
+
+\newpagechapter{Experiment settings and fair comparison}
+\begin{tabularx}{\linewidth}{@{}p{.40\linewidth}Y@{}}
+\toprule
+Setting & Executed bounded profiles \\
+\midrule
+Sensors and geometry & 64 sensors; 8 rings of 8 sensors; staggered cylinder and tapered candidate \\
+Sensor-position envelope & Maximum diameter 42.926 mm; active height 100 mm \\
+Water and sampling & Nominal sound speed 1480 m/s; sampling 192 kHz \\
+Primary source & Known pure 1 kHz carrier; hypothetical 1 Pa RMS at 1 m; source range 1 m \\
+Source-reference input SNR & $-15$ dB, relative to full-band per-channel noise before response \\
+Source directions & Azimuths $37^\circ$, $127^\circ$; elevations $-75^\circ$, $0^\circ$, $75^\circ$ \\
+Scan & $15^\circ$ azimuth/elevation spacing; exact poles retained once \\
+Primary windows & 5 and 50 ms, beginning 0.1 ms after direct center arrival \\
+High-frequency check & Separate 10 and 60 kHz carriers, 5 ms windows \\
+Trials per physical condition & 256 calibration noise-only; 512 independent evaluation noise-only; 144 source-present (24 per direction) \\
+Device realizations & One in these bounded runs \\
+\bottomrule
+\end{tabularx}
+
+\subsection*{What is held fair}
+All three methods receive the \textbf{same projected recordings within a
+condition}. Geometry comparisons retain sensor count and the maximum dimensional
+envelope. Each method has its own threshold from separate background calibration,
+followed by independent background evaluation. Different physical conditions use
+separate noise seeds; small differences across scenarios are not paired evidence.
+
+\subsection*{How success is defined}
+Both-axis success requires wrapped azimuth error and elevation error each at most
+$15^\circ$ in the \emph{same trial}. Joint success additionally requires detection.
+Total angular error measures separation between true and estimated unit vectors:
+\[
+e_\Omega=\operatorname{atan2}\!\left(\|\widehat{\mathbf u}\times\mathbf u\|,
+\widehat{\mathbf u}\cdot\mathbf u\right).
+\]
+Near a pole, azimuth can vary greatly while physical angular separation stays
+small. At an exact pole azimuth is undefined, so both-axis success fails while
+total-angle error remains meaningful. The report uses elevation; zenith error has
+the same magnitude under $\text{zenith}=90^\circ-\text{elevation}$.
+
+\finding{\textbf{Comparison limit.} The older duration report used different source coverage and a finer scan. Its aggregate percentages and these new bounded percentages cannot be treated as a matched before/after algorithm comparison.}
+
+\newpagechapter{Geometry and near-axis localization}
+\begin{center}
+\begin{minipage}{.47\linewidth}\centering
+\begin{tikzpicture}
+\begin{axis}[width=.95\linewidth,height=7.0cm,axis equal image,xmin=-25,xmax=25,ymin=-55,ymax=55,
+ xlabel={$x$ (mm)},ylabel={$z$ (mm)},title={Staggered cylinder},grid=major,mark size=1.7pt]
+\addplot[only marks,blueA] coordinates {(21.463000,-50.000000) (15.176633,-50.000000) (0.000000,-50.000000) (-15.176633,-50.000000) (-21.463000,-50.000000) (-15.176633,-50.000000) (-0.000000,-50.000000) (15.176633,-50.000000) (19.829226,-35.714286) (8.213535,-35.714286) (-8.213535,-35.714286) (-19.829226,-35.714286) (-19.829226,-35.714286) (-8.213535,-35.714286) (8.213535,-35.714286) (19.829226,-35.714286) (21.463000,-21.428571) (15.176633,-21.428571) (0.000000,-21.428571) (-15.176633,-21.428571) (-21.463000,-21.428571) (-15.176633,-21.428571) (-0.000000,-21.428571) (15.176633,-21.428571) (19.829226,-7.142857) (8.213535,-7.142857) (-8.213535,-7.142857) (-19.829226,-7.142857) (-19.829226,-7.142857) (-8.213535,-7.142857) (8.213535,-7.142857) (19.829226,-7.142857) (21.463000,7.142857) (15.176633,7.142857) (0.000000,7.142857) (-15.176633,7.142857) (-21.463000,7.142857) (-15.176633,7.142857) (-0.000000,7.142857) (15.176633,7.142857) (19.829226,21.428571) (8.213535,21.428571) (-8.213535,21.428571) (-19.829226,21.428571) (-19.829226,21.428571) (-8.213535,21.428571) (8.213535,21.428571) (19.829226,21.428571) (21.463000,35.714286) (15.176633,35.714286) (0.000000,35.714286) (-15.176633,35.714286) (-21.463000,35.714286) (-15.176633,35.714286) (-0.000000,35.714286) (15.176633,35.714286) (19.829226,50.000000) (8.213535,50.000000) (-8.213535,50.000000) (-19.829226,50.000000) (-19.829226,50.000000) (-8.213535,50.000000) (8.213535,50.000000) (19.829226,50.000000)};
+\end{axis}
+\end{tikzpicture}\end{minipage}\hfill
+\begin{minipage}{.47\linewidth}\centering\begin{tikzpicture}
+\begin{axis}[width=.95\linewidth,height=7.0cm,axis equal image,
+ xmin=-25,xmax=25,ymin=-55,ymax=55,xlabel={$x$ (mm)},title={Tapered staggered rings},grid=major,mark size=1.7pt]
+\addplot[only marks,greenA] coordinates {(10.731500,-50.000000) (7.588316,-50.000000) (0.000000,-50.000000) (-7.588316,-50.000000) (-10.731500,-50.000000) (-7.588316,-50.000000) (-0.000000,-50.000000) (7.588316,-50.000000) (14.327031,-35.714286) (5.934451,-35.714286) (-5.934451,-35.714286) (-14.327031,-35.714286) (-14.327031,-35.714286) (-5.934451,-35.714286) (5.934451,-35.714286) (14.327031,-35.714286) (19.337495,-21.428571) (13.673674,-21.428571) (0.000000,-21.428571) (-13.673674,-21.428571) (-19.337495,-21.428571) (-13.673674,-21.428571) (-0.000000,-21.428571) (13.673674,-21.428571) (19.829226,-7.142857) (8.213535,-7.142857) (-8.213535,-7.142857) (-19.829226,-7.142857) (-19.829226,-7.142857) (-8.213535,-7.142857) (8.213535,-7.142857) (19.829226,-7.142857) (21.463000,7.142857) (15.176633,7.142857) (0.000000,7.142857) (-15.176633,7.142857) (-21.463000,7.142857) (-15.176633,7.142857) (-0.000000,7.142857) (15.176633,7.142857) (17.865516,21.428571) (7.400139,21.428571) (-7.400139,21.428571) (-17.865516,21.428571) (-17.865516,21.428571) (-7.400139,21.428571) (7.400139,21.428571) (17.865516,21.428571) (15.507467,35.714286) (10.965435,35.714286) (0.000000,35.714286) (-10.965435,35.714286) (-15.507467,35.714286) (-10.965435,35.714286) (-0.000000,35.714286) (10.965435,35.714286) (9.914613,50.000000) (4.106767,50.000000) (-4.106767,50.000000) (-9.914613,50.000000) (-9.914613,50.000000) (-4.106767,50.000000) (4.106767,50.000000) (9.914613,50.000000)};
+\end{axis}
+\end{tikzpicture}\end{minipage}
+\end{center}
+\textbf{Figure 1.} Actual sensor-coordinate side projections; some sensors overlap.
+The cylinder keeps radius 21.463 mm. The taper has 10.732 mm end radii and two
+largest central rings at radius 21.463 mm. Both have 14.286 mm ring spacing.
+These point coordinates do not establish PCB, port or housing clearance.
+
+\small
+\begin{tabular}{@{}llrrr@{}}
+\toprule
+Geometry & Method & Both axes (\%) & 95\% interval & Near-axis (\%) \\
+\midrule
+Cylinder & Delay and sum & 61.8 & 53.7--69.3 & 44.8 \\
+Cylinder & Differential & 59.0 & 50.9--66.7 & 40.6 \\
+Cylinder & Ring Fourier & 61.8 & 53.7--69.3 & 44.8 \\
+Tapered & Delay and sum & 54.9 & 46.7--62.8 & 34.4 \\
+Tapered & Differential & 54.9 & 46.7--62.8 & 34.4 \\
+Tapered & Ring Fourier & 54.9 & 46.7--62.8 & 34.4 \\
+\bottomrule
+\end{tabular}
+\par
+\normalsize
+
+
+\textbf{Table 1.} Direct continuous 1 kHz, 50 ms, $-15$ dB. Near-axis means
+the prescribed $\pm75^\circ$ elevations (96 trials). Intervals are pointwise
+Wilson bounds conditional on the simulation settings, not hardware uncertainty.
+
+Tapering did not demonstrate improved 1 kHz localization in this small sample.
+The intervals overlap, and the comparison is too limited to establish a geometry
+ranking. Keeping the maximum diameter does not keep every sensor's horizontal
+aperture: the tapered end sensors are closer to the axis.
+
+\newpagechapter{Bursts and reflected-arrival timing}
+The controlled echo uses \textbf{10 ms extra center delay}, pressure ratio
+\textbf{0.5}, azimuth offset \textbf{$110^\circ$}, and echo elevation
+\textbf{$10^\circ$}. The delay and ratio are prescribed sensitivity values.
+
+\begin{center}
+\begin{tikzpicture}[x=.215cm,y=.65cm,font=\small]
+\draw[->] (0,0)--(52,0) node[right]{ms};
+\foreach \x in {0,5,10,15,25,50}{\draw (\x,.1)--(\x,-.1) node[below]{\x};}
+\node[anchor=east] at (-1,1){Direct, continuous};
+\fill[blueA!65] (0,.75) rectangle (50,1.15);
+\node[anchor=east] at (-1,2){Echo, continuous};
+\fill[orangeA!65] (10,1.75) rectangle (50,2.15);
+\node[anchor=east] at (-1,3){Direct, 5 ms burst};
+\fill[blueA!65] (0,2.75) rectangle (5,3.15);
+\node[anchor=east] at (-1,4){Echo of that burst};
+\fill[orangeA!65] (10,3.75) rectangle (15,4.15);
+\node[anchor=east] at (-1,5){5 ms observation};
+\draw[thick,greenA] (.1,4.75) rectangle (5.1,5.15);
+\node[anchor=east] at (-1,6){50 ms observation};
+\draw[thick,greenA] (.1,5.75) rectangle (50.1,6.15);
+\end{tikzpicture}
+\end{center}
+\textbf{Figure 2.} Timing relative to direct arrival at the array center. Sensor
+travel-time differences and channel timing errors are evaluated individually in
+the simulation; this schematic suppresses those small offsets for clarity.
+
+\subsection*{Why a longer window can help or hurt}
+For a continuous direct tone, additional coherent samples provide more averaging.
+For a 5 ms burst observed over 50 ms, the signal has ended during most of the
+record. At equal active RMS pressure, extending the analysis window does not add
+transmitted signal energy. A delayed echo may also enter and change the apparent
+spatial phase pattern.
+
+The new path diagnostics record the earliest reflected arrival at any sensor and
+whether the observation ends before it. Both 5 ms controlled-echo windows end
+before that echo. Their small percentage differences from direct-only conditions
+come from separately seeded noise, not an early reflection benefit.
+
+\finding{\textbf{Benchtop implication.} A short source burst and a short analysis window are separate choices. The useful window must contain enough direct signal while accounting for actual reflection timing.}
+
+\subsection*{What the tank model adds}
+The rectangular model adds six single-bounce image sources with distance-based
+delay and $1/r$ pressure spreading. Its footprint is the user-reported approximate
+15 by 10 m; \textbf{3 m depth is hypothetical}. Wall/bottom pressure coefficients
+are 0.8 and the ideal surface coefficient is $-1$. It omits higher-order echoes,
+mesh/platform scattering, tube propagation and fluid-structure coupling.
+
+\newpagechapter{The 1 kHz results: timing dominates this example}
+\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Scenario & ms & Delay/sum & Differential & Ring Fourier \\
+\midrule
+Continuous, direct only & 5 & 23.6 & 22.2 & 23.6 \\
+ & 50 & 61.8 & 59.0 & 61.8 \\
+\addlinespace[3pt]
+Continuous, one echo & 5 & 28.5 & 29.9 & 30.6 \\
+ & 50 & 2.8 & 2.8 & 2.8 \\
+\addlinespace[3pt]
+5 ms burst, direct only & 5 & 29.9 & 25.0 & 29.9 \\
+ & 50 & 9.7 & 7.6 & 11.1 \\
+\addlinespace[3pt]
+5 ms burst, one echo & 5 & 25.0 & 24.3 & 27.8 \\
+ & 50 & 2.8 & 4.2 & 2.8 \\
+\addlinespace[3pt]
+First-order tank & 5 & 18.1 & 20.1 & 17.4 \\
+ & 50 & 27.1 & 36.1 & 27.1 \\
+\addlinespace[3pt]
+Echo and imperfections & 5 & 36.8 & 32.6 & 37.5 \\
+ & 50 & 2.8 & 4.2 & 2.8 \\
+\addlinespace[3pt]
+\bottomrule
+\end{tabular}
+\par
+\normalsize
+
+\textbf{Table 2.} Both-axis success (\%) for the staggered cylinder. Each entry
+uses 144 source-present trials. These are descriptive observations, not a
+selection-adjusted ranking or an operating specification.
+
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=.92\linewidth,height=5.0cm,xmode=log,xmin=4,xmax=60,ymin=0,ymax=100,
+ xtick={5,50},xticklabels={5,50},xlabel={Observation (ms)},ylabel={Both-axis success (\%)},
+ grid=major,legend columns=2,legend style={font=\small,at={(.5,1.04)},anchor=south,draw=none},thick]
+\addplot+[blueA,solid,mark=*,error bars/.cd,y dir=both,y explicit] coordinates {(5,23.61111111) += (0,7.56571810) -= (0,6.19435948) (50,61.80555556) += (0,7.53109410) -= (0,8.14459664)};\addlegendentry{Continuous direct}
+\addplot+[orangeA,dashed,mark=*,error bars/.cd,y dir=both,y explicit] coordinates {(5,28.47222222) += (0,7.85525890) -= (0,6.73651896) (50,2.77777778) += (0,4.14637616) -= (0,1.69236598)};\addlegendentry{Continuous plus echo}
+\addplot+[greenA,dotted,mark=*,error bars/.cd,y dir=both,y explicit] coordinates {(5,29.86111111) += (0,7.91886181) -= (0,6.87229864) (50,9.72222222) += (0,5.93544328) -= (0,3.84231696)};\addlegendentry{5 ms direct burst}
+\addplot+[black,dashdotted,mark=*,error bars/.cd,y dir=both,y explicit] coordinates {(5,18.05555556) += (0,7.08567903) -= (0,5.42561332) (50,27.08333333) += (0,7.78348610) -= (0,6.59256940)};\addlegendentry{First-order tank}
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\textbf{Figure 3.} Delay-and-sum subset of Table 2; bars are pointwise 95\%
+Wilson intervals. Lines connect only the two tested windows, not an interpolated
+performance model. The echo and tank cases are different physical assumptions.
+
+\newpagechapter{Differential processing: what changed and what it did}
+The new processor fits an affine pressure field to the three-dimensional nominal
+coordinates:
+\[
+p(\mathbf r)\simeq p_0+i k\,\mathbf r^\mathsf{T}\mathbf v,
+\qquad k=2\pi f/c.
+\]
+A fixed ridge parameter ($10^{-3}$) stabilizes the gradient fit. For a candidate
+direction $\mathbf u$, the first-order response is proportional to
+$(p_0+\mathbf u^\mathsf{T}\mathbf v)/2$, then normalized using its exact nominal
+plane-wave response. This tests one explicit differential construction; it does
+not represent all possible differential-array designs.
+
+\subsection*{Directionality has a noise cost}
+For a unity-response weight vector, nominal white-noise gain is
+\[
+G_{\rm WN}=\frac{1}{\sum_n |w_n|^2},\qquad
+G_{\rm WN,dB}=10\log_{10}G_{\rm WN}.
+\]
+This diagnostic assumes independent equal-variance channel noise. It is not the
+actual gain for every correlated-noise scenario.
+
+\begin{center}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+1 kHz geometry & Delay/sum minimum WNG & Differential minimum WNG \\
+\midrule
+Cylinder & 18.06 dB & 0.25 dB \\
+Tapered & 18.06 dB & $-1.63$ dB \\
+\bottomrule
+\end{tabular}
+\end{center}
+\textbf{Table 3.} Minimum over the prescribed steering grid, not a measured
+hardware gain. Every method's detector is calibrated against its own noise.
+
+At 1 kHz and 50 ms, direct-only cylinder success is 61.8\% for delay and sum and
+59.0\% for this differential processor. In the hypothetical tank case it is
+27.1\% and 36.1\%, respectively. The mixed pattern does not establish a consistent
+advantage or justify replacing the reference method.
+
+\subsection*{Validity must follow frequency}
+The implementation reports $k\max_n\|\mathbf r_n\|$ and flags values exceeding
+0.5 rad. That threshold is a declared screening assumption, not a universal
+accuracy theorem. Both geometries satisfy it at 1 kHz and exceed it at 10/60 kHz.
+The high-frequency differential outputs are retained as \textbf{out-of-range
+diagnostics}, not valid performance claims for a small-aperture differential
+design.
+
+\finding{\textbf{Finding.} More directional-looking processing did not consistently produce better localization here. White-noise gain, calibration sensitivity, validity range and actual error all matter.}
+
+\newpagechapter{Spatial Fourier analysis and frequency dependence}
+For each ring, the new circular transform keeps modes $m=-1,0,+1$:
+\[
+b_{\ell m}=\frac{1}{M_\ell}\sum_{n\in\ell}
+z_n e^{-i m\theta_n}.
+\]
+The processor matches those coefficients to the predicted plane-wave response.
+It retains actual ring radii and stagger phases. It is \textbf{ring Fourier
+processing}, not a spherical transform, radial deconvolution or an adaptive
+noise-whitened optimum. The surface need not be spherical.
+
+\subsection*{What retaining only three modes did}
+At 1 kHz the observed ring Fourier rates closely follow delay and sum. The
+transform reorganizes the same recordings; it does not create new acoustic
+information. Clean modal power, estimated modal noise power and modal SNR are
+saved so that weak or unstable modes can be inspected.
+
+\begin{center}
+\begin{tabular}{@{}rlrr@{}}
+\toprule
+Frequency (kHz) & Geometry & Delay/sum (\%) & Ring Fourier (\%) \\
+\midrule
+10 & Cylinder & 97.2 & 97.2 \\
+10 & Tapered & 93.8 & 92.4 \\
+60 & Cylinder & 100.0 & 9.7 \\
+60 & Tapered & 100.0 & 100.0 \\
+\bottomrule
+\end{tabular}
+\end{center}
+\textbf{Table 4.} Direct continuous signal, 5 ms, $-15$ dB; 144 trials per
+entry. The 10 and 60 kHz carriers are evaluated separately from 1 kHz.
+An observed 100\% is finite-sample success, not a guarantee.
+
+\finding{\textbf{Important interaction.} At 60 kHz, the cylinder's truncated ring Fourier scan gives 9.7\% both-axis success while the tapered candidate gives 100.0\% in this bounded direct-only case. Delay and sum gives 100.0\% for both.}
+
+This is evidence that \textbf{geometry and retained angular modes interact}.
+It is not evidence that the taper is generally superior, or that circular
+Fourier processing inherently fails at 60 kHz. Higher-order modes, different
+geometries, more directions and repeated realizations need a matched comparison.
+The differential method is omitted from this table because it is outside its
+declared approximation range at both frequencies.
+
+\subsection*{A useful software check}
+A test using a complete distinct angular basis on an odd-sized ring recovers
+the sensor-space delay-and-sum weights. This checks transform normalization and
+phase conventions. The executed order-1 study deliberately truncates that basis.
+
+\newpagechapter{Channel imperfections, noise and detection}
+\begin{tabularx}{\linewidth}{@{}p{.42\linewidth}Y@{}}
+\toprule
+Combined-case setting & Hypothetical value and role \\
+\midrule
+Gain standard deviation & 0.5 dB across channels \\
+Phase standard deviation & $1^\circ$, a narrowband response mismatch \\
+Timing standard deviation & $1\,\mu$s; delays the received waveform \\
+Position standard deviation & 0.2 mm independently in each coordinate \\
+Ambient correlation fraction & 0.25 common component in the combined case \\
+Independent self-noise fraction & 0.25 of nominal pre-response noise variance \\
+\bottomrule
+\end{tabularx}
+
+Errors are fixed across records of one hypothetical hardware realization.
+The same standardized device draws are used across scenarios/geometries.
+These magnitudes are \textbf{not measured waterproofed MEMS responses}.
+The combined case also contains the controlled echo, so its outcome cannot
+isolate any one hardware effect. Separate one-factor scenarios are configured
+for the unexecuted research profile.
+
+\subsection*{What the new noise model means}
+Ambient covariance is $(1-\rho)I+\rho C$. $C$ can represent a common component
+or ideal isotropic diffuse narrowband coherence $\sin(kd)/(kd)$.
+Independent self-noise is added after channel response. Gain, phase and timing
+act on ambient noise through a target-frequency transfer.
+
+The projected real/imaginary covariance is calculated exactly for the rectangular,
+mean-removed tone estimator, including noninteger-cycle windows. This avoids
+assuming circular complex noise when the finite window does not justify it.
+The model still does not synthesize a complete causal broadband waterproofing
+filter or a measured sensor self-noise spectrum.
+
+\subsection*{Detection must remain separate from localization}
+At direct-only 1 kHz/50 ms, all three cylinder methods detect all 144 signals,
+but both-axis success is only 59.0--61.8\%. Detection alone therefore does not
+establish correct direction.
+
+Across the 1 kHz run, observed false alarms range from \textbf{1.76\% to 9.18\%}
+against a nominal 5\% target. The calibration and evaluation counts are modest.
+Pointwise Wilson intervals do not include the full uncertainty in the estimated
+threshold, hardware population or changing real backgrounds.
+
+\finding{\textbf{Detection limit not established.} The input SNR is a hypothetical source-reference/full-band ratio, not a minimum received pressure, a calibrated hydrophone sensitivity, or a useful source-distance limit.}
+
+\newpagechapter{Validation, reproducibility and practical next steps}
+\begin{tabularx}{\linewidth}{@{}p{.42\linewidth}Y@{}}
+\toprule
+Check & Recorded outcome \\
+\midrule
+Full MATLAB suite & 141 tests passed; zero failed/incomplete \\
+New physics/processing tests & 16 tests; analytic arrivals, noise covariance, scan conventions and resume behavior \\
+Code Analyzer & Zero findings across source, configuration, simulations and tests \\
+Completed primary profile & 24 conditions; 72 method rows; 432 direction rows \\
+Completed high-frequency profile & 16 conditions; 48 method rows; 288 direction rows \\
+Output audit & All 40 checkpoints present; condition keys, probabilities, intervals and timing checks passed \\
+Research workload & 11,070 conditions previewed; not executed \\
+\bottomrule
+\end{tabularx}
+
+Regression checks compare normalized 1 kHz channel coefficients with the original
+sampled/interpolated implementation within its stated interpolation error.
+Other checks include no echo contribution before arrival, zero-reflection limits,
+surface pressure sign, correlated-noise limiting cases, private random streams,
+pole handling, and Fourier-basis equivalence. \textbf{Passing these checks validates
+the implementation of the assumptions, not their completeness for the tank.}
+
+Each condition preserves source-present trial estimates, calibration/evaluation
+noise statistics, thresholds, actual hardware draws, paths and clean coefficients.
+Plans preserve configuration, seeds, source text, MATLAB/platform metadata and
+Git state. Incompatible source/config changes require a fresh output folder.
+The pre-implementation GitHub snapshot remains unchanged; the new implementation
+and runs are local to the project at report preparation.
+
+\subsection*{What to do with these findings}
+\begin{enumerate}
+\item Keep pure 1 kHz localization as the reference requirement and retain higher-frequency checks separately.
+\item Measure tank depth, source/array positions and the direct-to-reflected arrival timing. Use those to choose burst and observation windows.
+\item Obtain channel gain/phase, timing, noise and underwater response after waterproofing. Replace hypothetical error values with measured distributions.
+\item Run the separate error and echo parameter sweeps with more device realizations and direction coverage before selecting a processor or geometry.
+\item Characterize the tube before introducing casing transmission, guided propagation or structural coupling. Treat full reverberation as a separate model extension.
+\end{enumerate}
+
+\newpagechapter{Complete tapered-array 1 kHz results}
+\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Scenario & ms & Delay/sum & Differential & Ring Fourier \\
+\midrule
+Continuous, direct only & 5 & 22.9 & 20.8 & 22.2 \\
+ & 50 & 54.9 & 54.9 & 54.9 \\
+\addlinespace[3pt]
+Continuous, one echo & 5 & 19.4 & 18.1 & 18.8 \\
+ & 50 & 4.2 & 4.9 & 3.5 \\
+\addlinespace[3pt]
+5 ms burst, direct only & 5 & 27.1 & 25.7 & 27.8 \\
+ & 50 & 9.7 & 7.6 & 9.7 \\
+\addlinespace[3pt]
+5 ms burst, one echo & 5 & 22.9 & 20.1 & 22.9 \\
+ & 50 & 4.2 & 3.5 & 4.2 \\
+\addlinespace[3pt]
+First-order tank & 5 & 20.8 & 16.7 & 21.5 \\
+ & 50 & 10.4 & 32.6 & 10.4 \\
+\addlinespace[3pt]
+Echo and imperfections & 5 & 27.8 & 22.9 & 27.1 \\
+ & 50 & 4.2 & 4.9 & 4.2 \\
+\addlinespace[3pt]
+\bottomrule
+\end{tabular}
+\par
+\normalsize
+
+\textbf{Table 5.} Both-axis success (\%) under the same bounded settings as
+Table 2. Taper and cylinder comparisons use separate noise seeds. Small observed
+differences do not establish statistically reliable superiority.
+
+\subsection*{Why total-angle and azimuth errors both matter}
+The following direction-resolved example uses the \emph{cylinder}, delay and sum,
+direct continuous 1 kHz and 50 ms. Each row has 24 trials.
+
+\begin{center}\small
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+True azimuth & True elevation & Both axes (\%) & Azimuth p95 & Total-angle p95 \\
+\midrule
+37 & -75 & 45.8 & 37.0 & 16.7 \\
+127 & -75 & 33.3 & 49.9 & 16.9 \\
+37 & 0 & 100.0 & 8.0 & 8.0 \\
+127 & 0 & 91.7 & 19.9 & 21.2 \\
+37 & 75 & 66.7 & 65.8 & 16.9 \\
+127 & 75 & 33.3 & 52.0 & 17.1 \\
+\bottomrule
+\end{tabular}\end{center}
+
+\textbf{Table 6.} Angles and errors in degrees. The per-direction samples are
+small. Near vertical incidence, a large azimuth-coordinate error can correspond
+to a much smaller physical angular separation. Neither metric should silently
+replace the other when stating the localization requirement.
+
+\newpagechapter{Source map and report provenance}
+\small
+\begin{tabularx}{\linewidth}{@{}p{.49\linewidth}Y@{}}
+\toprule
+New implementation component & Responsibility \\
+\midrule
+\texttt{waterRobustnessConfig} & Bounded/research profiles and declared assumptions \\
+\texttt{validateWaterRobustnessConfig} & Parameter checks, geometry validation and workload preview \\
+\texttt{createWaterRobustnessGeometry} & Matched cylindrical/tapered coordinates \\
+\texttt{createWaterAcousticPaths} & Direct, controlled-echo and first-order image paths \\
+\texttt{projectWaterBurst} & Timed gated-carrier waveforms and known-tone projection \\
+\texttt{createWaterHardwareErrors} & Fixed hypothetical device perturbations \\
+\texttt{waterProjectionCovariance} & Finite-window real/imaginary noise covariance \\
+\texttt{drawWaterProjectedNoise} & Ambient coherence, response and self-noise projection \\
+\texttt{createWaterProcessingWeights} & Reference, differential and ring-mode weights \\
+\texttt{runWaterRobustnessBlock} & Same-recording method comparisons and metrics \\
+\texttt{runWaterRobustnessStudy} & Planned matrix, checkpoints, metadata and tables \\
+\texttt{plotWaterRobustnessStudy} & Figures from saved numerical results \\
+\texttt{runWaterRobustness.m} & New bounded experiment entry point \\
+\texttt{TestWaterRobustnessStudy} & Sixteen focused regression/physics tests \\
+\bottomrule
+\end{tabularx}
+\normalsize
+
+\subsection*{Inputs retained with this report}
+The companion folder contains copies of the validated main/high-frequency summary,
+direction, paired-comparison, path and ring-mode CSV tables, original output audits,
+and a report provenance/checksum record. The editable \LaTeX{} embeds the numerical
+table and chart data and needs no external figures. The full MAT checkpoints
+remain in the project's results folders.
+
+\subsection*{Method references and earlier baseline}
+\begin{enumerate}[label={[\arabic*]},itemsep=4pt]
+\item Allen and Berkley (1979), \emph{Image method for efficiently simulating small-room acoustics}, JASA 65, 943--950. DOI: \href{https://doi.org/10.1121/1.382599}{10.1121/1.382599}. Basis for image paths; underwater boundary values and first-order truncation here are separately declared assumptions.
+\item \href{https://www.mathworks.com/help/phased/ug/signal-processing-using-the-measured-array-manifold.html}{MathWorks: Array Signal Processing Using the Measured Array Manifold}. Relevant to future measured-response work, not a capability validated in these runs.
+\item Project report, \emph{Sensor allocation and observation time in water}, November 3, 2026, 49 pages. Prior steady known-tone reference; its settings and results are preserved rather than replaced by this report.
+\end{enumerate}
+\end{document}

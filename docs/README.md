@@ -10,6 +10,13 @@
 | [descriptive_reporting.md](descriptive_reporting.md) | Probabilities, distributions, baselines, timing and extrema |
 | [power_accounting.md](power_accounting.md) | Component powers, normalization, same-weight processing and SNR |
 | [stacked_circular_arrays.md](stacked_circular_arrays.md) | Ring configuration, ordering, bounds and geometry reports |
+| [water_robustness_study.md](water_robustness_study.md) | Opt-in burst/echo/tank sensitivity, differential and ring-mode processing |
+| [water_robustness_initial_results.md](water_robustness_initial_results.md) | Initial bounded comparisons and interpretation |
+| [water_optimization_study.md](water_optimization_study.md) | Complete Fourier basis, constrained differential processing, frozen tuning and held-out evaluation |
+| [water_optimization_findings.md](water_optimization_findings.md) | Audited held-out results and original-settings Fourier replay |
+| [water_operating_findings.md](water_operating_findings.md) | Executed November 7 timing/level results and conditional operating brackets |
+| [water_operating_study.md](water_operating_study.md) | Burst/gate timing atlas, fixed-noise signal-level curves and observed operating brackets |
+| [presentations/README.md](presentations/README.md) | Latest edited progress presentation and source-data scope |
 | [validation.md](validation.md) | Consolidated executed software verification and limits |
 | [roadmap.md](roadmap.md) | Planned capabilities and dependencies |
 | [requirements_traceability.md](requirements_traceability.md) | Historical customer requirements and unresolved interpretations |
@@ -23,6 +30,9 @@ method documents. See [results/README.md](../results/README.md) for current data
 
 | Entry point under `simulations/` | Purpose |
 |---|---|
+| `runWaterRobustness.m` | New bounded burst/reflection sensitivity run; separate from legacy free-field studies |
+| `runWaterOperating.m` | Prespecified clean-gate atlas and source-level operating curves using fixed DAS |
+| `runWaterOptimization.m` | Prespecified development search followed by frozen held-out staged comparisons |
 | `runBaseline.m` | Noiseless arrival-delay reference |
 | `runDetectionPerformanceStudy.m` | Three detectors, independent calibration/evaluation, ROC and power accounting |
 | `runDesignComparison.m` | Planar geometry/count comparison with checkpoints |

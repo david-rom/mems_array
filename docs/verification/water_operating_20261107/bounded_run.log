@@ -1,0 +1,153 @@
+WARNING: package com.sun.awt not in java.desktop
+WARNING: package com.sun.awt not in java.desktop
+Timing atlas 12/360
+Timing atlas 24/360
+Timing atlas 36/360
+Timing atlas 48/360
+Timing atlas 60/360
+Timing atlas 72/360
+Timing atlas 84/360
+Timing atlas 96/360
+Timing atlas 108/360
+Timing atlas 120/360
+Timing atlas 132/360
+Timing atlas 144/360
+Timing atlas 156/360
+Timing atlas 168/360
+Timing atlas 180/360
+Timing atlas 192/360
+Timing atlas 204/360
+Timing atlas 216/360
+Timing atlas 228/360
+Timing atlas 240/360
+Timing atlas 252/360
+Timing atlas 264/360
+Timing atlas 276/360
+Timing atlas 288/360
+Timing atlas 300/360
+Timing atlas 312/360
+Timing atlas 324/360
+Timing atlas 336/360
+Timing atlas 348/360
+Timing atlas 360/360
+Operating sweep 1/120: stacked-staggered direct-r1 burst 5.0 ms gate 1.0 ms replicate 1
+Operating sweep 2/120: stacked-staggered direct-r1 burst 5.0 ms gate 1.0 ms replicate 2
+Operating sweep 3/120: stacked-staggered direct-r1 burst 5.0 ms gate 5.0 ms replicate 1
+Operating sweep 4/120: stacked-staggered direct-r1 burst 5.0 ms gate 5.0 ms replicate 2
+Operating sweep 5/120: stacked-staggered direct-r1 burst 5.0 ms gate 20.0 ms replicate 1
+Operating sweep 6/120: stacked-staggered direct-r1 burst 5.0 ms gate 20.0 ms replicate 2
+Operating sweep 7/120: stacked-staggered direct-r1 burst 20.0 ms gate 1.0 ms replicate 1
+Operating sweep 8/120: stacked-staggered direct-r1 burst 20.0 ms gate 1.0 ms replicate 2
+Operating sweep 9/120: stacked-staggered direct-r1 burst 20.0 ms gate 5.0 ms replicate 1
+Operating sweep 10/120: stacked-staggered direct-r1 burst 20.0 ms gate 5.0 ms replicate 2
+Operating sweep 11/120: stacked-staggered direct-r1 burst 20.0 ms gate 20.0 ms replicate 1
+Operating sweep 12/120: stacked-staggered direct-r1 burst 20.0 ms gate 20.0 ms replicate 2
+Operating sweep 13/120: stacked-staggered echo-2ms burst 5.0 ms gate 1.0 ms replicate 1
+Operating sweep 14/120: stacked-staggered echo-2ms burst 5.0 ms gate 1.0 ms replicate 2
+Operating sweep 15/120: stacked-staggered echo-2ms burst 5.0 ms gate 5.0 ms replicate 1
+Operating sweep 16/120: stacked-staggered echo-2ms burst 5.0 ms gate 5.0 ms replicate 2
+Operating sweep 17/120: stacked-staggered echo-2ms burst 5.0 ms gate 20.0 ms replicate 1
+Operating sweep 18/120: stacked-staggered echo-2ms burst 5.0 ms gate 20.0 ms replicate 2
+Operating sweep 19/120: stacked-staggered echo-2ms burst 20.0 ms gate 1.0 ms replicate 1
+Operating sweep 20/120: stacked-staggered echo-2ms burst 20.0 ms gate 1.0 ms replicate 2
+Operating sweep 21/120: stacked-staggered echo-2ms burst 20.0 ms gate 5.0 ms replicate 1
+Operating sweep 22/120: stacked-staggered echo-2ms burst 20.0 ms gate 5.0 ms replicate 2
+Operating sweep 23/120: stacked-staggered echo-2ms burst 20.0 ms gate 20.0 ms replicate 1
+Operating sweep 24/120: stacked-staggered echo-2ms burst 20.0 ms gate 20.0 ms replicate 2
+Operating sweep 25/120: stacked-staggered echo-10ms burst 5.0 ms gate 1.0 ms replicate 1
+Operating sweep 26/120: stacked-staggered echo-10ms burst 5.0 ms gate 1.0 ms replicate 2
+Operating sweep 27/120: stacked-staggered echo-10ms burst 5.0 ms gate 5.0 ms replicate 1
+Operating sweep 28/120: stacked-staggered echo-10ms burst 5.0 ms gate 5.0 ms replicate 2
+Operating sweep 29/120: stacked-staggered echo-10ms burst 5.0 ms gate 20.0 ms replicate 1
+Operating sweep 30/120: stacked-staggered echo-10ms burst 5.0 ms gate 20.0 ms replicate 2
+Operating sweep 31/120: stacked-staggered echo-10ms burst 20.0 ms gate 1.0 ms replicate 1
+Operating sweep 32/120: stacked-staggered echo-10ms burst 20.0 ms gate 1.0 ms replicate 2
+Operating sweep 33/120: stacked-staggered echo-10ms burst 20.0 ms gate 5.0 ms replicate 1
+Operating sweep 34/120: stacked-staggered echo-10ms burst 20.0 ms gate 5.0 ms replicate 2
+Operating sweep 35/120: stacked-staggered echo-10ms burst 20.0 ms gate 20.0 ms replicate 1
+Operating sweep 36/120: stacked-staggered echo-10ms burst 20.0 ms gate 20.0 ms replicate 2
+Operating sweep 37/120: stacked-staggered tank-r0p5 burst 5.0 ms gate 1.0 ms replicate 1
+Operating sweep 38/120: stacked-staggered tank-r0p5 burst 5.0 ms gate 1.0 ms replicate 2
+Operating sweep 39/120: stacked-staggered tank-r0p5 burst 5.0 ms gate 5.0 ms replicate 1
+Operating sweep 40/120: stacked-staggered tank-r0p5 burst 5.0 ms gate 5.0 ms replicate 2
+Operating sweep 41/120: stacked-staggered tank-r0p5 burst 5.0 ms gate 20.0 ms replicate 1
+Operating sweep 42/120: stacked-staggered tank-r0p5 burst 5.0 ms gate 20.0 ms replicate 2
+Operating sweep 43/120: stacked-staggered tank-r0p5 burst 20.0 ms gate 1.0 ms replicate 1
+Operating sweep 44/120: stacked-staggered tank-r0p5 burst 20.0 ms gate 1.0 ms replicate 2
+Operating sweep 45/120: stacked-staggered tank-r0p5 burst 20.0 ms gate 5.0 ms replicate 1
+Operating sweep 46/120: stacked-staggered tank-r0p5 burst 20.0 ms gate 5.0 ms replicate 2
+Operating sweep 47/120: stacked-staggered tank-r0p5 burst 20.0 ms gate 20.0 ms replicate 1
+Operating sweep 48/120: stacked-staggered tank-r0p5 burst 20.0 ms gate 20.0 ms replicate 2
+Operating sweep 49/120: stacked-staggered tank-r1p4 burst 5.0 ms gate 1.0 ms replicate 1
+Operating sweep 50/120: stacked-staggered tank-r1p4 burst 5.0 ms gate 1.0 ms replicate 2
+Operating sweep 51/120: stacked-staggered tank-r1p4 burst 5.0 ms gate 5.0 ms replicate 1
+Operating sweep 52/120: stacked-staggered tank-r1p4 burst 5.0 ms gate 5.0 ms replicate 2
+Operating sweep 53/120: stacked-staggered tank-r1p4 burst 5.0 ms gate 20.0 ms replicate 1
+Operating sweep 54/120: stacked-staggered tank-r1p4 burst 5.0 ms gate 20.0 ms replicate 2
+Operating sweep 55/120: stacked-staggered tank-r1p4 burst 20.0 ms gate 1.0 ms replicate 1
+Operating sweep 56/120: stacked-staggered tank-r1p4 burst 20.0 ms gate 1.0 ms replicate 2
+Operating sweep 57/120: stacked-staggered tank-r1p4 burst 20.0 ms gate 5.0 ms replicate 1
+Operating sweep 58/120: stacked-staggered tank-r1p4 burst 20.0 ms gate 5.0 ms replicate 2
+Operating sweep 59/120: stacked-staggered tank-r1p4 burst 20.0 ms gate 20.0 ms replicate 1
+Operating sweep 60/120: stacked-staggered tank-r1p4 burst 20.0 ms gate 20.0 ms replicate 2
+Operating sweep 61/120: tapered-staggered direct-r1 burst 5.0 ms gate 1.0 ms replicate 1
+Operating sweep 62/120: tapered-staggered direct-r1 burst 5.0 ms gate 1.0 ms replicate 2
+Operating sweep 63/120: tapered-staggered direct-r1 burst 5.0 ms gate 5.0 ms replicate 1
+Operating sweep 64/120: tapered-staggered direct-r1 burst 5.0 ms gate 5.0 ms replicate 2
+Operating sweep 65/120: tapered-staggered direct-r1 burst 5.0 ms gate 20.0 ms replicate 1
+Operating sweep 66/120: tapered-staggered direct-r1 burst 5.0 ms gate 20.0 ms replicate 2
+Operating sweep 67/120: tapered-staggered direct-r1 burst 20.0 ms gate 1.0 ms replicate 1
+Operating sweep 68/120: tapered-staggered direct-r1 burst 20.0 ms gate 1.0 ms replicate 2
+Operating sweep 69/120: tapered-staggered direct-r1 burst 20.0 ms gate 5.0 ms replicate 1
+Operating sweep 70/120: tapered-staggered direct-r1 burst 20.0 ms gate 5.0 ms replicate 2
+Operating sweep 71/120: tapered-staggered direct-r1 burst 20.0 ms gate 20.0 ms replicate 1
+Operating sweep 72/120: tapered-staggered direct-r1 burst 20.0 ms gate 20.0 ms replicate 2
+Operating sweep 73/120: tapered-staggered echo-2ms burst 5.0 ms gate 1.0 ms replicate 1
+Operating sweep 74/120: tapered-staggered echo-2ms burst 5.0 ms gate 1.0 ms replicate 2
+Operating sweep 75/120: tapered-staggered echo-2ms burst 5.0 ms gate 5.0 ms replicate 1
+Operating sweep 76/120: tapered-staggered echo-2ms burst 5.0 ms gate 5.0 ms replicate 2
+Operating sweep 77/120: tapered-staggered echo-2ms burst 5.0 ms gate 20.0 ms replicate 1
+Operating sweep 78/120: tapered-staggered echo-2ms burst 5.0 ms gate 20.0 ms replicate 2
+Operating sweep 79/120: tapered-staggered echo-2ms burst 20.0 ms gate 1.0 ms replicate 1
+Operating sweep 80/120: tapered-staggered echo-2ms burst 20.0 ms gate 1.0 ms replicate 2
+Operating sweep 81/120: tapered-staggered echo-2ms burst 20.0 ms gate 5.0 ms replicate 1
+Operating sweep 82/120: tapered-staggered echo-2ms burst 20.0 ms gate 5.0 ms replicate 2
+Operating sweep 83/120: tapered-staggered echo-2ms burst 20.0 ms gate 20.0 ms replicate 1
+Operating sweep 84/120: tapered-staggered echo-2ms burst 20.0 ms gate 20.0 ms replicate 2
+Operating sweep 85/120: tapered-staggered echo-10ms burst 5.0 ms gate 1.0 ms replicate 1
+Operating sweep 86/120: tapered-staggered echo-10ms burst 5.0 ms gate 1.0 ms replicate 2
+Operating sweep 87/120: tapered-staggered echo-10ms burst 5.0 ms gate 5.0 ms replicate 1
+Operating sweep 88/120: tapered-staggered echo-10ms burst 5.0 ms gate 5.0 ms replicate 2
+Operating sweep 89/120: tapered-staggered echo-10ms burst 5.0 ms gate 20.0 ms replicate 1
+Operating sweep 90/120: tapered-staggered echo-10ms burst 5.0 ms gate 20.0 ms replicate 2
+Operating sweep 91/120: tapered-staggered echo-10ms burst 20.0 ms gate 1.0 ms replicate 1
+Operating sweep 92/120: tapered-staggered echo-10ms burst 20.0 ms gate 1.0 ms replicate 2
+Operating sweep 93/120: tapered-staggered echo-10ms burst 20.0 ms gate 5.0 ms replicate 1
+Operating sweep 94/120: tapered-staggered echo-10ms burst 20.0 ms gate 5.0 ms replicate 2
+Operating sweep 95/120: tapered-staggered echo-10ms burst 20.0 ms gate 20.0 ms replicate 1
+Operating sweep 96/120: tapered-staggered echo-10ms burst 20.0 ms gate 20.0 ms replicate 2
+Operating sweep 97/120: tapered-staggered tank-r0p5 burst 5.0 ms gate 1.0 ms replicate 1
+Operating sweep 98/120: tapered-staggered tank-r0p5 burst 5.0 ms gate 1.0 ms replicate 2
+Operating sweep 99/120: tapered-staggered tank-r0p5 burst 5.0 ms gate 5.0 ms replicate 1
+Operating sweep 100/120: tapered-staggered tank-r0p5 burst 5.0 ms gate 5.0 ms replicate 2
+Operating sweep 101/120: tapered-staggered tank-r0p5 burst 5.0 ms gate 20.0 ms replicate 1
+Operating sweep 102/120: tapered-staggered tank-r0p5 burst 5.0 ms gate 20.0 ms replicate 2
+Operating sweep 103/120: tapered-staggered tank-r0p5 burst 20.0 ms gate 1.0 ms replicate 1
+Operating sweep 104/120: tapered-staggered tank-r0p5 burst 20.0 ms gate 1.0 ms replicate 2
+Operating sweep 105/120: tapered-staggered tank-r0p5 burst 20.0 ms gate 5.0 ms replicate 1
+Operating sweep 106/120: tapered-staggered tank-r0p5 burst 20.0 ms gate 5.0 ms replicate 2
+Operating sweep 107/120: tapered-staggered tank-r0p5 burst 20.0 ms gate 20.0 ms replicate 1
+Operating sweep 108/120: tapered-staggered tank-r0p5 burst 20.0 ms gate 20.0 ms replicate 2
+Operating sweep 109/120: tapered-staggered tank-r1p4 burst 5.0 ms gate 1.0 ms replicate 1
+Operating sweep 110/120: tapered-staggered tank-r1p4 burst 5.0 ms gate 1.0 ms replicate 2
+Operating sweep 111/120: tapered-staggered tank-r1p4 burst 5.0 ms gate 5.0 ms replicate 1
+Operating sweep 112/120: tapered-staggered tank-r1p4 burst 5.0 ms gate 5.0 ms replicate 2
+Operating sweep 113/120: tapered-staggered tank-r1p4 burst 5.0 ms gate 20.0 ms replicate 1
+Operating sweep 114/120: tapered-staggered tank-r1p4 burst 5.0 ms gate 20.0 ms replicate 2
+Operating sweep 115/120: tapered-staggered tank-r1p4 burst 20.0 ms gate 1.0 ms replicate 1
+Operating sweep 116/120: tapered-staggered tank-r1p4 burst 20.0 ms gate 1.0 ms replicate 2
+Operating sweep 117/120: tapered-staggered tank-r1p4 burst 20.0 ms gate 5.0 ms replicate 1
+Operating sweep 118/120: tapered-staggered tank-r1p4 burst 20.0 ms gate 5.0 ms replicate 2
+Operating sweep 119/120: tapered-staggered tank-r1p4 burst 20.0 ms gate 20.0 ms replicate 1
+Operating sweep 120/120: tapered-staggered tank-r1p4 burst 20.0 ms gate 20.0 ms replicate 2
+OPERATING_STUDY_COMPLETE: 4320 atlas direction rows, 840 operating rows, 60 limit rows

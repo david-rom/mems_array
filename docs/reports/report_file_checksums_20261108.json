@@ -1,0 +1,130 @@
+[
+  {
+    "path": "docs/reports/water_robustness/report_provenance.json",
+    "sha256": "10829468d1e5292a96540a43e14ef42ca4460bcc7972a0c82b88b7cae1341128"
+  },
+  {
+    "path": "docs/reports/water_robustness/report_quality_checks.json",
+    "sha256": "e14121be3caa9ff0eb9f93edc71c481cf5afaa552972f3e0943c9c513d4d03d8"
+  },
+  {
+    "path": "docs/reports/water_robustness/water_robustness_findings.pdf",
+    "sha256": "53e43e2419c6f78f234eb6dc2460577323d0831d034d20b9ddb9190286a777ad"
+  },
+  {
+    "path": "docs/reports/water_robustness/water_robustness_findings.tex",
+    "sha256": "b8d596f1a8f8946646907740af6e37e6d8abaf8aa77dfdd12d962ae1e93bee49"
+  },
+  {
+    "path": "docs/reports/water_robustness/data/high-frequency/direction_summary.csv",
+    "sha256": "2538f09555fea7b5f105a092c7bad53943495b0bc4d9b1e5e4c0662bf41864a0"
+  },
+  {
+    "path": "docs/reports/water_robustness/data/high-frequency/output_audit.json",
+    "sha256": "465663680d2ef28cb90e81b52f884d6981fb8cfb511b37c06bd452ee9888ffba"
+  },
+  {
+    "path": "docs/reports/water_robustness/data/high-frequency/paired_comparisons.csv",
+    "sha256": "56155be7f262a17ad1a8e438309d157c6cb76efabb282d29cd87bbf0f33025fa"
+  },
+  {
+    "path": "docs/reports/water_robustness/data/high-frequency/path_diagnostics.csv",
+    "sha256": "8fd55ce4deac58a2217a2f8de5239a4b1bee2c527088a28e0b13ac45c0a1b9da"
+  },
+  {
+    "path": "docs/reports/water_robustness/data/high-frequency/planned_conditions.csv",
+    "sha256": "4c5f9e3bd026f517d8de4ba8560fac193fa4ada5a3cccc6a8ef04b7f0805e4e8"
+  },
+  {
+    "path": "docs/reports/water_robustness/data/high-frequency/ring_mode_diagnostics.csv",
+    "sha256": "6f39140d11bc827ef6f6c799a2589e00929bae9a6a401b589dfaa8f685d093ee"
+  },
+  {
+    "path": "docs/reports/water_robustness/data/high-frequency/summary.csv",
+    "sha256": "9ed900882b46b558024c523fdc560b288a55222f84a118fbb4f070fb41d9ae4a"
+  },
+  {
+    "path": "docs/reports/water_robustness/data/smoke/direction_summary.csv",
+    "sha256": "869a96133ee738401f38f7f8bf675c76381b5ea12b95943ff2c3c162ab62a0ef"
+  },
+  {
+    "path": "docs/reports/water_robustness/data/smoke/output_audit.json",
+    "sha256": "ff4acb69e2b596f212b8fbb2c936aef53dac1e16964c18a24e0aa20a33c6b3cc"
+  },
+  {
+    "path": "docs/reports/water_robustness/data/smoke/paired_comparisons.csv",
+    "sha256": "4cf362eceeebec980bc39bcf08d86c5b36259584046ca8ecbd9d629acd6c7fde"
+  },
+  {
+    "path": "docs/reports/water_robustness/data/smoke/path_diagnostics.csv",
+    "sha256": "aefc71a0cb27826771ab75b9cc157c0c1a8cd9a4a926a2f32066223d555c3843"
+  },
+  {
+    "path": "docs/reports/water_robustness/data/smoke/planned_conditions.csv",
+    "sha256": "8975b80ed61b9d4c6ed1e2989a775f7861094f9b3a03db8f4bdcbed813e52beb"
+  },
+  {
+    "path": "docs/reports/water_robustness/data/smoke/ring_mode_diagnostics.csv",
+    "sha256": "29c4949ba033a039560de2098cdb0ddf315d9355ae26a297234baf65cc68f41d"
+  },
+  {
+    "path": "docs/reports/water_robustness/data/smoke/summary.csv",
+    "sha256": "0891e3a6dad7ab49f3c97975962e68ed9e11f15d4f7751df06b45e81fb22c987"
+  },
+  {
+    "path": "docs/reports/water_optimization/frozen_selection.csv",
+    "sha256": "d753ac308345383fd441f8a5d526eb04052da20bad147f203338dba3dc469bbc"
+  },
+  {
+    "path": "docs/reports/water_optimization/full_basis_equivalence.csv",
+    "sha256": "aaf062517e4f322c17927d563662a87a54dd689e3055b0a2f7a175818e02f83e"
+  },
+  {
+    "path": "docs/reports/water_optimization/heldout_summary.csv",
+    "sha256": "98bbafac1a872a79a6ec7fbe22ace4c525229268e6b403256c69d4ad43f7ca9b"
+  },
+  {
+    "path": "docs/reports/water_optimization/original_fourier_regression.csv",
+    "sha256": "97d9974b1446109fc30e0858589152f35bde0be2a22b5bae3a93e8c645a5df72"
+  },
+  {
+    "path": "docs/reports/water_optimization/water_optimization_findings.pdf",
+    "sha256": "bddb8f7168ed09100d2057b0669ca539e36716deae7119613edb4b9f50f81b15"
+  },
+  {
+    "path": "docs/reports/water_optimization/water_optimization_findings.tex",
+    "sha256": "c0ee5133d322fc978ffea268661a5f14b793d5a38fb29d4de441688acfd189bd"
+  },
+  {
+    "path": "docs/reports/water_operating/gate_timing_atlas.csv",
+    "sha256": "77d2330f5b905632115288d989af85901d248174cf9b7e1fe63b2223ce3f4b3a"
+  },
+  {
+    "path": "docs/reports/water_operating/operating_limits.csv",
+    "sha256": "1057d8b4557b0c366c90ef111f123948e5bc56fd324a66ded1918eaa0541ba6d"
+  },
+  {
+    "path": "docs/reports/water_operating/operating_summary.csv",
+    "sha256": "974ba2ef2d40b2c57eab24c05fed9993a7fd683ff1cda3716f31a9f0174cf03a"
+  },
+  {
+    "path": "docs/reports/water_operating/output_audit.json",
+    "sha256": "161d2cd7d1024a0b1e551a22a4de63c1be8bc47476c928c8469eaa5a3a0078e5"
+  },
+  {
+    "path": "docs/reports/water_operating/README.txt",
+    "sha256": "6b732d744cdcd3a2d089367323f8312744dc236b46db9eee2cec9c862ddadf7c"
+  },
+  {
+    "path": "docs/reports/water_operating/report_verification.json",
+    "sha256": "f4a620123ca68e2b0dac8dddef868a0599530ae675d613e73604178a020a477a"
+  },
+  {
+    "path": "docs/reports/water_operating/water_operating_findings.pdf",
+    "sha256": "0202439724055f69fbcb1702c5fb6fb80c4d58d44cee8f502cd5b5162d131ffb"
+  },
+  {
+    "path": "docs/reports/water_operating/water_operating_findings.tex",
+    "sha256": "6f20cae23730eb9382901a11ad076daef3c51425dc18e7c2bc209abcc48c6d93"
+  }
+]

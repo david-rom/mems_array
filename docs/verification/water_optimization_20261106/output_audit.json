@@ -1,0 +1,19 @@
+{
+  "all_audits_passed": true,
+  "development_datasets": 8,
+  "heldout_datasets": 48,
+  "candidate_count": 35,
+  "method_rows": 288,
+  "eligible_method_rows": 240,
+  "out_of_band_rows": 48,
+  "heldout_H1_per_case": 768,
+  "complete_basis_max_relative_statistic_difference": 2.12405358969837e-15,
+  "complete_basis_identical_direction_cases": 48,
+  "noise_seed_partitions_disjoint": true,
+  "original_cylinder_order1_rate": 0.0972222222222222,
+  "original_cylinder_complete_rate": 1.0,
+  "tests_passed": 156,
+  "tests_failed": 0,
+  "code_analyzer_findings": 0,
+  "all_evaluation_datasets_created_after_freeze": true
+}
