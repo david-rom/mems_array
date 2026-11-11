@@ -18,7 +18,6 @@
 | [water_operating_study.md](water_operating_study.md) | Burst/gate timing atlas, fixed-noise signal-level curves and observed operating brackets |
 | [water_adaptive_study.md](water_adaptive_study.md) | Multisnapshot MVDR, Capon, MUSIC, combined processing and frozen held-out comparisons |
 | [water_adaptive_findings.md](water_adaptive_findings.md) | Executed adaptive comparison, matched gating control, benefits and failures |
-| [presentations/README.md](presentations/README.md) | Latest edited progress presentation and source-data scope |
 | [validation.md](validation.md) | Consolidated executed software verification and limits |
 | [roadmap.md](roadmap.md) | Planned capabilities and dependencies |
 | [requirements_traceability.md](requirements_traceability.md) | Historical customer requirements and unresolved interpretations |

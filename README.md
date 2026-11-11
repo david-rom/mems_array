@@ -17,7 +17,6 @@ are available in the repository. MAT datasets/checkpoints are release assets.
 - [Robustness report](docs/reports/water_robustness/README.md) (historical prototype comparison)
 - [Optimization report](docs/reports/water_optimization/README.md) (complete Fourier correction and frozen comparisons)
 - [Operating report](docs/reports/water_operating/README.md) (burst/gate timing and fixed-noise level sweeps)
-- [Latest progress presentation](docs/presentations/README.md)
 
 All results remain simulated under documented assumptions. The November 8
 snapshot did not include MVDR or MUSIC. The separate [adaptive processing
