@@ -1,0 +1,14 @@
+[
+  {
+    "file": "data/summary.csv",
+    "source": "results/water_adaptive/bounded_20261110_complete/summary.csv",
+    "sha256": "adc0bc23fdbac44309b6f31caf39250ab43cdc899bc8aeccfeb694ac1e358a02",
+    "matches_canonical": true
+  },
+  {
+    "file": "data/frozen.csv",
+    "source": "results/water_adaptive/bounded_20261110_complete/frozen.csv",
+    "sha256": "d91a3bd0352bcdcf69c31aa9bc5205fd6492093fc6d04f1aa43c996bbe1a04ca",
+    "matches_canonical": true
+  }
+]

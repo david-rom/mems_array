@@ -1,15 +1,25 @@
-# Simulation progress presentation
+# Halliburton presentations
 
-[Latest edited presentation](mems_simulation_direction_with_reflection_data.pptx) includes the reference-prototype conclusion
-and a native editable chart comparing direct sound, a controlled echo and
-first-order tank images. The reflection-results slide occupies position 12.
+[Current concise presentation](halliburton_1khz_localization_concise.pptx) is the
+three-slide 1 kHz customer deck prepared November 10, 2026. It covers array
+size/wavelength/phase, matched full-window versus gated DAS, and proposed method
+comparisons. The editable chart reports simulated mean total angular error,
+not localization success or measured hardware performance.
 
-Its 1 kHz, 50 ms, -15 dB cases differ from the earlier -25 dB duration study.
-Notes identify source rows, trial counts, assumptions and the difference between
-detection and accurate localization. This is simulated evidence, not a measured
-facility performance prediction. Native chart values are rounded to the displayed
-0.1 percentage-point precision; full-precision means remain in the source tables.
+Its 5 ms / 1 ms windows, repeated snapshots and -15 dB source-reference SNR belong
+to `results/water_adaptive/bounded_20261110_complete/`. The chart combines four
+datasets (48 H1 trials) per displayed condition. Known arrival timing and the
+simplified reflection model limit the result. Both bar series use DAS.
 
-Earlier edited presentation variants are preserved in the snapshot release's
-reports-and-presentations archive. This deck includes the user's surrounding
-project slides; unrelated slide content was preserved during the focused edits.
+[Presenter guide](../reports/halliburton_presenter_guide/halliburton_presenter_guide.pdf)
+explains each slide, assumptions, timing, methods, confidence intervals and FAQs.
+[Replacement software text](software_validation_and_planned_work.md) supplies
+concise wording for the surrounding project slides.
+
+## Earlier progress presentation
+
+[Earlier edited presentation](mems_simulation_direction_with_reflection_data.pptx)
+includes the reference-prototype conclusion and reflection results at position 12.
+Its 1 kHz, 50 ms, -15 dB cases differ from both the current adaptive comparison and
+the earlier -25 dB duration study. Do not pool these protocols.
+Earlier variants remain in the November 8 snapshot release archive.

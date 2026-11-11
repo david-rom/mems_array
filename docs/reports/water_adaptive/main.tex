@@ -1,0 +1,343 @@
+\documentclass[10pt,letterpaper]{article}
+\usepackage[margin=0.72in,top=0.78in,bottom=0.68in,headheight=14pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype}
+\usepackage{amsmath,amssymb,booktabs,array,tabularx,graphicx}
+\usepackage[table]{xcolor}
+\usepackage{enumitem,fancyhdr,hyperref}
+\definecolor{ink}{HTML}{263A50}
+\definecolor{teal}{HTML}{007C87}
+\definecolor{pale}{HTML}{EDF4F5}
+\definecolor{muted}{HTML}{566373}
+\hypersetup{colorlinks=true,urlcolor=teal,linkcolor=teal,pdftitle={MEMS Array: Adaptive Beamforming Progress},pdfauthor={MEMS Array Simulation Project}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{muted}MEMS ARRAY / SIMULATION PROGRESS}
+\fancyhead[R]{\small\sffamily\color{muted}10 NOVEMBER 2026}
+\fancyfoot[L]{\footnotesize\color{muted}Prepared for discussion with Halliburton}
+\fancyfoot[R]{\footnotesize\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.16}
+\setlist[itemize]{leftmargin=16pt,itemsep=4pt,topsep=3pt}
+\setlist[enumerate]{leftmargin=18pt,itemsep=4pt,topsep=3pt}
+\newcommand{\sectiontitle}[2]{\vspace{2pt}{\small\sffamily\color{teal}#1}\par\vspace{3pt}{\LARGE\sffamily\bfseries\color{ink}#2}\par\vspace{8pt}}
+\newcommand{\subhead}[1]{\par\vspace{5pt}{\normalsize\sffamily\bfseries\color{ink}#1}\par}
+\newcommand{\captiontext}[1]{{\small\color{muted}#1}\par}
+\newcommand{\code}[1]{\texttt{\small #1}}
+\begin{document}
+\sectiontitle{01 / EXECUTIVE FINDINGS}{Adaptive beamforming and\\reflection robustness}
+{\large MEMS microphone-array simulation progress report}\par
+
+The simulation now compares regularized minimum-variance distortionless-response
+(MVDR) processing, Capon scanning, MUSIC direction estimation and combined
+processing with delay-and-sum (DAS), complete ring Fourier processing and a
+constrained differential design. The primary benchmark retains 64 channels and a
+1\,kHz carrier. Earlier archived studies are preserved.
+
+\colorbox{pale}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\vspace{5pt}
+\textbf{Main finding.} Known-timing early gating produced the clearest improvement
+in several reflection cases. MVDR and MUSIC did not demonstrate a broad additional
+advantage in this bounded comparison.\vspace{5pt}}}
+
+Case-average joint detection/localization success was \textbf{28.3\% for full-window
+DAS}, \textbf{42.0\% for gated DAS} and \textbf{42.3\% for gated MVDR}. These are
+descriptive averages across the prescribed cases, not hardware acceptance rates
+or significance claims.
+
+\begin{center}
+\includegraphics[width=0.96\linewidth,height=3.15in,keepaspectratio]{figures/gating_by_condition.pdf}
+\end{center}
+\captiontext{Figure 1. Each point averages two snapshot counts and two device/noise
+realizations. The gated-DAS control shows that timing accounts for most of the
+observed gain. Gating also reduces direct-sound success in this experiment.}
+
+\textbf{Status:} implemented, tested and executed as a simulation. Known carrier and
+arrival timing, hypothetical channel/tank parameters and a compact low-frequency
+aperture limit interpretation. No measured tank, MEMS hardware or well performance
+is claimed.
+
+\clearpage
+\sectiontitle{02 / EXPERIMENT DESIGN}{A matched, bounded comparison}
+All methods process identical recordings within each case. A full observation and
+its nested early gate share the same underlying noise realization. Changing
+snapshot count changes acquisition duration and available signal energy; it is
+not an equal-observation-time comparison.
+
+\subhead{Primary benchmark}
+\begin{tabularx}{\linewidth}{@{}p{0.37\linewidth}X@{}}
+\toprule
+Parameter & Implemented setting\\
+\midrule
+Array & 64 sensors; 8 staggered rings of 8 sensors\\
+Maximum diameter / active height & 42.926\,mm / 100\,mm\\
+Carrier / nominal sound speed & 1\,kHz / 1480\,m\,s$^{-1}$\\
+Wavelength & 1.48\,m; diameter/$\lambda=0.0290$, height/$\lambda=0.0676$\\
+Source / reference level & 1\,m range; 1\,Pa RMS at 1\,m; reference SNR $-15$\,dB against time-domain noise\\
+Sampling / observation windows & 192\,kHz; full window 5\,ms; early gate 1\,ms\\
+Gate placement / burst period & Starts 0.1\,ms after known direct-center arrival; 40\,ms period\\
+Snapshots / acquisition span & $K=8$ or 64; 0.285\,s or 2.525\,s full-window span\\
+Nuisance-only training & 128 snapshots, separate from each record's $K$ snapshots\\
+Held-out directions & $(37^\circ,-45^\circ)$, $(127^\circ,15^\circ)$, $(277^\circ,45^\circ)$\\
+Scan / success tolerance & 15$^\circ$ azimuth/elevation grid; total angular error $\leq15^\circ$\\
+\bottomrule
+\end{tabularx}
+
+\subhead{Seven controlled conditions}
+\begin{tabularx}{\linewidth}{@{}p{0.28\linewidth}X@{}}
+\toprule
+Condition & Added effect\\
+\midrule
+Direct & Spherical direct sound, nominal channels, independent background\\
+Independent source & Equal-reference-RMS second narrowband source in H1 only; independent Gaussian snapshot coefficients\\
+Strong interference & Persistent directional nuisance at 0\,dB INR relative to time-domain background; included in training, H0 and H1\\
+Echo: 2\,ms & Coherent echo, center delay 2\,ms, pressure ratio 0.5\\
+Echo: 1\,ms, strong & Coherent echo, center delay 1\,ms, pressure ratio 1.0\\
+Channel mismatch & 0.5\,dB gain, 1$^\circ$ phase, 1\,$\mu$s timing and 0.2\,mm position standard deviations; 0.5 ambient correlation fraction\\
+Tank: first order & Six single-bounce rectangular-tank image sources; hypothetical depth and boundary coefficients\\
+\bottomrule
+\end{tabularx}
+
+\subhead{Coverage and data separation}
+Eight development datasets determine the frozen settings. Evaluation has
+$7\times2\times2=28$ datasets: conditions, snapshot counts and held-out devices.
+Each has 32 calibration H0, 64 evaluation H0 and 12 H1 records (four per direction).
+Across the 11 methods this yields 308 case summaries and 23,408 evaluated
+method/trial rows. Method rows reuse recordings and must not be counted as
+independent experiments.
+
+\clearpage
+\sectiontitle{03 / PROCESSING AND METRICS}{What each method estimates}
+\subhead{Multiple snapshots without erasing the source}
+For peak-phasor snapshots $\mathbf X\in\mathbb C^{N\times K}$, covariance is the
+uncentered second moment
+\[
+\widehat{\mathbf R}=\frac{1}{K}\mathbf X\mathbf X^H,\qquad
+\mathbf R_\alpha=\widehat{\mathbf R}
+ +\alpha\frac{\operatorname{tr}(\widehat{\mathbf R})}{N}\mathbf I.
+\]
+Subtracting the snapshot mean would erase the phase-continuous deterministic
+source. Training, development, threshold calibration and held-out evaluation have
+separate streams. Truth covariance is retained only as a diagnostic.
+
+\begin{tabularx}{\linewidth}{@{}p{0.27\linewidth}X@{}}
+\toprule
+Method & Implemented behavior and control\\
+\midrule
+DAS / gated DAS & Average beamformed snapshot powers; gated DAS supplies the matched-window timing control.\\
+Complete Fourier & Complete unitary angular basis on each ring; equivalent to DAS when all modes are retained.\\
+Differential & Existing constrained first-order design; ridge $10^{-3}$ and 12\,dB white-noise-gain floor.\\
+MVDR & Nuisance-trained distortionless weights; scan output power normalized by fitted nuisance variance.\\
+Capon & Per-record loaded mixture covariance; scan $[2\mathbf a^H\mathbf R_\alpha^{-1}\mathbf a]^{-1}$.\\
+MUSIC: declared & Noise-whitened eigenspace scan with declared source-scene arrival count; same count assumption on H0 and H1.\\
+MUSIC: MDL & Source-subspace order estimated by minimum description length; zero sources means no direction.\\
+Gated MVDR & Early-gate observations and corresponding nuisance training; gate fixed before evaluation.\\
+MUSIC-directed MVDR & Strongest declared-count MUSIC peak steers nuisance-trained MVDR; no truth-assisted peak choice.\\
+Fourier MVDR & Sensor covariance loaded before modal projection; complete basis must reproduce sensor MVDR.\\
+\bottomrule
+\end{tabularx}
+
+MVDR uses
+$\mathbf w=\mathbf R_\alpha^{-1}\mathbf a/
+(\mathbf a^H\mathbf R_\alpha^{-1}\mathbf a)$ with $\mathbf w^H\mathbf a=1$.
+MUSIC's inverse noise-subspace projection is a dimensionless direction score,
+not an output acoustic power. Persistent nuisance represented in the whitening
+covariance is excluded from the declared source count. Coherent target echoes
+are included as physical arrivals even though they need not increase subspace rank.
+
+\subhead{Evaluation rules}
+\begin{itemize}
+\item \textbf{Angular loss:} physical 3D angular separation; missing estimates
+receive $180^\circ$. Valid-only median error and loss p95 are also saved.
+\item \textbf{Detection:} method-specific score threshold from independent H0;
+nominal false-alarm probability 0.05. A strict exceedance of calibration order
+$\lceil(n+1)(1-P_{\rm fa})\rceil$ is required.
+\item \textbf{Joint success:} detection \emph{and} angular error $\leq15^\circ$.
+Output SNR uses the direct component and generated background/independent
+interferer under the same mixture-selected weights. MUSIC alone has no output SNR.
+\end{itemize}
+
+\clearpage
+\sectiontitle{04 / OVERALL RESULTS}{Added complexity did not give a broad gain}
+\begin{center}
+\small
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Method & Loss & $P_d$ & $P_{\rm fa}$ & Joint & Output SNR\\
+ & (deg) & (\%) & (\%) & (\%) & (dB)\\
+\midrule
+% BEGIN GENERATED overall
+DAS & 36.76 & 86.3 & 3.9 & 28.3 & 29.52 \\
+Gated DAS & 30.95 & 86.3 & 3.1 & 42.0 & 22.60 \\
+Complete Fourier & 36.76 & 86.3 & 3.9 & 28.3 & 29.52 \\
+Constrained differential & 36.52 & 86.3 & 3.3 & 28.6 & 23.26 \\
+MVDR & 36.76 & 86.3 & 4.4 & 27.7 & 29.45 \\
+Capon & 36.63 & 86.3 & 3.4 & 29.8 & 1.07 \\
+MUSIC: declared count & 35.99 & 85.7 & 5.1 & 27.4 & -- \\
+MUSIC: MDL count & 37.20 & 86.3 & 3.2 & 30.1 & -- \\
+Gated MVDR & 30.87 & 86.3 & 3.6 & 42.3 & 22.54 \\
+MUSIC-directed MVDR & 35.99 & 86.3 & 3.6 & 27.4 & 27.37 \\
+Fourier MVDR & 36.75 & 86.3 & 4.0 & 28.3 & 29.49 \\
+% END GENERATED overall
+\bottomrule
+\end{tabular}
+\end{center}
+\captiontext{Table 1. Rates and mean loss average the 28 matched case summaries
+equally. Output SNR is the median of case-level median component SNRs. The dash
+for MUSIC means no beamformed output. Per-case Wilson intervals, angular-loss
+p95, valid-only median error and direct-path SINR remain in the saved CSV.}
+
+MVDR's mean angular loss and joint success are close to the DAS reference.
+Declared-count MUSIC changes some directions but does not provide an overall
+joint-success gain. Capon and MDL MUSIC have slightly higher joint success in this
+finite matrix; their small differences are descriptive, without selection-adjusted
+significance or a hardware population interpretation.
+
+Complete Fourier processing agrees with DAS to numerical precision. The separate
+test of complete Fourier MVDR also confirms sensor-space equivalence at identical
+loading. The reported Fourier-MVDR row instead uses the development-selected
+truncated basis; changing coordinates alone is not a source of extra information.
+
+\subhead{Condition-specific angular loss}
+\begin{center}
+\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Condition & DAS & Gated DAS & MVDR & MUSIC$^\ast$\\
+\midrule
+% BEGIN GENERATED conditions
+Direct & 7.32 & 11.64 & 7.12 & 7.79 \\
+Echo: 2 ms & 18.92 & 12.17 & 19.29 & 19.93 \\
+Echo: 1 ms, strong & 49.24 & 14.42 & 48.60 & 48.09 \\
+Tank: first order & 19.59 & 11.89 & 19.81 & 20.47 \\
+Channel mismatch & 7.11 & 12.01 & 7.31 & 8.38 \\
+Independent source & 57.75 & 57.12 & 57.84 & 60.29 \\
+Strong interference & 97.39 & 97.39 & 97.39 & 86.97 \\
+% END GENERATED conditions
+\bottomrule
+\end{tabular}
+\end{center}
+\captiontext{Table 2. Mean angular loss in degrees; each condition averages four
+matched datasets. $^\ast$Declared-count MUSIC. These entries include localization
+regardless of detection.}
+
+The independent-source and strong-interference scenes remain difficult. A
+strongest-peak rule can select an interfering or secondary arrival, so a detected
+signal is not necessarily a correct primary-source direction. The compact aperture
+also makes low-frequency steering vectors similar; nominally high resolution
+does not guarantee robust separation.
+
+\clearpage
+\sectiontitle{05 / INTERPRETATION}{Timing, snapshots and coherent reflections}
+\begin{center}
+\includegraphics[width=\linewidth]{figures/snapshot_comparison.pdf}
+\end{center}
+\captiontext{Figure 2. Equal-weight case averages separated by snapshot count.
+There are 14 datasets at each count. Connecting lines guide the eye between two
+tested settings; they do not establish a continuous trend or confidence bound.}
+
+\subhead{The matched timing control changes the conclusion}
+At $K=8$, gated DAS has 21.4\% joint success versus 26.8\% for full-window DAS.
+At $K=64$, the corresponding values are 62.5\% and 29.8\%. Longer acquisition
+supports more stable gated estimates in these cases, while reflection-biased
+full-window estimates do not benefit consistently. Because the two snapshot
+counts use different acquisition spans and noise realizations, these are
+conditional comparisons rather than a universal integration-time law.
+
+For the 2\,ms echo, mean joint success rises from 16.7\% with full-window DAS to
+62.5\% with either gated DAS or gated MVDR. For the strong 1\,ms echo, it rises
+from 0\% to 52.1\% with either gated method. For first-order tank images, it rises
+from 4.2\% to 58.3\%. These gains support investigating observation timing;
+they do not establish an additional benefit from MVDR weighting.
+
+\subhead{An early gate is not necessarily reflection-free}
+The 1\,ms gate precedes every modeled reflection for the 2\,ms echo condition,
+but for none of the directions in the strong 1\,ms echo condition. In the tank
+condition, only one-third of the prescribed directions have an entirely clean
+gate. Partial reflection reduction can therefore help even when strict clean-gate
+conditions fail. Automatic arrival detection was not implemented.
+
+\subhead{MUSIC needs source identity and a valid subspace model}
+Independent noiseless sources are recovered in the focused tests. Coherent echoes,
+however, can occupy one signal dimension despite multiple physical paths. MDL with
+fewer snapshots than sensors is rank-limited. A declared arrival count does not
+restore missing signal dimensions, and source count must not reveal whether H1
+is present. This implementation keeps the declared assumption constant on H0/H1
+and reports MDL estimates separately.
+
+Geometry checks find translated axial ring subarrays for aligned cylinders and,
+at a two-ring stride, staggered cylinders. Tapered radii and position errors can
+break that symmetry. Spatial smoothing is \textbf{not} applied; a future experiment
+must verify the actual manifold and quantify the reduced aperture.
+
+\clearpage
+\sectiontitle{06 / VERIFICATION AND NEXT STEPS}{Reproducible evidence and remaining work}
+\subhead{Frozen choices and measured processing cost}
+\begin{center}
+\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Method & Loading $\alpha$ & Mode order & Fit (ms) & Scan (ms)\\
+\midrule
+% BEGIN GENERATED runtime
+DAS & -- & -- & 1.38 & 0.17 \\
+Gated DAS & -- & -- & 1.38 & 0.17 \\
+Complete Fourier & -- & -- & 1.80 & 0.16 \\
+Constrained differential & -- & -- & 2.39 & 0.16 \\
+MVDR & 5 & -- & 1.60 & 0.16 \\
+Capon & 0.05 & -- & 1.50 & 0.90 \\
+MUSIC: declared count & 0.05 & -- & 1.42 & 1.43 \\
+MUSIC: MDL count & 5 & -- & 1.39 & 1.33 \\
+Gated MVDR & 5 & -- & 1.60 & 0.15 \\
+MUSIC-directed MVDR & 0.05 & -- & 1.49 & 1.42 \\
+Fourier MVDR & 5 & 1 & 1.48 & 0.16 \\
+% END GENERATED runtime
+\bottomrule
+\end{tabular}
+\end{center}
+\captiontext{Table 3. Settings selected on development only, then frozen before
+held-out generation. Exact ties use prespecified candidate order. Fit is the mean
+case fit time; scan is the mean of case median record times. Measurements exclude
+data generation, calibration scans and I/O and are machine-specific. A dash means
+no loading/order search for that baseline.}
+
+\subhead{Executed checks}
+The full regression run passed 164 existing and the initial 14 adaptive tests.
+After adding an isolation test and final reporting/path fixes, all 15 installed
+adaptive tests passed again. Code Analyzer found zero extension issues. The
+independent artifact audit verified 36 datasets, 144 unique role seeds, freezing
+before held-out generation and all 206 saved source hashes. Complete Fourier/DAS
+scores differed by at most $1.86\times10^{-15}$ relatively, with identical selected
+directions. Independent MVDR/Capon equations reproduced a saved scan result.
+
+\subhead{Limits and next experiments}
+Only the bounded profile was executed: two held-out devices, three directions and
+small calibration counts. Each case has only 12 H1 records; conditional Wilson
+bounds are saved, but the report averages are not population confidence intervals.
+The model omits measured MEMS transfer, enclosure/waterproofing response, full
+reverberation and tube/casing physics. Source and carrier timing are controlled.
+\begin{enumerate}
+\item Expand calibration and independent device/noise replicates before claiming
+small differences between methods.
+\item Diagnose covariance loading and primary-source identity in the interference
+and multiple-source cases; retain gated DAS as the matched timing control.
+\item Evaluate compatible smoothing and automatic arrival timing as separate
+experiments, then test measured channel/tank recordings.
+\end{enumerate}
+
+\subhead{Evidence and reproduction}
+Canonical data: \code{results/water\_adaptive/bounded\_20261110\_complete/}.
+The report's \code{data/} folder contains copied summary metrics and frozen
+settings; \code{generate\_tables.py} and \code{generate\_figures.m} reproduce its
+tables and vector figures without rerunning simulations. Full trials, configuration,
+MAT datasets, source snapshot and audit remain in the canonical run. Method details
+and verification are in the repository's adaptive-study documentation.
+
+\captiontext{Method references: MathWorks,
+\href{https://www.mathworks.com/help/phased/ug/beamforming-concepts.html}{Beamforming Overview};
+\href{https://www.mathworks.com/help/phased/ug/music-super-resolution-doa-estimation.html}{MUSIC Super-Resolution DOA Estimation};
+\href{https://www.mathworks.com/help/phased/ref/mdltest.html}{MDL source-count estimation}.
+The implementation uses base MATLAB, without the Phased Array System Toolbox.}
+\end{document}

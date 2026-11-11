@@ -16,6 +16,8 @@
 | [water_optimization_findings.md](water_optimization_findings.md) | Audited held-out results and original-settings Fourier replay |
 | [water_operating_findings.md](water_operating_findings.md) | Executed November 7 timing/level results and conditional operating brackets |
 | [water_operating_study.md](water_operating_study.md) | Burst/gate timing atlas, fixed-noise signal-level curves and observed operating brackets |
+| [water_adaptive_study.md](water_adaptive_study.md) | Multisnapshot MVDR, Capon, MUSIC, combined processing and frozen held-out comparisons |
+| [water_adaptive_findings.md](water_adaptive_findings.md) | Executed adaptive comparison, matched gating control, benefits and failures |
 | [presentations/README.md](presentations/README.md) | Latest edited progress presentation and source-data scope |
 | [validation.md](validation.md) | Consolidated executed software verification and limits |
 | [roadmap.md](roadmap.md) | Planned capabilities and dependencies |
@@ -33,6 +35,7 @@ method documents. See [results/README.md](../results/README.md) for current data
 | `runWaterRobustness.m` | New bounded burst/reflection sensitivity run; separate from legacy free-field studies |
 | `runWaterOperating.m` | Prespecified clean-gate atlas and source-level operating curves using fixed DAS |
 | `runWaterOptimization.m` | Prespecified development search followed by frozen held-out staged comparisons |
+| `runWaterAdaptive.m` | Separate 64-channel, 1 kHz multisnapshot adaptive-processing benchmark |
 | `runBaseline.m` | Noiseless arrival-delay reference |
 | `runDetectionPerformanceStudy.m` | Three detectors, independent calibration/evaluation, ROC and power accounting |
 | `runDesignComparison.m` | Planar geometry/count comparison with checkpoints |

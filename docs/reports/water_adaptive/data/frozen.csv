@@ -1,0 +1,12 @@
+id,method,loading,fourierOrder
+delay-and-sum_l0.5_oInf,delay-and-sum,0.5,Inf
+gated-delay-and-sum_l0.5_oInf,gated-delay-and-sum,0.5,Inf
+fourier-full_l0.5_oInf,fourier-full,0.5,Inf
+differential_l0.5_oInf,differential,0.5,Inf
+mvdr_l5_oInf,mvdr,5,Inf
+capon_l0.05_oInf,capon,0.05,Inf
+music-known_l0.05_oInf,music-known,0.05,Inf
+music-mdl_l5_oInf,music-mdl,5,Inf
+gated-mvdr_l5_oInf,gated-mvdr,5,Inf
+music-mvdr_l0.05_oInf,music-mvdr,0.05,Inf
+fourier-mvdr_l5_o1,fourier-mvdr,5,1

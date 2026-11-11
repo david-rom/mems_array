@@ -1,0 +1,543 @@
+Running TestArrayComparison3D
+......3D comparison: 4 blocks, 2 H1 directions, 4 H1 trials per block; serial execution.
+Small H0 count: smoke false-alarm estimates have coarse resolution.
+Block 1/4: circular N=8 K=1 1000 Hz -10 dB; reused=0; estimated remaining 2.5 s
+Block 2/4: multiple-ring N=8 K=2 1000 Hz -10 dB; reused=0; estimated remaining 1.1 s
+Block 3/4: stacked-aligned N=8 K=2 1000 Hz -10 dB; reused=0; estimated remaining 0.4 s
+Block 4/4: stacked-staggered N=8 K=2 1000 Hz -10 dB; reused=0; estimated remaining 0.0 s
+3D comparison: 4 blocks, 2 H1 directions, 4 H1 trials per block; serial execution.
+Small H0 count: smoke false-alarm estimates have coarse resolution.
+Block 1/4: circular N=8 K=1 1000 Hz -10 dB; reused=1; estimated remaining NaN s
+Block 2/4: multiple-ring N=8 K=2 1000 Hz -10 dB; reused=1; estimated remaining NaN s
+Block 3/4: stacked-aligned N=8 K=2 1000 Hz -10 dB; reused=1; estimated remaining NaN s
+Block 4/4: stacked-staggered N=8 K=2 1000 Hz -10 dB; reused=1; estimated remaining NaN s
+3D comparison: 4 blocks, 2 H1 directions, 4 H1 trials per block; serial execution.
+Small H0 count: smoke false-alarm estimates have coarse resolution.
+Block 1/4: circular N=8 K=1 1000 Hz -10 dB; reused=1; estimated remaining NaN s
+Block 2/4: multiple-ring N=8 K=2 1000 Hz -10 dB; reused=0; estimated remaining 0.3 s
+Block 3/4: stacked-aligned N=8 K=2 1000 Hz -10 dB; reused=1; estimated remaining 0.1 s
+Block 4/4: stacked-staggered N=8 K=2 1000 Hz -10 dB; reused=1; estimated remaining 0.0 s
+3D comparison: 4 blocks, 2 H1 directions, 4 H1 trials per block; serial execution.
+Small H0 count: smoke false-alarm estimates have coarse resolution.
+3D comparison: 4 blocks, 2 H1 directions, 4 H1 trials per block; serial execution.
+Small H0 count: smoke false-alarm estimates have coarse resolution.
+3D comparison: 4 blocks, 2 H1 directions, 4 H1 trials per block; serial execution.
+Small H0 count: smoke false-alarm estimates have coarse resolution.
+...
+Done TestArrayComparison3D
+__________
+
+Running TestArrayComparisonApp
+...3D comparison: 4 blocks, 2 H1 directions, 4 H1 trials per block; serial execution.
+Small H0 count: smoke false-alarm estimates have coarse resolution.
+Block 1/4: circular N=8 K=1 1000 Hz -10 dB; reused=0; estimated remaining 1.2 s
+Block 2/4: multiple-ring N=8 K=2 1000 Hz -10 dB; reused=0; estimated remaining 1.5 s
+Block 3/4: stacked-aligned N=8 K=2 1000 Hz -10 dB; reused=0; estimated remaining 0.6 s
+Block 4/4: stacked-staggered N=8 K=2 1000 Hz -10 dB; reused=0; estimated remaining 0.0 s
+3D comparison: 4 blocks, 2 H1 directions, 4 H1 trials per block; serial execution.
+Small H0 count: smoke false-alarm estimates have coarse resolution.
+Block 1/4: circular N=8 K=1 1000 Hz -10 dB; reused=1; estimated remaining NaN s
+Block 2/4: multiple-ring N=8 K=2 1000 Hz -10 dB; reused=1; estimated remaining NaN s
+Block 3/4: stacked-aligned N=8 K=2 1000 Hz -10 dB; reused=1; estimated remaining NaN s
+Block 4/4: stacked-staggered N=8 K=2 1000 Hz -10 dB; reused=1; estimated remaining NaN s
+..3D comparison: 4 blocks, 2 H1 directions, 4 H1 trials per block; serial execution.
+Small H0 count: smoke false-alarm estimates have coarse resolution.
+Block 1/4: circular N=8 K=1 1000 Hz -10 dB; reused=0; estimated remaining 1.0 s
+3D comparison: 4 blocks, 2 H1 directions, 4 H1 trials per block; serial execution.
+Small H0 count: smoke false-alarm estimates have coarse resolution.
+Block 1/4: circular N=8 K=1 1000 Hz -10 dB; reused=1; estimated remaining NaN s
+Block 2/4: multiple-ring N=8 K=2 1000 Hz -10 dB; reused=0; estimated remaining 0.2 s
+Block 3/4: stacked-aligned N=8 K=2 1000 Hz -10 dB; reused=0; estimated remaining 0.1 s
+Block 4/4: stacked-staggered N=8 K=2 1000 Hz -10 dB; reused=0; estimated remaining 0.0 s
+..3D comparison: 4 blocks, 2 H1 directions, 4 H1 trials per block; serial execution.
+Small H0 count: smoke false-alarm estimates have coarse resolution.
+.
+Done TestArrayComparisonApp
+__________
+
+Running TestArrayRingSweep
+...3D comparison: 4 blocks, 2 H1 directions, 4 H1 trials per block; serial execution.
+Small H0 count: smoke false-alarm estimates have coarse resolution.
+Block 1/4: stacked-staggered N=8 K=2 1000 Hz -10 dB; reused=0; estimated remaining 0.3 s
+Block 2/4: stacked-staggered N=8 K=4 1000 Hz -10 dB; reused=0; estimated remaining 0.2 s
+Block 3/4: stacked-staggered N=12 K=2 1000 Hz -10 dB; reused=0; estimated remaining 0.1 s
+Block 4/4: stacked-staggered N=12 K=4 1000 Hz -10 dB; reused=0; estimated remaining 0.0 s
+3D comparison: 4 blocks, 2 H1 directions, 4 H1 trials per block; serial execution.
+Small H0 count: smoke false-alarm estimates have coarse resolution.
+Block 1/4: stacked-staggered N=8 K=2 1000 Hz -10 dB; reused=1; estimated remaining NaN s
+Block 2/4: stacked-staggered N=8 K=4 1000 Hz -10 dB; reused=1; estimated remaining NaN s
+Block 3/4: stacked-staggered N=12 K=2 1000 Hz -10 dB; reused=1; estimated remaining NaN s
+Block 4/4: stacked-staggered N=12 K=4 1000 Hz -10 dB; reused=1; estimated remaining NaN s
+.
+Done TestArrayRingSweep
+__________
+
+Running TestBaselineModel
+......
+Done TestBaselineModel
+__________
+
+Running TestCustomerBenchmark
+.......... ..
+Done TestCustomerBenchmark
+__________
+
+Running TestDescriptivePerformance
+........
+Done TestDescriptivePerformance
+__________
+
+Running TestDesignStudy
+......
+Done TestDesignStudy
+__________
+
+Running TestDetectionStudy
+.......... .Detection-study false-alarm resolution before execution:
+        dataset        numTrials    targetFalseAlarmProbability    expectedFalseAlarms    minimumResolvableProbability    isAdequate
+    _______________    _________    ___________________________    ___________________    ____________________________    __________
+
+    "calibration"         20                   0.05                         1                         0.05                  false   
+    "H0 evaluation"       20                   0.05                         1                         0.05                  false   
+
+WARNING: the configured H0 trial count gives fewer than 10 expected false alarms at the target operating point.
+Detection-study false-alarm resolution before execution:
+        dataset        numTrials    targetFalseAlarmProbability    expectedFalseAlarms    minimumResolvableProbability    isAdequate
+    _______________    _________    ___________________________    ___________________    ____________________________    __________
+
+    "calibration"         20                   0.05                         1                         0.05                  false   
+    "H0 evaluation"       20                   0.05                         1                         0.05                  false   
+
+WARNING: the configured H0 trial count gives fewer than 10 expected false alarms at the target operating point.
+.Detection-study false-alarm resolution before execution:
+        dataset        numTrials    targetFalseAlarmProbability    expectedFalseAlarms    minimumResolvableProbability    isAdequate
+    _______________    _________    ___________________________    ___________________    ____________________________    __________
+
+    "calibration"         20                   0.05                         1                         0.05                  false   
+    "H0 evaluation"       20                   0.05                         1                         0.05                  false   
+
+WARNING: the configured H0 trial count gives fewer than 10 expected false alarms at the target operating point.
+Detection-study false-alarm resolution before execution:
+        dataset        numTrials    targetFalseAlarmProbability    expectedFalseAlarms    minimumResolvableProbability    isAdequate
+    _______________    _________    ___________________________    ___________________    ____________________________    __________
+
+    "calibration"         20                   0.05                         1                         0.05                  false   
+    "H0 evaluation"       20                   0.05                         1                         0.05                  false   
+
+WARNING: the configured H0 trial count gives fewer than 10 expected false alarms at the target operating point.
+.
+Done TestDetectionStudy
+__________
+
+Running TestExpandedScreening
+...Expanded screening: 40 conditions, 10 cases; independent main/stress outputs.
+Condition 1/40: main linear N=8 1000 Hz -25 dB; reused=0; elapsed 0.4 s
+Condition 2/40: main linear N=8 1000 Hz 0 dB; reused=0; elapsed 0.5 s
+Condition 3/40: stress linear N=8 1000 Hz -35 dB; reused=0; elapsed 0.5 s
+Condition 4/40: stress linear N=8 1000 Hz -30 dB; reused=0; elapsed 0.5 s
+Condition 5/40: main linear N=16 1000 Hz -25 dB; reused=0; elapsed 0.6 s
+Condition 6/40: main linear N=16 1000 Hz 0 dB; reused=0; elapsed 0.6 s
+Condition 7/40: stress linear N=16 1000 Hz -35 dB; reused=0; elapsed 0.6 s
+Condition 8/40: stress linear N=16 1000 Hz -30 dB; reused=0; elapsed 0.7 s
+Condition 9/40: main circular N=8 1000 Hz -25 dB; reused=0; elapsed 0.7 s
+Condition 10/40: main circular N=8 1000 Hz 0 dB; reused=0; elapsed 0.7 s
+Condition 11/40: stress circular N=8 1000 Hz -35 dB; reused=0; elapsed 0.7 s
+Condition 12/40: stress circular N=8 1000 Hz -30 dB; reused=0; elapsed 0.7 s
+Condition 13/40: main circular N=16 1000 Hz -25 dB; reused=0; elapsed 0.8 s
+Condition 14/40: main circular N=16 1000 Hz 0 dB; reused=0; elapsed 0.8 s
+Condition 15/40: stress circular N=16 1000 Hz -35 dB; reused=0; elapsed 0.8 s
+Condition 16/40: stress circular N=16 1000 Hz -30 dB; reused=0; elapsed 0.8 s
+Condition 17/40: main multiple-ring N=8 1000 Hz -25 dB; reused=0; elapsed 0.9 s
+Condition 18/40: main multiple-ring N=8 1000 Hz 0 dB; reused=0; elapsed 0.9 s
+Condition 19/40: stress multiple-ring N=8 1000 Hz -35 dB; reused=0; elapsed 0.9 s
+Condition 20/40: stress multiple-ring N=8 1000 Hz -30 dB; reused=0; elapsed 0.9 s
+Condition 21/40: main multiple-ring N=16 1000 Hz -25 dB; reused=0; elapsed 0.9 s
+Condition 22/40: main multiple-ring N=16 1000 Hz 0 dB; reused=0; elapsed 1.0 s
+Condition 23/40: stress multiple-ring N=16 1000 Hz -35 dB; reused=0; elapsed 1.0 s
+Condition 24/40: stress multiple-ring N=16 1000 Hz -30 dB; reused=0; elapsed 1.0 s
+Condition 25/40: main stacked-aligned N=8 1000 Hz -25 dB; reused=0; elapsed 1.0 s
+Condition 26/40: main stacked-aligned N=8 1000 Hz 0 dB; reused=0; elapsed 1.0 s
+Condition 27/40: stress stacked-aligned N=8 1000 Hz -35 dB; reused=0; elapsed 1.0 s
+Condition 28/40: stress stacked-aligned N=8 1000 Hz -30 dB; reused=0; elapsed 1.1 s
+Condition 29/40: main stacked-aligned N=16 1000 Hz -25 dB; reused=0; elapsed 1.1 s
+Condition 30/40: main stacked-aligned N=16 1000 Hz 0 dB; reused=0; elapsed 1.1 s
+Condition 31/40: stress stacked-aligned N=16 1000 Hz -35 dB; reused=0; elapsed 1.1 s
+Condition 32/40: stress stacked-aligned N=16 1000 Hz -30 dB; reused=0; elapsed 1.1 s
+Condition 33/40: main stacked-staggered N=8 1000 Hz -25 dB; reused=0; elapsed 1.2 s
+Condition 34/40: main stacked-staggered N=8 1000 Hz 0 dB; reused=0; elapsed 1.2 s
+Condition 35/40: stress stacked-staggered N=8 1000 Hz -35 dB; reused=0; elapsed 1.2 s
+Condition 36/40: stress stacked-staggered N=8 1000 Hz -30 dB; reused=0; elapsed 1.2 s
+Condition 37/40: main stacked-staggered N=16 1000 Hz -25 dB; reused=0; elapsed 1.2 s
+Condition 38/40: main stacked-staggered N=16 1000 Hz 0 dB; reused=0; elapsed 1.2 s
+Condition 39/40: stress stacked-staggered N=16 1000 Hz -35 dB; reused=0; elapsed 1.2 s
+Condition 40/40: stress stacked-staggered N=16 1000 Hz -30 dB; reused=0; elapsed 1.3 s
+EXPANDED SCREENING COMPLETE: 20 main rows; 20 stress rows. Output D:\03_Local\Temp\tp7e516e40_af49_4196_b746_2aabe6b1332b
+Expanded screening: 40 conditions, 10 cases; independent main/stress outputs.
+Condition 1/40: main linear N=8 1000 Hz -25 dB; reused=1; elapsed 0.1 s
+Condition 2/40: main linear N=8 1000 Hz 0 dB; reused=1; elapsed 0.1 s
+Condition 3/40: stress linear N=8 1000 Hz -35 dB; reused=1; elapsed 0.1 s
+Condition 4/40: stress linear N=8 1000 Hz -30 dB; reused=1; elapsed 0.1 s
+Condition 5/40: main linear N=16 1000 Hz -25 dB; reused=1; elapsed 0.1 s
+Condition 6/40: main linear N=16 1000 Hz 0 dB; reused=1; elapsed 0.1 s
+Condition 7/40: stress linear N=16 1000 Hz -35 dB; reused=1; elapsed 0.1 s
+Condition 8/40: stress linear N=16 1000 Hz -30 dB; reused=1; elapsed 0.1 s
+Condition 9/40: main circular N=8 1000 Hz -25 dB; reused=1; elapsed 0.1 s
+Condition 10/40: main circular N=8 1000 Hz 0 dB; reused=1; elapsed 0.1 s
+Condition 11/40: stress circular N=8 1000 Hz -35 dB; reused=1; elapsed 0.1 s
+Condition 12/40: stress circular N=8 1000 Hz -30 dB; reused=1; elapsed 0.1 s
+Condition 13/40: main circular N=16 1000 Hz -25 dB; reused=1; elapsed 0.2 s
+Condition 14/40: main circular N=16 1000 Hz 0 dB; reused=1; elapsed 0.2 s
+Condition 15/40: stress circular N=16 1000 Hz -35 dB; reused=1; elapsed 0.2 s
+Condition 16/40: stress circular N=16 1000 Hz -30 dB; reused=1; elapsed 0.2 s
+Condition 17/40: main multiple-ring N=8 1000 Hz -25 dB; reused=1; elapsed 0.2 s
+Condition 18/40: main multiple-ring N=8 1000 Hz 0 dB; reused=1; elapsed 0.2 s
+Condition 19/40: stress multiple-ring N=8 1000 Hz -35 dB; reused=1; elapsed 0.2 s
+Condition 20/40: stress multiple-ring N=8 1000 Hz -30 dB; reused=1; elapsed 0.2 s
+Condition 21/40: main multiple-ring N=16 1000 Hz -25 dB; reused=1; elapsed 0.3 s
+Condition 22/40: main multiple-ring N=16 1000 Hz 0 dB; reused=1; elapsed 0.3 s
+Condition 23/40: stress multiple-ring N=16 1000 Hz -35 dB; reused=1; elapsed 0.3 s
+Condition 24/40: stress multiple-ring N=16 1000 Hz -30 dB; reused=1; elapsed 0.3 s
+Condition 25/40: main stacked-aligned N=8 1000 Hz -25 dB; reused=1; elapsed 0.3 s
+Condition 26/40: main stacked-aligned N=8 1000 Hz 0 dB; reused=1; elapsed 0.3 s
+Condition 27/40: stress stacked-aligned N=8 1000 Hz -35 dB; reused=1; elapsed 0.3 s
+Condition 28/40: stress stacked-aligned N=8 1000 Hz -30 dB; reused=1; elapsed 0.3 s
+Condition 29/40: main stacked-aligned N=16 1000 Hz -25 dB; reused=1; elapsed 0.3 s
+Condition 30/40: main stacked-aligned N=16 1000 Hz 0 dB; reused=1; elapsed 0.3 s
+Condition 31/40: stress stacked-aligned N=16 1000 Hz -35 dB; reused=1; elapsed 0.4 s
+Condition 32/40: stress stacked-aligned N=16 1000 Hz -30 dB; reused=1; elapsed 0.4 s
+Condition 33/40: main stacked-staggered N=8 1000 Hz -25 dB; reused=1; elapsed 0.4 s
+Condition 34/40: main stacked-staggered N=8 1000 Hz 0 dB; reused=1; elapsed 0.4 s
+Condition 35/40: stress stacked-staggered N=8 1000 Hz -35 dB; reused=1; elapsed 0.4 s
+Condition 36/40: stress stacked-staggered N=8 1000 Hz -30 dB; reused=1; elapsed 0.4 s
+Condition 37/40: main stacked-staggered N=16 1000 Hz -25 dB; reused=1; elapsed 0.4 s
+Condition 38/40: main stacked-staggered N=16 1000 Hz 0 dB; reused=1; elapsed 0.4 s
+Condition 39/40: stress stacked-staggered N=16 1000 Hz -35 dB; reused=1; elapsed 0.4 s
+Condition 40/40: stress stacked-staggered N=16 1000 Hz -30 dB; reused=1; elapsed 0.4 s
+EXPANDED SCREENING COMPLETE: 20 main rows; 20 stress rows. Output D:\03_Local\Temp\tp7e516e40_af49_4196_b746_2aabe6b1332b
+.
+Done TestExpandedScreening
+__________
+
+Running TestHydrophoneWorkflow
+Inspected hydrophone 1/2: 2 acquisitions.
+Inspected hydrophone 2/2: 2 acquisitions.
+....3D comparison: 1 blocks, 2 H1 directions, 4 H1 trials per block; serial execution.
+Small H0 count: smoke false-alarm estimates have coarse resolution.
+Block 1/1: stacked-staggered N=8 K=2 1000 Hz -10 dB; reused=0; estimated remaining 0.0 s
+3D comparison: 1 blocks, 2 H1 directions, 4 H1 trials per block; serial execution.
+Small H0 count: smoke false-alarm estimates have coarse resolution.
+Block 1/1: stacked-staggered N=8 K=2 1000 Hz -10 dB; reused=0; estimated remaining 0.0 s
+.
+Done TestHydrophoneWorkflow
+__________
+
+Running TestPowerAccounting
+......Detection-study false-alarm resolution before execution:
+        dataset        numTrials    targetFalseAlarmProbability    expectedFalseAlarms    minimumResolvableProbability    isAdequate
+    _______________    _________    ___________________________    ___________________    ____________________________    __________
+
+    "calibration"          4                   0.05                        0.2                        0.25                  false   
+    "H0 evaluation"        4                   0.05                        0.2                        0.25                  false   
+
+WARNING: the configured H0 trial count gives fewer than 10 expected false alarms at the target operating point.
+.
+Done TestPowerAccounting
+__________
+
+Running TestProjectCompliance
+.....
+Done TestProjectCompliance
+__________
+
+Running TestSensorCountComparison
+..Sensor-count comparison: 12 blocks, 240 observations.
+3D comparison: 12 blocks, 2 H1 directions, 4 H1 trials per block; serial execution.
+Small H0 count: smoke false-alarm estimates have coarse resolution.
+Block 1/12: circular N=8 K=1 1000 Hz -10 dB; reused=0; estimated remaining 1.0 s
+Block 2/12: circular N=16 K=1 1000 Hz -10 dB; reused=0; estimated remaining 0.6 s
+Block 3/12: multiple-ring N=8 K=2 1000 Hz -10 dB; reused=0; estimated remaining 0.5 s
+Block 4/12: multiple-ring N=16 K=2 1000 Hz -10 dB; reused=0; estimated remaining 0.5 s
+Block 5/12: stacked-aligned N=8 K=2 1000 Hz -10 dB; reused=0; estimated remaining 0.5 s
+Block 6/12: stacked-aligned N=8 K=4 1000 Hz -10 dB; reused=0; estimated remaining 0.4 s
+Block 7/12: stacked-aligned N=16 K=2 1000 Hz -10 dB; reused=0; estimated remaining 0.3 s
+Block 8/12: stacked-aligned N=16 K=4 1000 Hz -10 dB; reused=0; estimated remaining 0.2 s
+Block 9/12: stacked-staggered N=8 K=2 1000 Hz -10 dB; reused=0; estimated remaining 0.2 s
+Block 10/12: stacked-staggered N=8 K=4 1000 Hz -10 dB; reused=0; estimated remaining 0.1 s
+Block 11/12: stacked-staggered N=16 K=2 1000 Hz -10 dB; reused=0; estimated remaining 0.0 s
+Block 12/12: stacked-staggered N=16 K=4 1000 Hz -10 dB; reused=0; estimated remaining 0.0 s
+Hardware handoff written to D:\03_Local\Temp\tpf7a99e52_a7e0_492f_a8c2_68fd38434d2d\hardware_handoff
+.
+Done TestSensorCountComparison
+__________
+
+Running TestSharedProcessing
+.........
+Done TestSharedProcessing
+__________
+
+Running TestStackedCircularGeometry
+.......... Detection-study false-alarm resolution before execution:
+        dataset        numTrials    targetFalseAlarmProbability    expectedFalseAlarms    minimumResolvableProbability    isAdequate
+    _______________    _________    ___________________________    ___________________    ____________________________    __________
+
+    "calibration"          4                   0.05                        0.2                        0.25                  false   
+    "H0 evaluation"        4                   0.05                        0.2                        0.25                  false   
+
+WARNING: the configured H0 trial count gives fewer than 10 expected false alarms at the target operating point.
+.
+Done TestStackedCircularGeometry
+__________
+
+Running TestWaterHelixStudy
+.......Expanded screening: 8 conditions, 4 cases; independent main/stress outputs.
+Condition 1/8: main stacked-aligned N=16 1000 Hz -25 dB; reused=0; elapsed 0.2 s
+Condition 2/8: stress stacked-aligned N=16 1000 Hz -35 dB; reused=0; elapsed 0.3 s
+Condition 3/8: main stacked-staggered N=16 1000 Hz -25 dB; reused=0; elapsed 0.4 s
+Condition 4/8: stress stacked-staggered N=16 1000 Hz -35 dB; reused=0; elapsed 0.4 s
+Condition 5/8: main single-helix N=16 1000 Hz -25 dB; reused=0; elapsed 0.6 s
+Condition 6/8: stress single-helix N=16 1000 Hz -35 dB; reused=0; elapsed 0.6 s
+Condition 7/8: main double-helix N=16 1000 Hz -25 dB; reused=0; elapsed 0.7 s
+Condition 8/8: stress double-helix N=16 1000 Hz -35 dB; reused=0; elapsed 0.8 s
+EXPANDED SCREENING COMPLETE: 4 main rows; 4 stress rows. Output D:\03_Local\Temp\tp5a807e1c_7e4b_4580_a8c4_eb35b27e5cac
+Expanded screening: 8 conditions, 4 cases; independent main/stress outputs.
+Condition 1/8: main stacked-aligned N=16 1000 Hz -25 dB; reused=1; elapsed 0.1 s
+Condition 2/8: stress stacked-aligned N=16 1000 Hz -35 dB; reused=1; elapsed 0.1 s
+Condition 3/8: main stacked-staggered N=16 1000 Hz -25 dB; reused=1; elapsed 0.2 s
+Condition 4/8: stress stacked-staggered N=16 1000 Hz -35 dB; reused=1; elapsed 0.2 s
+Condition 5/8: main single-helix N=16 1000 Hz -25 dB; reused=1; elapsed 0.3 s
+Condition 6/8: stress single-helix N=16 1000 Hz -35 dB; reused=1; elapsed 0.3 s
+Condition 7/8: main double-helix N=16 1000 Hz -25 dB; reused=1; elapsed 0.4 s
+Condition 8/8: stress double-helix N=16 1000 Hz -35 dB; reused=1; elapsed 0.4 s
+EXPANDED SCREENING COMPLETE: 4 main rows; 4 stress rows. Output D:\03_Local\Temp\tp5a807e1c_7e4b_4580_a8c4_eb35b27e5cac
+.
+Done TestWaterHelixStudy
+__________
+
+Running TestWaterObservationStudy
+...
+Done TestWaterObservationStudy
+__________
+
+Running TestWaterOperating
+.......Timing atlas 1/1
+Operating sweep 1/1: stacked-staggered direct-r1 burst 5.0 ms gate 0.8 ms replicate 1
+Timing atlas 1/1
+Operating sweep 1/1: stacked-staggered direct-r1 burst 5.0 ms gate 0.8 ms replicate 1
+.
+Done TestWaterOperating
+__________
+
+Running TestWaterOptimization
+.......... ....Development 1/2: stacked-staggered 1000 Hz plane-white
+Development 2/2: stacked-staggered 1000 Hz point-mild-correlated
+SELECTION FROZEN. Held-out generation begins only after this point.
+Held-out 1/2: stacked-staggered 1000 Hz plane-noiseless hardware 2
+Held-out 2/2: stacked-staggered 1000 Hz plane-white hardware 2
+Held-out 1/2: stacked-staggered 1000 Hz plane-noiseless hardware 2
+Held-out 2/2: stacked-staggered 1000 Hz plane-white hardware 2
+.
+Done TestWaterOptimization
+__________
+
+Running TestWaterPacking16
+....
+Done TestWaterPacking16
+__________
+
+Running TestWaterRobustnessStudy
+.......... ....Water robustness 1/1: stacked-staggered baseline 1000 Hz 0.005 s -15 dB
+Water robustness 1/1: stacked-staggered baseline 1000 Hz 0.005 s -15 dB
+..
+Done TestWaterRobustnessStudy
+__________
+
+Running TestWaterAdaptive
+.......... ...development_001: direct, K=8, device=1
+evaluation_001: direct, K=8, device=2
+.
+Done TestWaterAdaptive
+__________
+
+                                          Name                                          Passed    Failed    Incomplete    Duration       Details   
+    ________________________________________________________________________________    ______    ______    __________    _________    ____________
+
+    {'TestArrayComparison3D/gridPolesAndConventions'                               }    true      false       false         0.61012    {1×1 struct}
+    {'TestArrayComparison3D/sphericalErrorsAndPoles'                               }    true      false       false         0.12449    {1×1 struct}
+    {'TestArrayComparison3D/planeWaveRecoveredInBothHemispheres'                   }    true      false       false         0.31522    {1×1 struct}
+    {'TestArrayComparison3D/horizontalModeMatchesLegacy'                           }    true      false       false         0.11949    {1×1 struct}
+    {'TestArrayComparison3D/planarSignAmbiguityIsExact'                            }    true      false       false         0.02509    {1×1 struct}
+    {'TestArrayComparison3D/allGeometriesHaveMatchedRadialEnvelope'                }    true      false       false         0.43009    {1×1 struct}
+    {'TestArrayComparison3D/resumeSeedsReportsAndInvalidation'                     }    true      false       false          9.9638    {1×1 struct}
+    {'TestArrayComparison3D/matrixRequiresBothHemispheres'                         }    true      false       false        0.018696    {1×1 struct}
+    {'TestArrayComparison3D/badInputsAndFullConfiguration'                         }    true      false       false         0.13293    {1×1 struct}
+    {'TestArrayComparisonApp/safeNumericLists'                                     }    true      false       false         0.18839    {1×1 struct}
+    {'TestArrayComparisonApp/configRoundTripAndPreview'                            }    true      false       false         0.28211    {1×1 struct}
+    {'TestArrayComparisonApp/appSettingsAndInvalidControls'                        }    true      false       false          8.6791    {1×1 struct}
+    {'TestArrayComparisonApp/appRunResumeExportsAndMasterIntegrity'                }    true      false       false          27.834    {1×1 struct}
+    {'TestArrayComparisonApp/zeroMissingAndTinyDisplay'                            }    true      false       false         0.76272    {1×1 struct}
+    {'TestArrayComparisonApp/progressCancellationAndResume'                        }    true      false       false          3.7865    {1×1 struct}
+    {'TestArrayComparisonApp/duplicateSummaryIsRejected'                           }    true      false       false        0.055461    {1×1 struct}
+    {'TestArrayComparisonApp/appStopProcessesPendingCallbacks'                     }    true      false       false          2.9178    {1×1 struct}
+    {'TestArrayRingSweep/manifestAndEnvelope'                                      }    true      false       false         0.65046    {1×1 struct}
+    {'TestArrayRingSweep/validationAndUnevenAllocation'                            }    true      false       false        0.054216    {1×1 struct}
+    {'TestArrayRingSweep/ringListSettingsRoundTrip'                                }    true      false       false          0.6838    {1×1 struct}
+    {'TestArrayRingSweep/ringCasesRemainSeparateAndResume'                         }    true      false       false          18.219    {1×1 struct}
+    {'TestBaselineModel/wavelengthMatchesSpeedDividedByFrequency'                  }    true      false       false         0.18203    {1×1 struct}
+    {'TestBaselineModel/uniformArrayHasRequestedSpacing'                           }    true      false       false        0.040273    {1×1 struct}
+    {'TestBaselineModel/arrayDimensionsAreNumSensorsByThree'                       }    true      false       false       0.0072751    {1×1 struct}
+    {'TestBaselineModel/propagationDistanceMatchesEuclideanDistance'               }    true      false       false        0.024359    {1×1 struct}
+    {'TestBaselineModel/propagationDelayMatchesDistanceOverSpeed'                  }    true      false       false       0.0054094    {1×1 struct}
+    {'TestBaselineModel/coincidentSensorsHaveIdenticalIdealDelays'                 }    true      false       false         0.11035    {1×1 struct}
+    {'TestCustomerBenchmark/splConversionUsesAmplitudeDecibels'                    }    true      false       false         0.15815    {1×1 struct}
+    {'TestCustomerBenchmark/circularArrayIsCenteredAndDiameterLimited'             }    true      false       false        0.024765    {1×1 struct}
+    {'TestCustomerBenchmark/multipleRingArrayIsDeterministicAndUnique'             }    true      false       false        0.020439    {1×1 struct}
+    {'TestCustomerBenchmark/geometrySelectorSupportsAllRequiredShapes'             }    true      false       false       0.0030782    {1×1 struct}
+    {'TestCustomerBenchmark/diameterViolationIsRejected'                           }    true      false       false        0.017435    {1×1 struct}
+    {'TestCustomerBenchmark/sensorNoiseIsReproducibleAndHasRequestedLevel'         }    true      false       false          0.0974    {1×1 struct}
+    {'TestCustomerBenchmark/circularAngularErrorWrapsAt360'                        }    true      false       false       0.0055396    {1×1 struct}
+    {'TestCustomerBenchmark/knownAzimuthsAreRecoveredInNoiseFreeCase'              }    true      false       false         0.03994    {1×1 struct}
+    {'TestCustomerBenchmark/detectorRespondsToStrongSignal'                        }    true      false       false        0.032065    {1×1 struct}
+    {'TestCustomerBenchmark/invalidBenchmarkSampleRateIsRejected'                  }    true      false       false        0.023795    {1×1 struct}
+    {'TestCustomerBenchmark/defaultConfigurationIncludesRequiredValues'            }    true      false       false       0.0096703    {1×1 struct}
+    {'TestCustomerBenchmark/waterConfigurationUsesExplicitNominalConventions'      }    true      false       false         0.10839    {1×1 struct}
+    {'TestDescriptivePerformance/allTrialsAreDistinctFromDetectedTrials'           }    true      false       false         0.61816    {1×1 struct}
+    {'TestDescriptivePerformance/percentagePointsAndRelativeChangesDiffer'         }    true      false       false         0.18586    {1×1 struct}
+    {'TestDescriptivePerformance/zeroBaselineIsUndefined'                          }    true      false       false         0.10665    {1×1 struct}
+    {'TestDescriptivePerformance/extremaKeepTiesAndSeeds'                          }    true      false       false         0.13393    {1×1 struct}
+    {'TestDescriptivePerformance/directionsAreNotPooledWithNoiseVariation'         }    true      false       false        0.059357    {1×1 struct}
+    {'TestDescriptivePerformance/noLocalizationStillRetainsDetection'              }    true      false       false        0.045511    {1×1 struct}
+    {'TestDescriptivePerformance/matchedConditionsNeverMixFrequencies'             }    true      false       false        0.070247    {1×1 struct}
+    {'TestDescriptivePerformance/timingRowsAreMatchedByKeys'                       }    true      false       false         0.17558    {1×1 struct}
+    {'TestDesignStudy/farrowDelayMatchesAnalyticalSinusoid'                        }    true      false       false          5.0905    {1×1 struct}
+    {'TestDesignStudy/scanMetricsMatchSyntheticResponse'                           }    true      false       false        0.016818    {1×1 struct}
+    {'TestDesignStudy/studyGeometryUsesConsistentDiameter'                         }    true      false       false         0.01859    {1×1 struct}
+    {'TestDesignStudy/smallStudyIsCompleteAndRepeatable'                           }    true      false       false          9.0013    {1×1 struct}
+    {'TestDesignStudy/checkpointsRequireCurrentAlgorithmVersion'                   }    true      false       false          5.6433    {1×1 struct}
+    {'TestDesignStudy/differentSeedChangesStochasticResults'                       }    true      false       false          7.4694    {1×1 struct}
+    {'TestDetectionStudy/h0AndH1UseIndependentNoise'                               }    true      false       false          0.1619    {1×1 struct}
+    {'TestDetectionStudy/observationGenerationPreservesGlobalRandomState'          }    true      false       false        0.018521    {1×1 struct}
+    {'TestDetectionStudy/thresholdIncreasesWhenFalseAlarmTargetDecreases'          }    true      false       false       0.0060797    {1×1 struct}
+    {'TestDetectionStudy/targetBinStatisticsPreserveRmsPowerUnits'                 }    true      false       false         0.02134    {1×1 struct}
+    {'TestDetectionStudy/independentNoiseEvaluationMatchesOperatingPoint'          }    true      false       false        0.083887    {1×1 struct}
+    {'TestDetectionStudy/detectionProbabilityIncreasesWithSignalStrength'          }    true      false       false        0.040227    {1×1 struct}
+    {'TestDetectionStudy/zeroFalseAlarmsStillHasPositiveUpperBound'                }    true      false       false         0.02133    {1×1 struct}
+    {'TestDetectionStudy/allOperatingConfidenceBoundsRemainProbabilities'          }    true      false       false        0.014816    {1×1 struct}
+    {'TestDetectionStudy/noDetectionsProducesUndefinedConditionalLocalization'     }    true      false       false       0.0047648    {1×1 struct}
+    {'TestDetectionStudy/jointSuccessRequiresDetectionAndLocalization'             }    true      false       false       0.0080235    {1×1 struct}
+    {'TestDetectionStudy/invalidConfigurationValuesAreRejected'                    }    true      false       false         0.04152    {1×1 struct}
+    {'TestDetectionStudy/smallStudyIsCompleteAndRepeatable'                        }    true      false       false          4.4909    {1×1 struct}
+    {'TestDetectionStudy/differentSeedChangesStudyStatistics'                      }    true      false       false          3.0033    {1×1 struct}
+    {'TestExpandedScreening/prescribedMatrixAndBoundaries'                         }    true      false       false         0.18784    {1×1 struct}
+    {'TestExpandedScreening/exactScanMatchesExistingWaveformProcessing'            }    true      false       false         0.02535    {1×1 struct}
+    {'TestExpandedScreening/gaussianProjectionVarianceMatchesRealWaveforms'        }    true      false       false          0.0728    {1×1 struct}
+    {'TestExpandedScreening/checkpointsGroupsGeometryAndPowerAreAuditable'         }    true      false       false          12.902    {1×1 struct}
+    {'TestHydrophoneWorkflow/acquisitionOrientationAndMetadata'                    }    true      false       false          6.7541    {1×1 struct}
+    {'TestHydrophoneWorkflow/missingRateIsNotInferredFromAcquisitionTimes'         }    true      false       false        0.069084    {1×1 struct}
+    {'TestHydrophoneWorkflow/spectrumNormalizationAndExclusions'                   }    true      false       false        0.026545    {1×1 struct}
+    {'TestHydrophoneWorkflow/knownToneRejectsStrongerInterferingBin'               }    true      false       false        0.032634    {1×1 struct}
+    {'TestHydrophoneWorkflow/pairedModesPreserveDetectorEvidence'                  }    true      false       false          3.3633    {1×1 struct}
+    {'TestPowerAccounting/finiteRecordCrossTermExplainsMixture'                    }    true      false       false         0.25571    {1×1 struct}
+    {'TestPowerAccounting/coherentSignalAndQuadratureNoiseGiveAnalyticalGain'      }    true      false       false        0.042606    {1×1 struct}
+    {'TestPowerAccounting/reusedNoisyWeightsMatchTheDetectorAndPreserveLinearity'  }    true      false       false        0.052493    {1×1 struct}
+    {'TestPowerAccounting/offBinProjectionStillReconcilesWithDCRemoval'            }    true      false       false        0.014232    {1×1 struct}
+    {'TestPowerAccounting/zeroPowerAndUndefinedGainAreExplicit'                    }    true      false       false         0.22414    {1×1 struct}
+    {'TestPowerAccounting/meanUncertaintyConditionsOnDirectionAndRecordsInfinities'}    true      false       false         0.20872    {1×1 struct}
+    {'TestPowerAccounting/accountingUsesEveryH1ObservationAndPreservesSeeds'       }    true      false       false          3.6876    {1×1 struct}
+    {'TestProjectCompliance/seededUtilitiesPreserveGlobalRandomState'              }    true      false       false         0.23154    {1×1 struct}
+    {'TestProjectCompliance/wilsonIntervalIsBoundedAndContainsEstimate'            }    true      false       false        0.019096    {1×1 struct}
+    {'TestProjectCompliance/runMetadataRecordsRequiredProvenance'                  }    true      false       false         0.25151    {1×1 struct}
+    {'TestProjectCompliance/designStudyRejectsInvalidFalseAlarmProbability'        }    true      false       false        0.029534    {1×1 struct}
+    {'TestProjectCompliance/customerBenchmarkRequiresProvenance'                   }    true      false       false         0.10768    {1×1 struct}
+    {'TestSensorCountComparison/presetsCoverEveryDesignAndCount'                   }    true      false       false         0.59711    {1×1 struct}
+    {'TestSensorCountComparison/invalidStackIsRejected'                            }    true      false       false        0.010966    {1×1 struct}
+    {'TestSensorCountComparison/endToEndExportsAndMatchedDeltas'                   }    true      false       false          16.881    {1×1 struct}
+    {'TestSharedProcessing/targetProjectionRecoversAmplitudeAndRemovesDC'          }    true      false       false         0.12338    {1×1 struct}
+    {'TestSharedProcessing/dominantFFTScaleAndBinArePreserved'                     }    true      false       false        0.012981    {1×1 struct}
+    {'TestSharedProcessing/physicalSteeringAlignsKnownPhase'                       }    true      false       false       0.0042003    {1×1 struct}
+    {'TestSharedProcessing/reusedWeightsPreserveComponentLinearity'                }    true      false       false        0.024643    {1×1 struct}
+    {'TestSharedProcessing/tiesUseFirstDirection'                                  }    true      false       false       0.0058081    {1×1 struct}
+    {'TestSharedProcessing/detectorExposesTheWeightsItActuallyUsed'                }    true      false       false       0.0062888    {1×1 struct}
+    {'TestSharedProcessing/componentContainerDoesNotDrawNoise'                     }    true      false       false        0.012157    {1×1 struct}
+    {'TestSharedProcessing/invalidDimensionsAndDirectionsAreRejected'              }    true      false       false        0.012072    {1×1 struct}
+    {'TestSharedProcessing/missingErrorsAreCountedAndEmptyRatesAreUndefined'       }    true      false       false        0.044691    {1×1 struct}
+    {'TestStackedCircularGeometry/unevenAllocationCentersCentroidAndPreservesSpan' }    true      false       false         0.26876    {1×1 struct}
+    {'TestStackedCircularGeometry/heightAndSeparationAreEquivalent'                }    true      false       false        0.011707    {1×1 struct}
+    {'TestStackedCircularGeometry/channelOrderAndAngularOffsetsAreExplicit'        }    true      false       false        0.012689    {1×1 struct}
+    {'TestStackedCircularGeometry/cylinderLimitsDoNotReplacePairwiseAperture'      }    true      false       false        0.043826    {1×1 struct}
+    {'TestStackedCircularGeometry/alignedAndStaggeredZeroHeightLimits'             }    true      false       false        0.011894    {1×1 struct}
+    {'TestStackedCircularGeometry/singleRingRecoversPlanarCircle'                  }    true      false       false        0.021123    {1×1 struct}
+    {'TestStackedCircularGeometry/zeroRadiusRecoversAxialLineAndSingleSensor'      }    true      false       false        0.036038    {1×1 struct}
+    {'TestStackedCircularGeometry/singletonPositiveRadiusRingIsRejected'           }    true      false       false       0.0032005    {1×1 struct}
+    {'TestStackedCircularGeometry/spacingDistributionsMatchSquareStack'            }    true      false       false          0.0156    {1×1 struct}
+    {'TestStackedCircularGeometry/legacyGeometriesRemainExactlyTheSame'            }    true      false       false        0.041993    {1×1 struct}
+    {'TestStackedCircularGeometry/tallStackUsesThreeDimensionalPropagationBound'   }    true      false       false          1.3315    {1×1 struct}
+    {'TestWaterHelixStudy/declaredMatrixAndUnchangedAir'                           }    true      false       false         0.53173    {1×1 struct}
+    {'TestWaterHelixStudy/allGeometryCountsEnvelopesAndAllocation'                 }    true      false       false         0.43749    {1×1 struct}
+    {'TestWaterHelixStudy/approvedHeightSweep'                                     }    true      false       false         0.69244    {1×1 struct}
+    {'TestWaterHelixStudy/waterDelayAndWavelengthPhysics'                          }    true      false       false         0.51609    {1×1 struct}
+    {'TestWaterHelixStudy/knownWaterPlaneWaveDirection'                            }    true      false       false        0.042572    {1×1 struct}
+    {'TestWaterHelixStudy/axisRateDenominatorsAndPoles'                            }    true      false       false        0.067099    {1×1 struct}
+    {'TestWaterHelixStudy/rejectInvalidGeometryAndMedium'                          }    true      false       false        0.025499    {1×1 struct}
+    {'TestWaterHelixStudy/reproducibleCheckpointAndIndependentSeeds'               }    true      false       false          2.2895    {1×1 struct}
+    {'TestWaterObservationStudy/settingsAndSeeds'                                  }    true      false       false          5.6587    {1×1 struct}
+    {'TestWaterObservationStudy/stationaryCoefficientsMatchActualLongWaveforms'    }    true      false       false          2.0387    {1×1 struct}
+    {'TestWaterObservationStudy/tenTimesDurationMatchesTenDbMoreInputSnr'          }    true      false       false         0.45474    {1×1 struct}
+    {'TestWaterOperating/boundedPlanIsDeclaredAndSeedDisjoint'                     }    true      false       false         0.44658    {1×1 struct}
+    {'TestWaterOperating/cleanGateUsesLatestDirectAndEarliestReflection'           }    true      false       false        0.045826    {1×1 struct}
+    {'TestWaterOperating/echoOnlyGateCannotBeCalledClean'                          }    true      false       false        0.037867    {1×1 struct}
+    {'TestWaterOperating/pulseEndAndSampleRoundedGateAreExplicit'                  }    true      false       false        0.033041    {1×1 struct}
+    {'TestWaterOperating/atlasCoefficientsScaleAndDirectControlHasNoEcho'          }    true      false       false         0.24161    {1×1 struct}
+    {'TestWaterOperating/subcycleNoiseMatchesProjectionCovariance'                 }    true      false       false        0.079873    {1×1 struct}
+    {'TestWaterOperating/operatingLimitsDoNotExtrapolateOrIgnoreReplicates'        }    true      false       false         0.20882    {1×1 struct}
+    {'TestWaterOperating/endToEndFixedNoiseAndResume'                              }    true      false       false          1.3017    {1×1 struct}
+    {'TestWaterOptimization/fullEvenRingReconstructsAllChannels'                   }    true      false       false         0.26052    {1×1 struct}
+    {'TestWaterOptimization/nyquistAngularModeIsRetainedOnce'                      }    true      false       false        0.048372    {1×1 struct}
+    {'TestWaterOptimization/completeTransformMatchesRawScanAllFrequencies'         }    true      false       false        0.049686    {1×1 struct}
+    {'TestWaterOptimization/completeWhitenedTransformMatchesSensorLikelihood'      }    true      false       false        0.098298    {1×1 struct}
+    {'TestWaterOptimization/wngFloorIsEnforcedEveryDirection'                      }    true      false       false         0.24198    {1×1 struct}
+    {'TestWaterOptimization/gradientsOutsideRangeAreNotScored'                     }    true      false       false        0.046956    {1×1 struct}
+    {'TestWaterOptimization/exactPlaneControlHasCorrectChannelPhases'              }    true      false       false         0.12578    {1×1 struct}
+    {'TestWaterOptimization/independentDatasetsAndPrivateStreams'                  }    true      false       false        0.087009    {1×1 struct}
+    {'TestWaterOptimization/selectionUsesOnlyDeclaredDevelopmentObjective'         }    true      false       false        0.068044    {1×1 struct}
+    {'TestWaterOptimization/rejectsDirectionHardwareAndNoiseLeakage'               }    true      false       false         0.22484    {1×1 struct}
+    {'TestWaterOptimization/rejectsCyclesLostBySampleRounding'                     }    true      false       false       0.0050233    {1×1 struct}
+    {'TestWaterOptimization/noiseAwareScoreMatchesSensorSpaceFormula'              }    true      false       false        0.051739    {1×1 struct}
+    {'TestWaterOptimization/isotropicCovarianceOptionRecoversReferenceWeights'     }    true      false       false        0.048524    {1×1 struct}
+    {'TestWaterOptimization/gradientFeatureCoordinateChangeDoesNotCreateGain'      }    true      false       false        0.026857    {1×1 struct}
+    {'TestWaterOptimization/heldoutPipelineFreezesBeforeEvaluationAndResumes'      }    true      false       false          2.6423    {1×1 struct}
+    {'TestWaterPacking16/validSixteenPackingAndExcludedSingleRing'                 }    true      false       false         0.62157    {1×1 struct}
+    {'TestWaterPacking16/thirtyTwoPackingAtMatchedTotal'                           }    true      false       false         0.25391    {1×1 struct}
+    {'TestWaterPacking16/oldSeedsAndCoordinatesUnchanged'                          }    true      false       false         0.20541    {1×1 struct}
+    {'TestWaterPacking16/packingSixteenProjectedPowerAndRates'                     }    true      false       false         0.65937    {1×1 struct}
+    {'TestWaterRobustnessStudy/configurationAndMatchedEnvelope'                    }    true      false       false         0.26101    {1×1 struct}
+    {'TestWaterRobustnessStudy/rejectsInvalidFactors'                              }    true      false       false        0.048688    {1×1 struct}
+    {'TestWaterRobustnessStudy/directAnalyticFractionalDelay'                      }    true      false       false        0.033513    {1×1 struct}
+    {'TestWaterRobustnessStudy/legacyWaterReferenceRemainsEquivalent'              }    true      false       false         0.15407    {1×1 struct}
+    {'TestWaterRobustnessStudy/echoCannotAffectEarlierSamples'                     }    true      false       false        0.042367    {1×1 struct}
+    {'TestWaterRobustnessStudy/burstSpacingAndZeroEcho'                            }    true      false       false         0.04214    {1×1 struct}
+    {'TestWaterRobustnessStudy/tankImageDistancesAndPressureSign'                  }    true      false       false        0.041094    {1×1 struct}
+    {'TestWaterRobustnessStudy/knownChannelDelayAndGain'                           }    true      false       false        0.020378    {1×1 struct}
+    {'TestWaterRobustnessStudy/nonintegerProjectionNoiseCovariance'                }    true      false       false        0.063668    {1×1 struct}
+    {'TestWaterRobustnessStudy/noiseCorrelationAndPrivateRng'                      }    true      false       false        0.039238    {1×1 struct}
+    {'TestWaterRobustnessStudy/processorMatchesExistingDelayAndSum'                }    true      false       false        0.022651    {1×1 struct}
+    {'TestWaterRobustnessStudy/gradientDirectionAndValidity'                       }    true      false       false        0.023198    {1×1 struct}
+    {'TestWaterRobustnessStudy/fullRingFourierBasisEqualsSensorScan'               }    true      false       false        0.012058    {1×1 struct}
+    {'TestWaterRobustnessStudy/angularModesHaveExpectedOrder'                      }    true      false       false        0.017993    {1×1 struct}
+    {'TestWaterRobustnessStudy/runnerResumePairingAndConfigGuard'                  }    true      false       false          1.0342    {1×1 struct}
+    {'TestWaterRobustnessStudy/polesRemainUndefined'                               }    true      false       false        0.097124    {1×1 struct}
+    {'TestWaterAdaptive/deterministicMeanIsSignalNotRemoved'                       }    true      false       false         0.17244    {1×1 struct}
+    {'TestWaterAdaptive/whiteNoiseMvdrEqualsDas'                                   }    true      false       false        0.025337    {1×1 struct}
+    {'TestWaterAdaptive/mvdrSuppressesIndependentInterference'                     }    true      false       false        0.015034    {1×1 struct}
+    {'TestWaterAdaptive/completeBeamspaceMvdrIsCoordinateInvariant'                }    true      false       false         0.07941    {1×1 struct}
+    {'TestWaterAdaptive/musicRecoversTwoIndependentOnGridSources'                  }    true      false       false         0.06715    {1×1 struct}
+    {'TestWaterAdaptive/coherentEchoHasOneSignalDimension'                         }    true      false       false       0.0085911    {1×1 struct}
+    {'TestWaterAdaptive/mdlCanReturnNoSource'                                      }    true      false       false        0.018144    {1×1 struct}
+    {'TestWaterAdaptive/smallSnapshotCovarianceIsRegularized'                      }    true      false       false        0.012661    {1×1 struct}
+    {'TestWaterAdaptive/geometrySmoothingCheckRespectsStaggerAndTaper'             }    true      false       false        0.028143    {1×1 struct}
+    {'TestWaterAdaptive/matchedSnapshotsAreDeterministicAndPrivate'                }    true      false       false         0.20738    {1×1 struct}
+    {'TestWaterAdaptive/nestedNoiseHasExpectedCovariance'                          }    true      false       false         0.14543    {1×1 struct}
+    {'TestWaterAdaptive/cleanEarlyGateExcludesDelayedEcho'                         }    true      false       false        0.037105    {1×1 struct}
+    {'TestWaterAdaptive/rejectsLeakageAndUnsupportedWindow'                        }    true      false       false        0.099827    {1×1 struct}
+    {'TestWaterAdaptive/endToEndFreezesBeforeHeldoutData'                          }    true      false       false          3.7066    {1×1 struct}
+
+New-file Code Analyzer findings: 0

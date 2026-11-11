@@ -1,0 +1,44 @@
+Running TestWaterAdaptive
+.......... ....development_001: direct, K=8, device=1
+evaluation_001: direct, K=8, device=2
+.
+Done TestWaterAdaptive
+__________
+
+Focused tests passed: 15
+development_001: direct, K=8, device=1
+development_002: direct, K=64, device=1
+development_003: strong-interference, K=8, device=1
+development_004: strong-interference, K=64, device=1
+development_005: echo-2ms, K=8, device=1
+development_006: echo-2ms, K=64, device=1
+development_007: channel-mismatch, K=8, device=1
+development_008: channel-mismatch, K=64, device=1
+evaluation_001: direct, K=8, device=2
+evaluation_002: direct, K=8, device=3
+evaluation_003: direct, K=64, device=2
+evaluation_004: direct, K=64, device=3
+evaluation_005: independent-source, K=8, device=2
+evaluation_006: independent-source, K=8, device=3
+evaluation_007: independent-source, K=64, device=2
+evaluation_008: independent-source, K=64, device=3
+evaluation_009: strong-interference, K=8, device=2
+evaluation_010: strong-interference, K=8, device=3
+evaluation_011: strong-interference, K=64, device=2
+evaluation_012: strong-interference, K=64, device=3
+evaluation_013: echo-2ms, K=8, device=2
+evaluation_014: echo-2ms, K=8, device=3
+evaluation_015: echo-2ms, K=64, device=2
+evaluation_016: echo-2ms, K=64, device=3
+evaluation_017: echo-strong-1ms, K=8, device=2
+evaluation_018: echo-strong-1ms, K=8, device=3
+evaluation_019: echo-strong-1ms, K=64, device=2
+evaluation_020: echo-strong-1ms, K=64, device=3
+evaluation_021: channel-mismatch, K=8, device=2
+evaluation_022: channel-mismatch, K=8, device=3
+evaluation_023: channel-mismatch, K=64, device=2
+evaluation_024: channel-mismatch, K=64, device=3
+evaluation_025: tank-first-order, K=8, device=2
+evaluation_026: tank-first-order, K=8, device=3
+evaluation_027: tank-first-order, K=64, device=2
+evaluation_028: tank-first-order, K=64, device=3

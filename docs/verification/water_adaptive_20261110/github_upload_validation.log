@@ -1,0 +1,8 @@
+Running TestWaterAdaptive
+.......... ....development_001: direct, K=8, device=1
+evaluation_001: direct, K=8, device=2
+.
+Done TestWaterAdaptive
+__________
+
+Upload validation: adaptive tests passed; zero selected source analyzer findings.

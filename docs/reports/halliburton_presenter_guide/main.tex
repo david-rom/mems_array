@@ -1,0 +1,481 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=0.78in,top=0.78in,bottom=0.72in,headheight=14pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,booktabs,tabularx,array}
+\usepackage{xcolor,enumitem,fancyhdr,hyperref}
+\definecolor{ink}{HTML}{263A50}
+\definecolor{blue}{HTML}{075D96}
+\definecolor{teal}{HTML}{008B87}
+\definecolor{muted}{HTML}{516371}
+\definecolor{pale}{HTML}{EEF4F6}
+\hypersetup{colorlinks=true,linkcolor=blue,urlcolor=blue,pdftitle={Presenter's Guide: Localization at 1 kHz},pdfauthor={MEMS Array Simulation Project}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{muted}PRESENTER'S GUIDE / LOCALIZATION AT 1 kHz}
+\fancyfoot[R]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlength{\parindent}{0pt}\setlength{\parskip}{6pt}
+\setlength{\tabcolsep}{6pt}\renewcommand{\arraystretch}{1.15}
+\setlist[itemize]{leftmargin=17pt,itemsep=4pt,topsep=3pt}
+\setlist[enumerate]{leftmargin=19pt,itemsep=4pt,topsep=3pt}
+\newcommand{\chapterlabel}[2]{{\small\sffamily\color{teal}#1}\par\vspace{4pt}{\LARGE\sffamily\bfseries\color{ink}#2}\par\vspace{9pt}}
+\newcommand{\subhead}[1]{\par\vspace{4pt}{\normalsize\sffamily\bfseries\color{ink}#1}\par}
+\newcommand{\key}[1]{\par\colorbox{pale}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{\vspace{4pt}#1\vspace{4pt}}}\par}
+\newcommand{\say}[1]{\begin{quote}\itshape #1\end{quote}}
+\newcommand{\qa}[2]{\par\textbf{#1}\par #2\par}
+\begin{document}
+\chapterlabel{START HERE}{Understanding and presenting the three slides}
+{\large Personal preparation notes for the Halliburton discussion}\par
+\textcolor{muted}{Based on the final concise deck and verified November 10, 2026 simulation.}
+
+\key{\textbf{The main story:} At 1 kHz, the compact array has useful but small
+spatial differences to work with. Reflections can bias the estimated direction.
+Selecting an early window reduced that bias in the simulated reflection cases.
+The next work compares processing methods and tests robustness under less ideal conditions.}
+
+\subhead{What each slide does}
+\begin{tabularx}{\linewidth}{@{}p{0.13\linewidth}X@{}}
+\toprule
+Slide & Point to communicate\\
+\midrule
+1 & Explain the array size, wavelength and phase differences. The frequency table is physical background, not measured localization performance.\\
+2 & Show a controlled comparison: the same DAS beamformer with a 5 ms window or an early 1 ms gate. Explain both the reflection benefit and the loss of useful signal.\\
+3 & Describe the next comparisons at 1 kHz and the conditions under which we will evaluate them. Do not promise an untested benefit.\\
+\bottomrule
+\end{tabularx}
+
+\subhead{A short opening you can use}
+\say{``Our focus is direction estimation at 1 kHz with a compact 64-channel array.
+The wavelength is much larger than the array, so the spatial differences between
+channels are small. We tested how reflections affect the estimate and whether
+processing an earlier part of each burst helps. In these simulations, early
+gating reduced reflection bias. We now want to improve and validate the processing
+across different reflection and calibration conditions.''}
+
+\subhead{The five distinctions to remember}
+\begin{enumerate}
+\item \textbf{Phase difference is not angular error.} One describes sensor signals;
+the other describes the accuracy of the estimated source direction.
+\item \textbf{A cycle is not a minimum recording time.} One cycle at 1 kHz lasts 1 ms.
+That does not mean a 1 ms observation guarantees good localization.
+\item \textbf{A burst is a source event; a gate is a processing window.} Both sets
+of bars on slide 2 use the same simulated bursts.
+\item \textbf{Mean error is not a success percentage.} A mean error below
+$15^\circ$ does not show that every estimate is within $15^\circ$.
+\item \textbf{Simulation is not hardware validation.} These results use known
+timing and hypothetical propagation/channel models.
+\end{enumerate}
+
+\clearpage
+\chapterlabel{SLIDE 1 / THE PHYSICS}{Frequency, wavelength and phase}
+\subhead{What the array represents}
+The reference design has 64 sensor positions arranged as eight staggered rings
+of eight sensors. The maximum diameter is 42.926 mm and the active height is
+100 mm. Staggering rotates neighboring rings; it does not increase the stated
+maximum diameter. These are simulated sensor coordinates, not a demonstration
+of the response of waterproofed MEMS hardware.
+
+\subhead{What the table means}
+Frequency $f$ counts cycles per second. Wavelength $\lambda$ is the distance a
+wave travels during one cycle. The model assumes water sound speed
+$c=1480\,\mathrm{m/s}$:
+\[
+\lambda=\frac{c}{f},\qquad
+\Delta\phi_{\max}=360^\circ\frac{D}{\lambda}
+                  =360^\circ\frac{fD}{c},\quad D=0.042926\,\mathrm{m}.
+\]
+The phase expression is the maximum plane-wave span across the diameter. Actual
+channel differences depend on sensor separation and source direction.
+
+\begin{center}
+\begin{tabular}{@{}rrr@{}}
+\toprule
+Frequency & Wavelength in water & Max. phase across diameter\\
+\midrule
+1,000 Hz & 1.48 m & $10.4^\circ$\\
+500 Hz & 2.96 m & $5.2^\circ$\\
+250 Hz & 5.92 m & $2.6^\circ$\\
+100 Hz & 14.8 m & $1.0^\circ$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subhead{Phase difference versus direction error}
+Phase says where a sinusoid is within its cycle. Direction error is the angle
+between the true source direction and our estimate. The $10.4^\circ$ value
+does \emph{not} mean localization error is $10.4^\circ$, or that smaller errors
+are impossible. With accurate calibration and sufficient signal quality, small
+phase differences can still carry useful directional information.
+
+The taller axial aperture also matters: the maximum phase span across 100 mm
+at 1 kHz is approximately $24.3^\circ$. The diameter table is a simple explanation
+of horizontal aperture, not a complete description of 3D performance.
+
+More matched sensors at fixed aperture can help against independent noise, but
+do not enlarge the spatial span being sampled. Correlated noise, mismatch and
+reflection bias can limit the benefit. More sensors and a larger aperture are
+different design changes.
+
+\subhead{What to say}
+\say{``At 1 kHz, the wavelength in water is about one and a half meters. Our array
+is only about 43 millimeters wide, so even the maximum phase difference across
+its diameter is about ten degrees. Those small differences carry direction
+information, but noise, channel mismatch and reflections can distort them.
+The lower-frequency rows illustrate the physics; our current comparison and
+next work remain focused on 1 kHz.''}
+
+\clearpage
+\chapterlabel{BACKGROUND / THE BEAMFORMER}{How delay-and-sum estimates direction}
+\subhead{The intuitive explanation}
+Sound from a particular direction reaches different sensors at slightly different
+times. DAS compensates those relative arrivals for a candidate direction, then
+sums the sensor signals. A matching direct arrival tends to add coherently.
+The processor scans candidate directions and selects the one with the largest
+declared response. A reflected or interfering arrival can also produce a peak.
+
+\subhead{What this implementation actually computes}
+At the known 1 kHz carrier, a time shift can be represented as a phase rotation.
+The code extracts a complex tone coefficient from each sensor and window.
+A complex coefficient stores amplitude and phase. For snapshot $k$ and scan
+direction $\mathbf u$:
+\[
+y_k(\mathbf u)=\mathbf w(\mathbf u)^H\mathbf x_k,\qquad
+P(\mathbf u)=\frac{1}{K}\sum_{k=1}^{K}\frac{|y_k(\mathbf u)|^2}{2}.
+\]
+Here $\mathbf x_k$ contains the 64 peak-phasor coefficients, $\mathbf w$ contains
+the steering weights, and $H$ denotes conjugate transpose. The factor $1/2$
+converts squared peak amplitude to sinusoidal mean-square power.
+
+For conventional DAS, the nominal phase-only steering vector $\mathbf a$ gives
+$\mathbf w=\mathbf a/N$. The selected direction maximizes $P$. This is the
+narrowband implementation of delay-and-sum, not a different algorithm merely
+because it operates on frequency coefficients.
+
+\key{\textbf{Both blue and teal bars on slide 2 use DAS.} They differ in which
+samples enter the coefficient extraction: the full 5 ms window or its early
+1 ms subset.}
+
+\subhead{What ``localization'' means here}
+The output is source \textbf{direction}: azimuth and elevation. It does not
+estimate source range or a complete 3D source position. Total angular error is
+the physical separation of the true and estimated direction vectors:
+\[
+\theta_{\rm error}=\cos^{-1}\!\left(
+\operatorname{clip}(\widehat{\mathbf u}\cdot\mathbf u_{\rm true},-1,1)\right).
+\]
+The bounded comparison scans a 15-degree azimuth/elevation grid. Off-grid true
+directions therefore contribute discretization error. A finer grid is a useful
+numerical check, but it does not create more acoustic information.
+
+\subhead{Detection is a separate question}
+Detection asks whether a target is present using a threshold calibrated on
+target-absent records. Localization asks whether the estimated direction is
+correct. Strong reflected sound can produce a clear detection but an incorrect
+direction. The bars on slide 2 show angular error, not detection probability.
+
+\clearpage
+\chapterlabel{BACKGROUND / TIME WINDOWS}{Cycles, bursts, gates and snapshots}
+\subhead{One cycle is a time scale, not an accuracy guarantee}
+A cycle is one repetition of the waveform. Its duration is $T=1/f$.
+
+\begin{center}
+\begin{tabular}{@{}rrrr@{}}
+\toprule
+Frequency & One cycle & Cycles in 1 ms & Cycles in 5 ms\\
+\midrule
+1,000 Hz & 1 ms & 1 & 5\\
+500 Hz & 2 ms & 0.5 & 2.5\\
+250 Hz & 4 ms & 0.25 & 1.25\\
+100 Hz & 10 ms & 0.1 & 0.5\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+One cycle can provide useful information at a known frequency. More cycles often
+improve estimation against random noise when the source remains stable. Processing
+less than one cycle is possible, but requires the correct finite-window signal
+and noise model. There is no universal rule that one cycle is sufficient.
+
+\subhead{Four terms that describe different things}
+\begin{tabularx}{\linewidth}{@{}p{0.20\linewidth}X@{}}
+\toprule
+Term & Meaning in this experiment\\
+\midrule
+Burst & A limited-duration source event. The configured source template is active for 20 ms, with a modeled repeat period of 40 ms.\\
+Window or gate & Samples selected for processing. Both start 0.1 ms after known direct-center arrival: either 5 ms or the nested first 1 ms.\\
+Snapshot & One window's 64-channel vector of extracted 1 kHz coefficients.\\
+Record or trial & $K=8$ or 64 snapshots used to obtain one localization estimate. A record is not just one millisecond long.\\
+\bottomrule
+\end{tabularx}
+
+The snapshot model reuses the deterministic direct/echo coefficients for repeated
+phase-consistent bursts, with independent noise between snapshots. It is a
+synthetic narrowband representation, not a set of physical recordings from a tank.
+DAS averages steered snapshot \emph{powers}; it does not simply average the
+estimated directions or coherently sum all burst waveforms over the full span.
+
+\subhead{How much time is used?}
+\begin{center}
+\begin{tabular}{@{}rrrr@{}}
+\toprule
+$K$ & Full-window samples cover & Gated samples cover & Full record span\\
+\midrule
+8 & 40 ms & 8 ms & 285 ms\\
+64 & 320 ms & 64 ms & 2,525 ms\\
+\bottomrule
+\end{tabular}
+\end{center}
+Sample coverage adds the selected windows. Elapsed span includes the gaps between
+bursts: $(K-1)\times40\,\mathrm{ms}+5\,\mathrm{ms}$ for the full record.
+Increasing $K$ therefore increases acquisition time and available signal energy.
+
+\clearpage
+\chapterlabel{SLIDE 2 / THE RESULTS}{What every pair of bars means}
+The vertical axis is \textbf{mean total 3D angular error in degrees}. Lower is
+better. Blue is full-window DAS; teal is early-gated DAS. The same generated
+source and underlying noise realizations support the paired comparison.
+
+\begin{center}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Condition & Full DAS, 5 ms & Gated DAS, 1 ms\\
+\midrule
+Direct sound & $7.3^\circ$ & $11.6^\circ$\\
+Echo delayed 2 ms & $18.9^\circ$ & $12.2^\circ$\\
+Strong echo delayed 1 ms & $49.2^\circ$ & $14.4^\circ$\\
+First-order tank & $19.6^\circ$ & $11.9^\circ$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\qa{Direct sound: why does gating make the result worse?}{There is no echo to
+avoid. A 1 ms window discards four-fifths of the samples available in a 5 ms
+window. Under the white-noise projection model, that shorter window has five
+times the coefficient-noise variance, about 7 dB more, before subsequent spatial
+processing. It retains the tone amplitude when fully supported, but estimates it
+with more noise.}
+
+\qa{The 2 ms echo: why does the early gate help?}{The short gate ends before
+the modeled echo reaches the sensors. The full window includes it. Reducing
+this competing arrival lowers the direction bias enough to outweigh the loss
+of integration time.}
+
+\qa{The strong 1 ms echo: why is this the clearest example?}{The full window
+contains a coherent echo with pressure ratio 1.0 relative to the direct center
+reference. Its competing spatial pattern produces a large error. The early
+gate reduces its contribution, giving approximately $14.4^\circ$ rather than
+$49.2^\circ$. This gate is not perfectly echo-free.}
+
+\qa{The tank: what does the improvement show?}{Earlier samples reduce reflected
+contamination in this simplified tank model. It does not show that all tank
+reflections can be removed, or that the same improvement has been measured in
+a real tank.}
+
+\subhead{How the displayed averages are formed}
+Each condition combines four datasets: two snapshot counts ($K=8,64$) and two
+device/noise realizations. Each dataset has three true directions and four H1
+trials per direction. The chart averages the four case means equally, using
+48 H1 observations per condition and method. H1 means target present.
+
+The study uses a nominal source-reference SNR of $-15$ dB and a 1 m source range.
+This SNR compares RMS source pressure at 1 m with time-domain noise RMS. It is
+not the filtered output SNR or a calibrated physical leak detection threshold.
+
+\clearpage
+\chapterlabel{SLIDE 2 / THE MECHANISM}{Why reflections bias a direction estimate}
+\subhead{A reflection is another arrival of the same source}
+An echo takes a longer path and appears to arrive from another direction. Because
+it comes from the same tone, it has a stable phase relationship to the direct
+arrival: it is \textbf{coherent}. The received spatial pattern is their sum.
+Depending on delay, amplitude and direction, the arrivals can reinforce or cancel
+at different sensors. The largest beam scan response can then lie away from the
+true direct-source direction.
+
+Stronger source amplitude scales the direct path and its reflections together.
+It can improve detection without removing this directional bias. Longer windows
+can similarly suppress random-noise variability while preserving a wrong peak.
+
+\subhead{The gate timing on this slide}
+Relative to direct arrival at the nominal array center, the selected windows are:
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Selection & Start & End, exclusive\\
+\midrule
+Early gate & 0.1 ms & 1.1 ms\\
+Full window & 0.1 ms & 5.1 ms\\
+\bottomrule
+\end{tabular}
+\end{center}
+Each sensor has its own arrival time. An echo delayed by 1 ms at the center can
+therefore overlap the tail of the early gate. The 2 ms echo is outside that gate
+in the tested directions. In the tank case only one-third of the prescribed
+directions have a completely reflection-free early gate.
+
+\key{\textbf{Say ``reduces the reflected contribution,'' not ``removes all
+reflections.''} Improvement can occur even when the early gate contains some echo.}
+
+\subhead{Important comparisons that are not isolated}
+The 1 ms echo is also \textbf{stronger} than the 2 ms echo: pressure ratios are
+1.0 and 0.5 respectively. The chart does not isolate echo delay alone. Likewise,
+the tank case changes path directions, amplitudes and delays together. A future
+one-factor sweep is needed to assign changes to one physical parameter.
+
+The tank is a hypothetical $15\times10\times3$ m rectangular model with six
+single-bounce image paths. It omits full reverberation, scattering and casing/well
+physics. The direct data use spherical propagation while processing uses nominal
+plane-wave steering, so some model mismatch is present.
+
+\subhead{What to say for the slide}
+\say{``Both sets of bars use delay-and-sum. We changed the window from five
+milliseconds to an early one millisecond. The longer window helps direct sound,
+but it also admits more reflected sound. With the strong echo, the early gate
+reduces mean direction error from about 49 degrees to 14 degrees. This identifies
+timing as a useful way to reduce reflection bias. The current simulation knows
+the arrival time; testing uncertain timing is part of the next work.''}
+
+\clearpage
+\chapterlabel{SLIDE 3 / THE METHODS}{What we will compare at 1 kHz}
+The next work stays at 1 kHz. Each method has a different purpose; combining
+methods should address an identified failure rather than add complexity by itself.
+
+\begin{tabularx}{\linewidth}{@{}p{0.22\linewidth}X@{}}
+\toprule
+Method & Meaning, opportunity and principal limit\\
+\midrule
+DAS & Align and sum nominal sensor phases. It supplies the full-window and
+gated reference against which other methods must earn an improvement.\\
+MVDR & Estimate background covariance and choose distortionless weights that
+minimize output nuisance power. It can suppress structured noise/interference,
+but inaccurate steering or covariance can suppress the target.\\
+LCMV & Extend MVDR with multiple desired-response constraints, such as preserving
+a small direction region or suppressing a competing arrival. This is proposed
+work, not an implemented result in the completed comparison.\\
+Differential & Fit spatial pressure gradients and combine them to obtain
+directionality from a compact array. Differences between nearly identical sensor
+signals can amplify independent sensor noise and calibration errors.\\
+Fourier/modal & Transform each ring into angular modes. Keeping every mode
+preserves information; selecting and weighting modes can trade information,
+noise sensitivity and computation. The transform alone does not improve DAS.\\
+Gated/hybrid & Select timing windows and combine processing stages. Examples
+include gated MVDR, modal MVDR, or a direction estimate followed by adaptive
+weighting. Retain a matched gated-DAS control.\\
+\bottomrule
+\end{tabularx}
+
+\subhead{Useful supporting terms}
+\textbf{Covariance} describes how channel coefficients vary together. It helps
+adaptive methods recognize structured nuisance. \textbf{Diagonal loading} adds
+a scaled identity term to stabilize its use and reduce sensitivity to limited
+training data. \textbf{White-noise gain} quantifies a filter's response to
+independent equal sensor noise; limiting its loss prevents excessively fragile
+directional weights.
+
+\textbf{MUSIC}, already tested separately, estimates directions from signal/noise
+subspaces of the covariance. Its peaks are not output acoustic powers. Coherent
+echoes can reduce the number of independent signal dimensions, making standard
+source-separation assumptions unreliable.
+
+\subhead{What the current comparisons established}
+Complete Fourier scanning reproduced DAS. The constrained differential and
+adaptive/subspace candidates did not show a consistent broad advantage in the
+bounded study. Gated MVDR was close to gated DAS. Those results justify focused
+robustness tests; they do not prove that all future designs must perform equally.
+
+\clearpage
+\chapterlabel{SLIDE 3 / THE EVALUATION}{Accuracy, success and confidence intervals}
+\subhead{Use the right metric for the statement}
+\begin{tabularx}{\linewidth}{@{}p{0.25\linewidth}X@{}}
+\toprule
+Metric & What it tells you\\
+\midrule
+Mean angular error & Average direction error. Large failures can dominate it.\\
+Median / p95 error & Typical error / an upper-tail summary. Neither is a confidence interval.\\
+Localization success & Fraction of H1 trials with total angular error $\leq15^\circ$, whether or not detected.\\
+Detection probability & Fraction of H1 trials exceeding the calibrated detection threshold.\\
+Joint success & Fraction satisfying both detection and localization criteria.\\
+False-alarm rate & Fraction of target-absent H0 records incorrectly detected.\\
+\bottomrule
+\end{tabularx}
+
+\subhead{Why $14.4^\circ$ mean error is not a success percentage}
+Consider two \emph{illustrative} error distributions, neither taken from the study:
+\begin{itemize}
+\item Every trial has $14.4^\circ$ error: the mean is $14.4^\circ$ and every trial
+is within $15^\circ$.
+\item Half have $0^\circ$ error and half $28.8^\circ$: the mean is still
+$14.4^\circ$, but only half are within $15^\circ$.
+\end{itemize}
+The slide establishes reduced average error. To discuss success rates, calculate
+the threshold event from the individual trial rows.
+
+\subhead{What a confidence interval adds}
+A confidence interval expresses uncertainty in an estimated success probability
+under a stated sampling model. It does not describe the angular range containing
+individual estimates. A 95\% interval method aims to cover the true probability
+in 95\% of repeated comparable studies when its assumptions hold.
+
+For illustration, 90 successes in 100 independent, identically distributed trials
+gives 90\% observed success and an approximately \textbf{82.6--94.5\% Wilson 95\%
+interval}. This is an example, not a reported simulation result. Confidence level
+and achieved performance are different quantities.
+
+\subhead{How to evaluate the next work fairly}
+Freeze settings on development cases, then test unseen directions, noise streams
+and device realizations. Declare SNR, range, reflection conditions, window length
+and angular tolerance before comparison. Report failures or abstentions rather
+than dropping them. Per-condition results and device variability matter: 11
+methods processing one recording do not supply 11 independent recordings.
+Small heterogeneous samples and shared fitted parameters limit simple pooled
+binomial interpretations; intervals are conditional, not hardware guarantees.
+
+\clearpage
+\chapterlabel{DISCUSSION / QUESTIONS TO EXPECT}{Short answers you can use}
+\qa{``Is the beamformer on slide 2 delay-and-sum?''}{Yes. Both bars use DAS.
+The only processing-window change is 5 ms versus its early 1 ms subset.}
+
+\qa{``Does one millisecond mean only one cycle is needed?''}{No. One millisecond
+is one cycle at 1 kHz. It is a time scale, not a minimum observation or a promise
+of reliable localization. This experiment combines multiple burst snapshots.}
+
+\qa{``Can we do this on a continuous passive leak?''}{That remains to be tested.
+Continuous sound may have no isolated direct-arrival onset to gate. Selecting
+arbitrary short windows does not separate overlapping direct sound and reflections.}
+
+\qa{``Do we control the source or transmit a pulse?''}{The simulation configures
+controlled bursts. It does not demonstrate a physical transmitter or the ability
+to make a passive leak emit bursts. A controlled tank source can test the timing
+idea; passive field operation needs its own signal model and validation.}
+
+\qa{``Why not just record longer or make the source louder?''}{That can improve
+noise-limited estimation, but a coherent reflection can preserve the wrong
+directional peak. More signal does not necessarily remove propagation bias.}
+
+\qa{``Have MVDR, Fourier and differential processing failed?''}{The tested designs
+did not show a consistent additional advantage in these cases. That is a bounded
+result. We can still investigate calibrated, noise-constrained designs against
+matched controls. LCMV is a proposed extension, not an already demonstrated gain.}
+
+\qa{``What would count as progress next?''}{Lower angular error and fewer failed
+directions across declared reflection, noise and calibration cases, with honest
+uncertainty estimates and independent evaluation. Improved automatic timing
+would make the gating result more relevant to practical operation.}
+
+\subhead{A closing statement}
+\say{``The current results identify reflection contamination as an important
+localization problem at 1 kHz. Early windows reduced its effect in controlled
+simulations. Our next comparisons will test beamforming and timing together,
+including calibration errors and uncertainty in the arrival time.''}
+
+\subhead{Sources behind this guide}
+\begingroup\raggedright
+Current deck: \nolinkurl{halliburton_1khz_localization_concise.pptx}.
+Experiment: \nolinkurl{bounded_20261110_complete}, with \texttt{summary.csv},
+\texttt{trials.csv}, frozen settings and saved source/configuration. Repository
+methods: \nolinkurl{docs/water_adaptive_study.md}. Technical references:
+\href{https://www.mathworks.com/help/phased/ug/beamforming-concepts.html}{MathWorks beamforming overview};
+\href{https://www.mathworks.com/help/phased/ug/conventional-and-adaptive-beamformers.html}{MVDR/LCMV and steering mismatch};
+\href{https://www.mathworks.com/help/phased/ug/music-super-resolution-doa-estimation.html}{MUSIC and coherent sources};
+\href{https://itl.nist.gov/div898/handbook/prc/section2/prc241.htm}{NIST proportion confidence intervals}.
+No new scientific simulations were run to write this guide.
+\par\endgroup
+\end{document}

@@ -19,8 +19,11 @@ are available in the repository. MAT datasets/checkpoints are release assets.
 - [Operating report](docs/reports/water_operating/README.md) (burst/gate timing and fixed-noise level sweeps)
 - [Latest progress presentation](docs/presentations/README.md)
 
-All results remain simulated under documented assumptions. Broadband passive
-processing, matched-field localization, MVDR and MUSIC remain proposed work.
+All results remain simulated under documented assumptions. The November 8
+snapshot did not include MVDR or MUSIC. The separate [adaptive processing
+extension](docs/water_adaptive_study.md) now adds multisnapshot MVDR, Capon,
+MUSIC and combined processing with frozen development tuning. Broadband passive
+processing and matched-field localization remain proposed work.
 
 ## Start here
 

@@ -452,3 +452,14 @@ Analyzer inspection reported zero findings. Scientific experiments were not
 rerun or retuned for the backup. The numerical archives preserve the saved
 source/config snapshots and study seeds. The fresh regression record is under
 `docs/verification/github_snapshot_20261108/`.
+
+## November 10, 2026 - Multisnapshot adaptive processing
+
+The 164 existing tests passed in the full regression run; all 15 final adaptive
+tests pass separately. Code Analyzer reports zero findings for the extension.
+The bounded 64-channel, 1 kHz study completed with 8 development and 28 held-out
+datasets and 11 methods. An independent artifact/equation audit passed, including
+206 source hashes, disjoint streams, frozen-before-evaluation timestamps and
+Fourier/DAS equivalence. See [verification](verification/water_adaptive_20261110/README.md),
+[methods](water_adaptive_study.md) and [findings](water_adaptive_findings.md).
+The research profile and hardware validation remain unexecuted.
